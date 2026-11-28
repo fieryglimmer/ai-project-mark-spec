@@ -1,5 +1,7 @@
 ﻿# `ai-project-mark` — Open C2PA Code Provenance & Bounded-Compute Standard (Layer 1 SDK)
 
+[![Conformance & Cross-Platform CI](https://github.com)](https://github.com)
+
 **Status:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026) | **License:** MIT OR Apache-2.0
 
 An open, content-agnostic C2PA provenance specification, JSON Schema suite, and Rust CLI (`c2pa-mark` & `c2pa-verify`) supporting:
