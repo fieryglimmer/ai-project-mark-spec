@@ -1,7 +1,7 @@
-﻿# Standards Working Group Submission Packet (`v0.3.0`)
+# Standards Working Group Submission Packet (`v0.3.0`)
 
-**Reference Specification:** <https://github.com>  
-**Open-Source Reference SDK (MIT OR Apache-2.0):** <https://github.com>  
+**Reference Specification:** <https://github.io | Repo: https://github.com>  
+**Open-Source Reference SDK (MIT OR Apache-2.0):** <https://github.io | Repo: https://github.com>  
 **IP Disclosure Notice:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026). Layer 1 technical schemas, specification, and reference Rust CLI (`c2pa-mark` / `c2pa-verify`) are contributed under **MIT OR Apache-2.0** for royalty-free standard implementation.
 
 ---
@@ -21,8 +21,8 @@ I am submitting for the Working Group's consideration a complete, RFC 2119 norma
 4. **Strict Separation of Technical Standard & Financial Rails:** Payment mechanisms and commercial clearing are explicitly scoped out of the normative technical standard so validators remain neutral and interoperable across Member States.
 
 **Full Normative Text & Conformance Suite:**  
-* Normative Specification: <https://github.com>  
-* JSON Schema Suite (Draft 2020-12): <https://github.com/tree/main/schemas>  
+* Normative Specification: <https://github.io | Repo: https://github.com>  
+* JSON Schema Suite (Draft 2020-12): <https://github.io | Repo: https://github.com/tree/main/schemas>  
 
 I welcome the opportunity to present this contribution or answer technical questions from the Working Group.
 
@@ -46,7 +46,7 @@ Please find enclosed a technical specification and working Rust reference implem
 3. **Fail-Closed Regional Residency & Content-Agnostic Neutrality:** Enforces GDPR Chapter V regional pinning (`X-User-Jurisdiction`) while restricting assertions strictly to technical provenance and voluntary rights reservations.
 
 **Repository & Conformance Suite (`cargo test --workspace`):**  
-* <https://github.com>
+* <https://github.io | Repo: https://github.com>
 
 Sincerely,  
 **[Your Name / Organization]**  
@@ -68,9 +68,9 @@ We submit for review a proposed custom C2PA assertion profile (`c2pa.code.proven
 3. **Interoperable JSON Schema & Reference CLI (`c2pa-mark` / `c2pa-verify`):** Released under **MIT OR Apache-2.0** with automated test vectors (`cargo test --workspace`) and EU AI Act Article 50 compliance certificate generation.
 
 **Specification & Reference Implementation:**  
-* Technical Spec: <https://github.com>  
-* EU Regulatory Mapping: <https://github.com>  
-* JSON Schemas: <https://github.com>  
+* Technical Spec: <https://github.io | Repo: https://github.com>  
+* EU Regulatory Mapping: <https://github.io | Repo: https://github.com>  
+* JSON Schemas: <https://github.io | Repo: https://github.com>  
 
 Respectfully submitted,  
 **[Your Name / Organization]**  

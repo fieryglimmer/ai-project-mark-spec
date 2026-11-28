@@ -1,6 +1,6 @@
-﻿# `ai-project-mark` — Open C2PA Code Provenance & Bounded-Compute Standard (Layer 1 SDK)
+# `ai-project-mark` — Open C2PA Code Provenance & Bounded-Compute Standard (Layer 1 SDK)
 
-[![Conformance & Cross-Platform CI](https://github.com)](https://github.com)
+[![Conformance & Cross-Platform CI](https://github.io | Repo: https://github.com)](https://github.io | Repo: https://github.com)
 
 **Status:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026) | **License:** MIT OR Apache-2.0
 
