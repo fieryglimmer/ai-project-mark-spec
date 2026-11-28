@@ -1,0 +1,10 @@
+{
+  "catalog_id": "cat-vector-invalid-002",
+  "title": "Invalid Split Sum (9000 bps != 10000 bps)",
+  "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "distribution_scope": "UsNonEuOnly",
+  "rights_holders": [
+    { "holder_did": "did:web:songwriter.example", "share_bps": 5000 },
+    { "holder_did": "did:web:producer.example", "share_bps": 4000 }
+  ]
+}

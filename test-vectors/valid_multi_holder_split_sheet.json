@@ -1,0 +1,10 @@
+{
+  "catalog_id": "cat-vector-001",
+  "title": "Collaborative Master Recording",
+  "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "distribution_scope": "GlobalIncludingEu",
+  "rights_holders": [
+    { "holder_did": "did:web:songwriter.example", "share_bps": 6000 },
+    { "holder_did": "did:web:producer.example", "share_bps": 4000 }
+  ]
+}

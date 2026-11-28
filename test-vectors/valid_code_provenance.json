@@ -1,0 +1,15 @@
+{
+  "claim_version": "0.3.0",
+  "project_id": "550e8400-e29b-41d4-a716-446655440000",
+  "commit_sha": "333a99c7b6a154d9e8f12c340192837465abcdef",
+  "human_initiator_did": "did:web:creator.example",
+  "ai_assistants": [
+    {
+      "model_id": "gemini-2.5-pro",
+      "provider": "google",
+      "ai_generated_lines": 42,
+      "total_committed_lines": 120
+    }
+  ],
+  "eu_ai_act_article_50_4_human_reviewed": true
+}
