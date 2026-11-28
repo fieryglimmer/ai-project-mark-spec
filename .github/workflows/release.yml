@@ -1,0 +1,39 @@
+name: Build & Publish Cross-Platform Binaries
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-binaries:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: c2pa-mark-linux-x86_64.tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            asset: c2pa-mark-macos-arm64.tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: c2pa-mark-windows-x86_64.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --workspace
+      - name: Package Binaries (Unix)
+        if: runner.os != 'Windows'
+        run: tar -czf ${{ matrix.asset }} -C target/release c2pa-mark c2pa-verify c2pa-mcp
+      - name: Package Binaries (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path target\release\c2pa-mark.exe,target\release\c2pa-verify.exe,target\release\c2pa-mcp.exe -DestinationPath ${{ matrix.asset }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.asset }}

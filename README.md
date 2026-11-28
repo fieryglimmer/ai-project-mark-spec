@@ -11,3 +11,8 @@ An open, content-agnostic C2PA provenance specification, JSON Schema suite, and 
 * **Deterministic Integer Micro-Dollar Settlement & Idempotent Ledger:** Eliminates floating-point drift, duplicate payouts, and split-commit cap evasion.
 
 See [`SPEC.md`](SPEC.md), [`TECHNICAL_BRIEF.md`](TECHNICAL_BRIEF.md), and [`schemas/`](schemas/) for complete standardization documentation.
+
+
+## AI Coding Agent Integration (MCP Server) & Enterprise Procurement
+* **MCP Server (c2pa-mcp):** Native JSON-RPC 2.0 stdio server allowing Cursor, Claude Code, Windsurf, and Gemini CLI to sign commits (efs/notes/c2pa) automatically.
+* **Enterprise SOW Rider (PROCUREMENT_CLAUSE.md):** Copy-pasteable vendor contract clause requiring c2pa.code.provenance & EU AI Act Art. 50(4) compliance certificates.

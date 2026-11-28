@@ -1,4 +1,4 @@
-﻿[package]
+[package]
 name = "c2pa-project-cli"
 version.workspace = true
 edition.workspace = true
@@ -22,3 +22,7 @@ anyhow.workspace = true
 hex.workspace = true
 base64 = "0.22"
 p256 = { version = "0.13", features = ["ecdsa"] }
+
+[[bin]]
+name = "c2pa-mcp"
+path = "src/bin/mcp.rs"
