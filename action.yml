@@ -1,0 +1,26 @@
+name: 'C2PA Code Provenance & EU AI Act Art. 50 Audit'
+description: 'Verify out-of-tree refs/notes/c2pa provenance and emit an EU AI Act Article 50 Compliance Certificate in CI/CD.'
+inputs:
+  project-id:
+    description: 'Project UUID'
+    required: true
+  human-did:
+    description: 'Human initiator / editorial controller DID'
+    required: true
+  commit-range:
+    description: 'Git commit range to audit (default HEAD~1..HEAD)'
+    required: false
+    default: 'HEAD~1..HEAD'
+runs:
+  using: 'composite'
+  steps:
+    - name: Install Rust Toolchain
+      uses: dtolnay/rust-toolchain@stable
+    - name: Verify C2PA Git Notes & Emit EU AI Act Certificate
+      shell: bash
+      run: |
+        cargo run --release --manifest-path ${{ github.action_path }}/Cargo.toml --bin c2pa-verify -- \
+          --repo . \
+          --range "${{ inputs.commit-range }}" \
+          --project "${{ inputs.project-id }}" \
+          --human-did "${{ inputs.human-did }}"
