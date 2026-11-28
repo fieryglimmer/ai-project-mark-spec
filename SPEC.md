@@ -1,0 +1,189 @@
+﻿markdown
+# System Specification: Verifiable Human-AI Revenue Distribution & Provenance Protocol
+
+
+**Version:** 0.3.0  
+**Status:** Canonical Architecture / Pre-Filing Baseline  
+**Repository Architecture:** Unified Rust Cargo Workspace (`c2pa-project-core`, `c2pa-project-cli`, `c2pa-clearinghouse`)
+
+
+---
+
+
+## 1. Overview & Problem Statement
+* **The Provenance & Regulatory Gap:** The EU AI Act (Regulation (EU) 2024/1689, Article 50, in full force August 2026) mandates that AI-generated or manipulated outputs be marked in a machine-readable format and detectable as artificially generated, alongside auditable human-oversight records. While C2PA (fast-tracked as ISO 22144) covers images, video, audio, and documents, it explicitly excludes source code. Voluntary conventions (e.g., `Assisted-by` git trailers) fail at scale.
+* **The Economic Asymmetry:** Current AI pricing relies on flat subscriptions and uncompensated data extraction, failing to provide a neutral, auditable mechanism for human creators to set their own project pricing, retain copyright ownership, and capture commercial value.
+* **The Solution:** A neutral, independent clearinghouse protocol consisting of:
+  1. **The Standard (`c2pa.code.provenance`):** A C2PA / ISO 22144-compliant code provenance assertion satisfying EU AI Act Article 50 machine-readable transparency rules.
+  2. **The Open-Source CLI (`c2pa-mark` & `c2pa-verify`):** A zero-dependency Rust CLI embedding hardware-signed marks into Git metadata (`refs/notes/c2pa`).
+  3. **The Neutral Clearinghouse Engine (`c2pa-clearinghouse`):** A proprietary, independent settlement and compliance engine that serves as the neutral tollbooth—enforcing user-defined project contracts, routing bounded compute allocations, and issuing statutory compliance certificates.
+
+
+---
+
+
+## 2. System Architecture (Neutral Clearinghouse Model)
+Neither the AI provider nor the distribution platform holds the tollbooth or controls accounting. **The Clearinghouse Engine acts as the neutral arbiter and settlement layer** across independent parties backed by an external append-only ledger:
+
+
+1. **Human Creator (Initiator, Architect & Price-Setter):** Defines project scope, negotiates and sets commercial fees/terms, directs AI generation, and retains 100% copyright and residual ownership.
+2. **Model Provider API (Compute & HSM Trust Anchor):** Executes inference, returns verifiable token/compute cost telemetry in the API response, and signs the C2PA provenance assertion at generation time using a Hardware Security Module (HSM).
+3. **Neutral Clearinghouse Engine (The Tollbooth & Compliance Verifier):** Independently ingests HSM-signed marks, signed API compute receipts, and user-defined project agreements; enforces bounded splits, maintains the external append-only audit ledger, and generates EU AI Act Article 50 compliance proofs.
+4. **Commercial Buyer / Distribution Platform (Payer & Usage Meter):** Clears upfront project fees or reports downstream commercial usage events (activations, streams, sales) directly to the Clearinghouse payment gateway.
+
+
+```text
++-------------------+       1. Inference + HSM Mark       +------------------------+
+
+
+|  Model Provider   | ----------------------------------> |   Creator Local Git    |
+|  API + HSM Key    |                                     |  (c2pa-mark / Notes)   |
++-------------------+                                     +------------------------+
+
+
+         |                                                            |
+         | 2. Signed Billing Telemetry                                | 3. Anchor Hash
+         v                                                            v
++----------------------------------------------------------------------------------+
+
+
+|             NEUTRAL CLEARINGHOUSE ENGINE & APPEND-ONLY LEDGER                    |
+|  - Enforces User-Defined Project Terms    - Issues EU AI Act Art. 50 Certs       |
+|  - Calculates Bounded Splits              - Resolves Disputes via Ledger Audit   |
++----------------------------------------------------------------------------------+
+         ^                                                            |
+
+
+         | 4. Fee Clearing / Usage Webhooks                           | 5. Settlement
+         |                                                            v
++-------------------+                                     +------------------------+
+
+
+| Buyer / Platform  |                                     |   Payment Processor    |
+|  (Usage Meter)    |                                     | (Creator Residual/AI)  |
++-------------------+                                     +------------------------+
+```
+
+
+---
+
+
+## 3. Repository & Crate Architecture (Scalable Rust Monorepo)
+To ensure zero drift between local CLI verification and server-side financial settlement, all core cryptography, regulatory validation, and integer-based financial math reside in a single shared Rust library crate:
+
+
+```text
+ai-project-mark/
+├── Cargo.toml                  # Cargo Workspace configuration
+├── SPEC.md                     # Canonical system specification (this document)
+├── docs/legal/                 # Project Agreement & compliance templates
+└── crates/
+    ├── core/                   # [c2pa-project-core] Shared C2PA structs, HSM verifier,
+    │                           # exact integer split math, EU AI Act Art. 50 validator
+    ├── cli/                    # [c2pa-project-cli] Static binaries: c2pa-mark & c2pa-verify
+    └── clearinghouse/          # [c2pa-clearinghouse] Axum/Tokio API, append-only ledger,
+                                # payment processor webhooks, compliance cert generator
+```
+
+
+---
+
+
+## 4. Cryptographic Provenance & Git Integration (`c2pa-mark`)
+* **Assertion Schema (`c2pa.code.provenance`):** Conforms to C2PA / ISO 22144 manifest envelopes, containing:
+  * `project_id` (UUID-v4)
+  * `human_initiator_did` (Cryptographic identity / legal identifier of human creator)
+  * `model_id` & `model_version` (Provider identifier and exact model checkpoint)
+  * `timestamp_utc` & `generation_seed`
+  * `compute_cost_micros` (Exact integer micro-cents from signed API billing response)
+  * `line_attribution` (Diff map distinguishing raw AI-generated lines from human-authored/edited lines)
+* **Non-Invasive Git Notes Storage:** Assertions are stored in `refs/notes/c2pa` rather than inline file comments, keeping source code clean while surviving `rebase`, `squash`, `merge`, and `cherry-pick` operations.
+* **Append-Only Ledger Anchoring:** At generation time, the assertion hash and API compute receipt are mirrored to the Clearinghouse append-only ledger, preventing local history-rewriting attacks (`git filter-branch`).
+* **CLI Interface:**
+  * `c2pa-mark --commit <SHA> --model <ID> --project <UUID>`: Computes line-level diff against raw model output, validates the HSM signature, writes the C2PA assertion to Git Notes, and anchors the hash to the Clearinghouse ledger.
+  * `c2pa-verify --range <START>..<END>`: Validates X.509 certificate chains, verifies ledger parity, and outputs human/AI attribution metrics alongside an **EU AI Act Article 50 Machine-Readable Compliance Certificate**.
+
+
+---
+
+
+## 5. EU AI Act & International Standards Compliance Mapping
+The protocol satisfies **EU AI Act (Regulation (EU) 2024/1689) Article 50** obligations and **C2PA / ISO 22144** interoperability standards natively:
+
+
+| Regulatory / Standard Mandate | Technical Implementation in Protocol | Verification Artifact |
+| :--- | :--- | :--- |
+| **EU AI Act Art. 50(2): Machine-Readable Marking** | Structured C2PA JSON-LD / CBOR assertions bound to commit SHAs in `refs/notes/c2pa`. | Machine-parseable manifest readable by automated CI/CD, procurement, and regulatory scanners. |
+| **EU AI Act Art. 50(2): Technical Detectability & Authenticity** | Signatures generated exclusively by Model Provider Hardware Security Modules (HSM) with X.509 trust chains. | Cryptographic signature proof validated via `c2pa-verify` against the C2PA Trust List. |
+| **EU AI Act Art. 50(4): Transparency & Human Oversight** | Cryptographically binds `human_initiator_did` and line-level diff maps (`AI-generated` vs. `Human-directed/edited`). | Auditable record proving human initiation, architectural direction, and final editorial judgment. |
+| **Tamper-Resistance & Record Retention** | Dual-write of assertion hashes and compute telemetry to an immutable external append-only ledger. | Chronological audit log resilient against local git history manipulation. |
+| **C2PA / ISO 22144 Interoperability** | Uses standard C2PA claim generator, ingredient, and assertion envelopes extended for source code diffs. | Conformance test suite (`T1–T12`) verifying cross-tool C2PA manifest parsing. |
+
+
+---
+
+
+## 6. Neutral Clearinghouse & User-Defined Economic Engine
+The Clearinghouse **never dictates commercial pricing**—creators and buyers set their own project fees, retainers, and terms. The Engine acts strictly as the neutral technical enforcer of those terms. Payment is decoupled from line count so human creators are rewarded for judgment and architectural direction rather than penalized for efficient prompting.
+
+
+### 6.1 Project Schema (User-Configurable Terms)
+```json
+{
+  "project_id": "uuid-v4",
+  "title": "string",
+  "human_initiator": "string (legal name / DID)",
+  "buyer": "string",
+  "project_fee_micros": "integer (user-defined, e.g. 500000000 for $500.00)",
+  "authorized_models": ["string"],
+  "compute_multiplier": "float (user-defined, exemplary default: 3.0)",
+  "compute_cap_fraction": "float (user-defined, exemplary default: 0.40)",
+  "royalty_schedule": [
+    { "period_years": "0-3", "ai_share": 0.10 },
+    { "period_years": "3-8", "ai_share": 0.05 },
+    { "period_years": "8+",  "ai_share": 0.025 }
+  ],
+  "royalty_termination_cap_multiplier": "float (exemplary default: 10.0)",
+Use code with caution.
+"eu_ai_act_compliance_mode": true,
+"created_at": "timestamp"
+}
+```
+6.2 Deterministic Integer Settlement Rules
+All financial calculations in c2pa-project-core execute in 64-bit integer micro-cents (1 USD = 1,000,000 micros) to eliminate floating-point rounding discrepancies:
+1. Bounded Upfront Compute Allocation: Upon Buyer payment clearing through the Clearinghouse gateway, the Model Provider receives:
+$$\text{AI Share} = \min(\text{Verified Compute Cost} \times M, \lfloor \text{Project Fee} \times C \rfloor)$$
+(where  and  are user-defined contract parameters).
+2. Human Creator Residual: The Human Creator receives 100% of the remaining Project Fee (Project Fee - AI Share).
+3. Pre-Flight Cap Guardrail: If cumulative project compute approaches the cap fraction , the Clearinghouse flags or halts further generation pending Creator/Buyer authorization.
+4. Optional Downstream Contractual Royalties: If the contracting parties elect ongoing revenue sharing, the Clearinghouse ingests usage reports from independent Distribution Platforms and executes the agreed decaying schedule, permanently terminating the AI share (0%) upon the earlier of time expiration or cumulative disbursements reaching the configured cap multiple (e.g., 10× original compute cost).
+________________
+
+
+7. Threat Model & Fraud Mitigations
+Attack Vector
+	Mitigation Mechanism
+	Enforcing Layer
+	Compute Cost Inflation
+	Compute cost is extracted directly from the Model Provider's signed API billing response.
+	Model Provider API
+	Mark Forgery / Stripping
+	Signing keys reside in Model Provider HSMs; hashes are anchored to the Clearinghouse ledger at generation.
+	Model HSM + Clearinghouse Ledger
+	Royalty Underreporting
+	Distribution platforms transmit usage/revenue webhooks directly to the Clearinghouse payment gateway.
+	Distribution Platform
+	Sybil Micro-Projects
+	Requires verified third-party buyer clearing through the payment processor above a minimum fee floor.
+	Clearinghouse Payment Gateway
+	Model Version Gaming
+	Authorized models are cryptographically bound to project_id; switching models requires a new project scope.
+	Clearinghouse API
+	________________
+
+
+8. Conformance Test Suite (T1–T12)
+   * T1–T3: HSM X.509 signature validation, expired certificate rejection, tampered manifest detection.
+   * T4–T6: Git Notes persistence across rebase, squash, and cherry-pick operations.
+   * T7–T9: Integer micro-cent split accuracy across user-configured multipliers, caps, and pre-flight overrun halts.
+   * T10–T12: EU AI Act Article 50 machine-readable schema validation, royalty decay step-downs, and ledger recovery.

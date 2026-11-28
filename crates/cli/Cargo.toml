@@ -1,0 +1,24 @@
+﻿[package]
+name = "c2pa-project-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "c2pa-mark"
+path = "src/bin/mark.rs"
+
+[[bin]]
+name = "c2pa-verify"
+path = "src/bin/verify.rs"
+
+[dependencies]
+c2pa-project-core = { path = "../core" }
+clap = { version = "4.5", features = ["derive", "env"] }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+hex.workspace = true
+base64 = "0.22"
+p256 = { version = "0.13", features = ["ecdsa"] }

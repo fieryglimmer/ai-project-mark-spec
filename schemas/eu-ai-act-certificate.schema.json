@@ -1,0 +1,38 @@
+﻿{
+  "$schema": "https://json-schema.org",
+  "$id": "https://ai-project-mark.org",
+  "title": "EU AI Act Article 50 Compliance Certificate",
+  "description": "Machine-readable regulatory attestation verifying provenance integrity and human oversight under Regulation (EU) 2024/1689.",
+  "type": "object",
+  "required": [
+    "regulation",
+    "standard",
+    "project_id",
+    "commit_sha",
+    "human_initiator_did",
+    "model_id",
+    "model_version",
+    "signature_valid",
+    "machine_readable_marking",
+    "human_oversight_attested",
+    "ai_generated_lines",
+    "total_committed_lines",
+    "claim_sha256"
+  ],
+  "properties": {
+    "regulation": { "type": "string", "const": "Regulation (EU) 2024/1689 (EU AI Act) Article 50" },
+    "standard": { "type": "string", "const": "C2PA / ISO 22144 (c2pa.code.provenance)" },
+    "project_id": { "type": "string" },
+    "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40,64}$" },
+    "human_initiator_did": { "type": "string" },
+    "model_id": { "type": "string" },
+    "model_version": { "type": "string" },
+    "signature_valid": { "type": "boolean" },
+    "machine_readable_marking": { "type": "boolean" },
+    "human_oversight_attested": { "type": "boolean" },
+    "ai_generated_lines": { "type": "integer", "minimum": 0 },
+    "total_committed_lines": { "type": "integer", "minimum": 0 },
+    "claim_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "additionalProperties": false
+}

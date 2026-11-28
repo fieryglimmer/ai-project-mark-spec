@@ -1,0 +1,119 @@
+﻿// crates/cli/src/bin/verify.rs
+//
+// `c2pa-verify`: Audits Git Notes (`refs/notes/c2pa`), validates ES256 signatures,
+// and generates EU AI Act Article 50 compliance certificates.
+
+use anyhow::{Context, Result};
+use c2pa_project_core::c2pa::C2paManifest;
+use c2pa_project_core::settlement::issue_compliance_certificate;
+use clap::Parser;
+use std::process::Command;
+
+#[derive(Parser)]
+#[command(
+    name = "c2pa-verify",
+    about = "Verify C2PA Git Notes and generate EU AI Act Art. 50 compliance certificates"
+)]
+struct VerifyArgs {
+    /// Commit SHA or revision range (e.g., HEAD, main..HEAD)
+    #[arg(long, default_value = "HEAD")]
+    range: String,
+
+    /// Hex-encoded SEC1 public key (compressed 33B or uncompressed 65B) to verify signatures
+    #[arg(long, env = "C2PA_PUBLIC_KEY_HEX")]
+    public_key_hex: String,
+}
+
+fn list_commits(range: &str) -> Result<Vec<String>> {
+    let args = if range.contains("..") {
+        vec!["rev-list", "--reverse", range]
+    } else {
+        vec!["rev-list", "-n", "1", range]
+    };
+
+    let out = Command::new("git")
+        .args(&args)
+        .output()
+        .context("failed to execute `git rev-list`")?;
+
+    anyhow::ensure!(
+        out.status.success(),
+        "invalid git range '{}': {}",
+        range,
+        String::from_utf8_lossy(&out.stderr).trim()
+    );
+
+    Ok(String::from_utf8(out.stdout)?
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect())
+}
+
+fn read_git_note(commit_sha: &str) -> Option<String> {
+    let out = Command::new("git")
+        .args(["notes", "--ref=c2pa", "show", commit_sha])
+        .output()
+        .ok()?;
+
+    if !out.status.success() {
+        return None;
+    }
+
+    String::from_utf8(out.stdout).ok()
+}
+
+fn main() -> Result<()> {
+    let args = VerifyArgs::parse();
+    let pub_key_bytes =
+        hex::decode(args.public_key_hex.trim()).context("C2PA_PUBLIC_KEY_HEX must be valid hex")?;
+
+    let commits = list_commits(&args.range)?;
+    anyhow::ensure!(
+        !commits.is_empty(),
+        "no commits found in range '{}'",
+        args.range
+    );
+
+    let mut total_verified = 0usize;
+    let mut total_compute_micros = 0u64;
+    let mut total_ai_lines = 0u64;
+    let mut total_lines = 0u64;
+
+    for sha in &commits {
+        let Some(note_json) = read_git_note(sha) else {
+            println!("[UNMARKED] {}", sha);
+            continue;
+        };
+
+        let manifest: C2paManifest = serde_json::from_str(&note_json)
+            .with_context(|| format!("corrupt C2PA manifest in note for commit {}", sha))?;
+
+        let cert = issue_compliance_certificate(&manifest, &pub_key_bytes);
+        anyhow::ensure!(
+            cert.signature_valid,
+            "SIGNATURE VERIFICATION FAILED on commit {} (claim_sha256: {})",
+            sha,
+            cert.claim_sha256
+        );
+
+        total_verified += 1;
+        total_compute_micros += manifest.assertion.compute_cost_micros;
+        total_ai_lines += manifest.assertion.ai_generated_lines as u64;
+        total_lines += manifest.assertion.total_committed_lines as u64;
+
+        println!("{}", serde_json::to_string_pretty(&cert)?);
+    }
+
+    println!("\n=== Audit Summary ===");
+    println!("  Commits Inspected:      {}", commits.len());
+    println!("  Verified C2PA Marks:    {}", total_verified);
+    println!("  Total Verified Compute: {} micros", total_compute_micros);
+    println!(
+        "  Attribution Lines:      {} AI / {} Total",
+        total_ai_lines, total_lines
+    );
+
+    Ok(())
+}
