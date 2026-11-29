@@ -27,7 +27,7 @@ I am submitting for the Working Group's consideration a complete, RFC 2119 norma
 I welcome the opportunity to present this contribution or answer technical questions from the Working Group.
 
 Sincerely,  
-**[Your Name / Organization]**  
+**SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
 **[Contact Email / DID]**
 
 ---
@@ -49,7 +49,7 @@ Please find enclosed a technical specification and working Rust reference implem
 * <https://github.io | Repo: https://github.com>
 
 Sincerely,  
-**[Your Name / Organization]**  
+**SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
 **[Contact Email / DID]**
 
 ---
@@ -73,5 +73,5 @@ We submit for review a proposed custom C2PA assertion profile (`c2pa.code.proven
 * JSON Schemas: <https://github.io | Repo: https://github.com>  
 
 Respectfully submitted,  
-**[Your Name / Organization]**  
+**SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
 **[Contact Email / DID]**
