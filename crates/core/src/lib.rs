@@ -1,4 +1,4 @@
-﻿pub mod c2pa;
+pub mod c2pa;
 pub mod settlement;
 
 pub mod agreement;
@@ -6,3 +6,5 @@ pub mod agreement;
 pub mod catalog;
 
 pub mod ledger;
+
+pub mod integrity;

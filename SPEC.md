@@ -1,4 +1,4 @@
-﻿markdown
+markdown
 # System Specification: Verifiable Human-AI Revenue Distribution & Provenance Protocol
 
 
@@ -187,3 +187,10 @@ Attack Vector
    * T4–T6: Git Notes persistence across rebase, squash, and cherry-pick operations.
    * T7–T9: Integer micro-cent split accuracy across user-configured multipliers, caps, and pre-flight overrun halts.
    * T10–T12: EU AI Act Article 50 machine-readable schema validation, royalty decay step-downs, and ledger recovery.
+---
+
+## 9. Anti-Gaming & Bilateral Integrity Protocol (`IntegrityAttestation`)
+To protect both human developers and AI model operators against metric manipulation, silent code injection, or metadata stripping:
+1. **Effective Code-Line Normalization (`count_effective_code_lines`):** Conforming implementations **MUST** exclude blank lines, comment-only lines (`//`, `#`, `--`, `/* ... */`), and pure formatting whitespace when computing `effective_ai_lines / effective_total_lines`.
+2. **Bilateral `git_tree_sha256` & Policy-Gate Binding:** An `Article 50(4)` human-oversight claim **MUST** bind the cryptographic SHA-256 digest of the final reviewed Git tree (`git_tree_sha256`), verify that deterministic security/policy checks passed (`policy_lint_passed == true`), and carry co-signatures from both the `human_reviewer_did` and `ai_operator_did` over the identical digest.
+3. **Zero Marginal Bloat Incentive:** Where bounded-compute cost recovery is used, excess token or line generation above `compute_cap_bps` **MUST** yield zero additional marginal allocation.
