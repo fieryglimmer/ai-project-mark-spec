@@ -231,8 +231,6 @@ fn count_commit_added_lines(commit_sha: &str) -> u32 {
             "-r",
             "--root",
             commit_sha,
-            parent_claim_sha256: None,
-            tree_sha256: None,
         ])
         .output();
 
@@ -260,8 +258,6 @@ fn write_git_note(commit_sha: &str, json_payload: &str) -> Result<()> {
             "-m",
             json_payload,
             commit_sha,
-            parent_claim_sha256: None,
-            tree_sha256: None,
         ])
         .output()
         .context("failed to execute `git notes`")?;
@@ -419,14 +415,10 @@ fn run_auto_commit() -> Result<()> {
         total_committed_lines: total_lines,
         commit_sha: commit_sha.clone(),
             parent_claim_sha256: None,
-            tree_sha256: None,
-                parent_claim_sha256: None,
-                tree_sha256: None,
+        tree_sha256: None,
     };
 
-    sign_and_attach_mark(&commit_sha,
-            parent_claim_sha256: None,
-            tree_sha256: None, assertion, cfg.key_id, &cfg.signing_key_hex)?;
+    sign_and_attach_mark(&commit_sha, assertion, cfg.key_id, &cfg.signing_key_hex)?;
 
     if session_path.exists() {
         let _ = fs::remove_file(session_path);
@@ -592,14 +584,10 @@ fn main() -> Result<()> {
                 total_committed_lines: total_lines,
                 commit_sha: commit_sha.clone(),
             parent_claim_sha256: None,
-            tree_sha256: None,
-                parent_claim_sha256: None,
-                tree_sha256: None,
+        tree_sha256: None,
             };
 
-            sign_and_attach_mark(&commit_sha,
-            parent_claim_sha256: None,
-            tree_sha256: None, assertion, cli.key_id, &key_hex)
+            sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex)
         }
     }
 }
