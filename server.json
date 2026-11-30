@@ -1,0 +1,21 @@
+{
+  "$schema": "https://modelcontextprotocol.io",
+  "name": "io.github.fieryglimmer/suitemark-c2pa-mcp",
+  "description": "Out-of-tree C2PA v2.x Git Notes provenance (refs/notes/c2pa) and EU AI Act Article 50 compliance certificate MCP server for Cursor, Claude Code, Windsurf, and Gemini CLI.",
+  "status": "active",
+  "repository": {
+    "url": "https://github.com",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "cargo",
+      "identifier": "c2pa-project-cli",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
