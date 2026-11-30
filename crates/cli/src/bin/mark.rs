@@ -250,9 +250,7 @@ fn count_commit_added_lines(commit_sha: &str) -> u32 {
         .sum()
 }
 
-fn write_git_note(commit_sha: &str,
-                parent_claim_sha256: None,
-                tree_sha256: None, json_payload: &str) -> Result<()> {
+fn write_git_note(commit_sha: &str, json_payload: &str) -> Result<()> {
     let out = Command::new("git")
         .args([
             "notes",
