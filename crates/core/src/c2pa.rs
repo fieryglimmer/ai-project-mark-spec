@@ -290,3 +290,133 @@ mod layer1_hardening_tests {
         assert!(enforce_art50_human_oversight(&reviewed.assertion));
     }
 }
+// ============================================================================
+// C2PA v2.x Conformance Envelope & Reverse-DNS Assertion Profile
+// (`org.suitemark.code.provenance`) — Spec-Conformant Without Committee Veto
+// ============================================================================
+
+pub const SUITEMARK_ASSERTION_LABEL: &str = "org.suitemark.code.provenance";
+pub const LEGACY_ASSERTION_LABEL: &str = "c2pa.code.provenance";
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct C2paGeneratorInfo {
+    pub name: String,
+    pub version: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct C2paAssertionEntry {
+    pub label: String,
+    pub data: CodeProvenanceAssertion,
+}
+
+/// Standard C2PA v2.x Claim Envelope wrapping `org.suitemark.code.provenance`
+/// so third-party C2PA validators and C2PA Conformance test harnesses recognize the manifest structure.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct C2paConformantEnvelope {
+    #[serde(rename = "@context")]
+    pub context: String,
+    pub claim_generator: String,
+    pub claim_generator_info: Vec<C2paGeneratorInfo>,
+    pub assertions: Vec<C2paAssertionEntry>,
+    pub signature: Option<C2paSignatureBlock>,
+}
+
+impl C2paManifest {
+    /// Export this manifest as a C2PA v2.x conformant envelope using reverse-DNS `org.suitemark.code.provenance`.
+    pub fn to_c2pa_conformant_envelope(&self) -> C2paConformantEnvelope {
+        C2paConformantEnvelope {
+            context: "https://c2pa.org".to_string(),
+            claim_generator: self.claim_generator.clone(),
+            claim_generator_info: vec![C2paGeneratorInfo {
+                name: "SuiteMark Open Provenance SDK".to_string(),
+                version: "0.3.0".to_string(),
+            }],
+            assertions: vec![C2paAssertionEntry {
+                label: SUITEMARK_ASSERTION_LABEL.to_string(),
+                data: self.assertion.clone(),
+            }],
+            signature: self.signature.clone(),
+        }
+    }
+
+    /// Reconstruct and cryptographically verify a manifest from a C2PA v2.x conformant envelope,
+    /// accepting either `org.suitemark.code.provenance` or legacy `c2pa.code.provenance`.
+    pub fn from_c2pa_conformant_envelope(
+        env: &C2paConformantEnvelope,
+        public_key_sec1: &[u8],
+    ) -> Result<Self, String> {
+        let entry = env
+            .assertions
+            .iter()
+            .find(|a| a.label == SUITEMARK_ASSERTION_LABEL || a.label == LEGACY_ASSERTION_LABEL)
+            .ok_or_else(|| {
+                format!(
+                    "missing required SuiteMark assertion ('{}' or '{}')",
+                    SUITEMARK_ASSERTION_LABEL, LEGACY_ASSERTION_LABEL
+                )
+            })?;
+
+        let manifest = C2paManifest {
+            claim_generator: env.claim_generator.clone(),
+            assertion: entry.data.clone(),
+            signature: env.signature.clone(),
+        };
+
+        if !verify_signature(&manifest, public_key_sec1) {
+            return Err("invalid ES256 COSE signature on C2PA conformant envelope".into());
+        }
+        Ok(manifest)
+    }
+}
+
+#[cfg(test)]
+mod c2pa_conformance_tests {
+    use super::*;
+    use p256::ecdsa::{signature::Signer, SigningKey};
+    use rand::rngs::OsRng;
+
+    #[test]
+    fn test_c2pa_v2_conformant_envelope_roundtrip_and_tamper_detection() {
+        let sk = SigningKey::random(&mut OsRng);
+        let pub_sec1 = VerifyingKey::from(&sk).to_encoded_point(false);
+
+        let mut manifest = C2paManifest {
+            claim_generator: "SuiteMark-SDK/0.3.0".into(),
+            assertion: CodeProvenanceAssertion {
+                project_id: "proj-c2pa-cert-01".into(),
+                human_initiator_did: "did:key:dev-alice".into(),
+                model_id: "claude-sonnet-4-6".into(),
+                model_version: "20260501".into(),
+                timestamp_utc: "2026-11-30T14:10:00Z".into(),
+                generation_seed: Some(7),
+                compute_cost_micros: 2_500_000,
+                ai_generated_lines: 40,
+                total_committed_lines: 100,
+                commit_sha: "abcdef123456".into(),
+                parent_claim_sha256: None,
+                tree_sha256: None,
+            },
+            signature: None,
+        };
+        let sig: Signature = sk.sign(&manifest.claim_bytes());
+        manifest.signature = Some(C2paSignatureBlock {
+            alg: "ES256".into(),
+            key_id: "suitemark-conformance-key".into(),
+            value: BASE64.encode(sig.to_bytes()),
+        });
+
+        let env = manifest.to_c2pa_conformant_envelope();
+        assert_eq!(env.assertions[0].label, "org.suitemark.code.provenance");
+
+        let json_str = serde_json::to_string(&env).unwrap();
+        let parsed_env: C2paConformantEnvelope = serde_json::from_str(&json_str).unwrap();
+        let verified = C2paManifest::from_c2pa_conformant_envelope(&parsed_env, pub_sec1.as_bytes()).unwrap();
+        assert_eq!(verified.assertion.commit_sha, "abcdef123456");
+
+        // Tamper with AI line count inside envelope -> ES256 verification fails closed
+        let mut tampered_env = parsed_env;
+        tampered_env.assertions[0].data.ai_generated_lines = 5;
+        assert!(C2paManifest::from_c2pa_conformant_envelope(&tampered_env, pub_sec1.as_bytes()).is_err());
+    }
+}
