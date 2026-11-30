@@ -1,7 +1,7 @@
 # Standards Working Group Submission Packet (`v0.3.0`)
 
-**Reference Specification:** <https://github.io | Repo: https://github.com>  
-**Open-Source Reference SDK (MIT OR Apache-2.0):** <https://github.io | Repo: https://github.com>  
+**Reference Specification:** <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)  
+**Open-Source Reference SDK (MIT OR Apache-2.0):** <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)  
 **IP Disclosure Notice:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026). Layer 1 technical schemas, specification, and reference Rust CLI (`c2pa-mark` / `c2pa-verify`) are contributed under **MIT OR Apache-2.0** for royalty-free standard implementation.
 
 ---
@@ -21,14 +21,14 @@ I am submitting for the Working Group's consideration a complete, RFC 2119 norma
 4. **Strict Separation of Technical Standard & Financial Rails:** Payment mechanisms and commercial clearing are explicitly scoped out of the normative technical standard so validators remain neutral and interoperable across Member States.
 
 **Full Normative Text & Conformance Suite:**  
-* Normative Specification: <https://github.io | Repo: https://github.com>  
+* Normative Specification: <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)  
 * JSON Schema Suite (Draft 2020-12): <https://github.io | Repo: https://github.com/tree/main/schemas>  
 
 I welcome the opportunity to present this contribution or answer technical questions from the Working Group.
 
 Sincerely,  
 **SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
-**[Contact Email / DID]**
+**Contact:** pilots@suitemark.io | **Portal:** https://suitemark.org
 
 ---
 
@@ -46,32 +46,32 @@ Please find enclosed a technical specification and working Rust reference implem
 3. **Fail-Closed Regional Residency & Content-Agnostic Neutrality:** Enforces GDPR Chapter V regional pinning (`X-User-Jurisdiction`) while restricting assertions strictly to technical provenance and voluntary rights reservations.
 
 **Repository & Conformance Suite (`cargo test --workspace`):**  
-* <https://github.io | Repo: https://github.com>
+* <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)
 
 Sincerely,  
 **SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
-**[Contact Email / DID]**
+**Contact:** pilots@suitemark.io | **Portal:** https://suitemark.org
 
 ---
 
 ## 3. Cover Submission — Coalition for Content Provenance and Authenticity (C2PA / ISO 22144)
 **Target Working Group:** C2PA Technical Working Group (Assertions & Out-of-Tree Bindings)  
-**Subject:** Proposed Custom Assertion Profile: `c2pa.code.provenance` & Out-of-Tree Git Notes Binding (`refs/notes/c2pa`)
+**Subject:** Proposed Custom Assertion Profile: `org.suitemark.code.provenance` & Out-of-Tree Git Notes Binding (`refs/notes/c2pa`)
 
 Dear C2PA Technical Working Group,
 
-We submit for review a proposed custom C2PA assertion profile (`c2pa.code.provenance`) and out-of-tree binding specification (`ai-project-mark-spec`, v0.3.0) extending Content Credentials to software repositories, build pipelines, and multi-holder rights reservations.
+We submit for review a proposed custom C2PA assertion profile (`org.suitemark.code.provenance`) and out-of-tree binding specification (`ai-project-mark-spec`, v0.3.0) extending Content Credentials to software repositories, build pipelines, and multi-holder rights reservations.
 
 ### Summary of Proposed Assertion Profile
-1. **Out-of-Tree Git Notes Binding (`refs/notes/c2pa`):** Rather than embedding JUMBF boxes inside plain-text source files (which breaks compilers and deterministic build hashes), `c2pa.code.provenance` attaches `ES256`-signed manifests to `refs/notes/c2pa` keyed to the commit SHA.
+1. **Out-of-Tree Git Notes Binding (`refs/notes/c2pa`):** Rather than embedding JUMBF boxes inside plain-text source files (which breaks compilers and deterministic build hashes), `org.suitemark.code.provenance` attaches `ES256`-signed manifests to `refs/notes/c2pa` keyed to the commit SHA.
 2. **Dual-Bound Visual Media Pointer:** Pairs standard C2PA JUMBF manifests with an imperceptible 80-bit `DCT-II` watermark encoding the 64-bit `claim_sha256` lookup prefix for soft-binding recovery when JUMBF headers are stripped.
 3. **Interoperable JSON Schema & Reference CLI (`c2pa-mark` / `c2pa-verify`):** Released under **MIT OR Apache-2.0** with automated test vectors (`cargo test --workspace`) and EU AI Act Article 50 compliance certificate generation.
 
 **Specification & Reference Implementation:**  
-* Technical Spec: <https://github.io | Repo: https://github.com>  
-* EU Regulatory Mapping: <https://github.io | Repo: https://github.com>  
-* JSON Schemas: <https://github.io | Repo: https://github.com>  
+* Technical Spec: <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)  
+* EU Regulatory Mapping: <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)  
+* JSON Schemas: <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)  
 
 Respectfully submitted,  
 **SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
-**[Contact Email / DID]**
+**Contact:** pilots@suitemark.io | **Portal:** https://suitemark.org

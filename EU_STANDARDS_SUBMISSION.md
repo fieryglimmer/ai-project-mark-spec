@@ -1,10 +1,9 @@
-﻿# Normative Technical Specification & Conformance Submission: `c2pa.code.provenance` & Out-of-Tree AI Transparency (`v0.3.0`)
+# Normative Technical Specification & Conformance Submission: `org.suitemark.code.provenance` & Out-of-Tree AI Transparency (`v0.3.0`)
 
 **Prepared For:** CEN-CENELEC JTC 21 (Artificial Intelligence), ETSI TC SAI (Securing Artificial Intelligence), & Coalition for Content Provenance and Authenticity (C2PA / ISO 22144)  
 **Intellectual Property Notice:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026). Layer 1 Open Technical Standard (`SPEC.md`, `EU_STANDARDS_SUBMISSION.md`, JSON Schemas, `c2pa-project-core`, `c2pa-project-cli`) licensed under **MIT OR Apache-2.0** for royalty-free standard implementation.  
 **Reference Repositories:**  
-* Public Layer 1 Open-Standard SDK: <https://github.com>  
-* Full Reference Architecture: <https://github.com>
+* Public Layer 1 Open-Standard SDK: <https://suitemark.org> (fieryglimmer/ai-project-mark-spec on GitHub)  
 
 ---
 
@@ -28,7 +27,7 @@ This specification defines a machine-readable, cryptographically verifiable prov
 
 | EU AI Act Provision | Statutory Mandate | Normative Technical Mechanism in This Specification | Verification Schema / Artifact |
 | :--- | :--- | :--- | :--- |
-| **Article 50(2)** | Providers of AI systems generating synthetic audio, image, video, or text outputs **SHALL** ensure outputs are marked in a machine-readable format and detectable as artificially generated or manipulated. | Out-of-tree `c2pa.code.provenance` JSON-LD / CBOR manifest signed with `ES256` (`refs/notes/c2pa`), paired with a 64-bit `DCT-II` claim-hash pointer for visual media. | [`schemas/c2pa-code-provenance.schema.json`](schemas/c2pa-code-provenance.schema.json) |
+| **Article 50(2)** | Providers of AI systems generating synthetic audio, image, video, or text outputs **SHALL** ensure outputs are marked in a machine-readable format and detectable as artificially generated or manipulated. | Out-of-tree `org.suitemark.code.provenance` JSON-LD / CBOR manifest signed with `ES256` (`refs/notes/c2pa`), paired with a 64-bit `DCT-II` claim-hash pointer for visual media. | [`schemas/c2pa-code-provenance.schema.json`](schemas/c2pa-code-provenance.schema.json) |
 | **Article 50(4)** | Disclosure obligations **SHALL NOT** apply where AI-assisted content undergoes human review or editorial control and a natural or legal person holds editorial responsibility. | Explicit cryptographic binding of `human_initiator_did`, `ai_generated_lines` vs. `total_committed_lines`, and human co-signature (`PartyRole::HumanCreator`). | [`schemas/eu-ai-act-certificate.schema.json`](schemas/eu-ai-act-certificate.schema.json) |
 | **Article 50(5)** | Information **SHALL** be provided in a clear and distinguishable manner at the latest at the time of first interaction or exposure, in accessible, machine-readable form. | Deterministic `EuAiActComplianceCertificate` emitted by `c2pa-verify`, verifiable offline without proprietary cloud dependencies. | `c2pa-verify` CLI & `EuAiActComplianceCertificate` |
 | **Article 53(1)(c)** | Providers **SHALL** put in place a policy to comply with Union copyright law, including identifying and respecting reservations of rights (TDM opt-outs). | Standardized `CatalogEntry` rights-reservation assertion enforcing `AllRightsReserved` blocks unless unanimous co-owner `ES256` consent is present. | [`schemas/catalog-registration.schema.json`](schemas/catalog-registration.schema.json) |
@@ -43,7 +42,7 @@ This specification defines a machine-readable, cryptographically verifiable prov
 
 ### Defense 2: Content-Agnostic Neutrality & Protection of Lawful Expression
 * **Objection:** Provenance mandates risk becoming centralized censorship or viewpoint-policing bottlenecks that chill lawful political, artistic, or scientific expression.
-* **Normative Defense:** Conformant implementations **MUST** remain strictly **content-agnostic**. Cryptographic assertions (`c2pa.code.provenance` and `c2pa.catalog.registration`) attest **solely** to **authorship attribution, compute telemetry, and voluntary rights reservations**—never ideological or viewpoint screening. Transparency under Article 50 is achieved purely via invisible, non-invasive machine-readable metadata (`refs/notes/c2pa` and imperceptible `DCT-II` coefficients) without altering creative expression.
+* **Normative Defense:** Conformant implementations **MUST** remain strictly **content-agnostic**. Cryptographic assertions (`org.suitemark.code.provenance` and `c2pa.catalog.registration`) attest **solely** to **authorship attribution, compute telemetry, and voluntary rights reservations**—never ideological or viewpoint screening. Transparency under Article 50 is achieved purely via invisible, non-invasive machine-readable metadata (`refs/notes/c2pa` and imperceptible `DCT-II` coefficients) without altering creative expression.
 
 ### Defense 3: Creator Sovereignty, Unanimous Co-Owner Consent & Jurisdiction Geofencing
 * **Objection:** Automated cross-border distribution or derivative reuse risks subjecting creators to foreign regulatory regimes without consent or violating EU/UK joint-authorship unanimity rules.
