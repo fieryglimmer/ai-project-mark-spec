@@ -41,3 +41,11 @@ As generative AI becomes embedded across software engineering and digital media 
 
 * **Open Provenance Layer (`c2pa-project-core`, `c2pa-project-cli`):** Dual-licensed under **Apache-2.0 / MIT** to support open adoption across developer toolchains and contribution to **C2PA** and **CEN-CENELEC JTC 21 / ETSI** EU AI Act Article 50 harmonized standards (subject to standard FRAND / royalty-free working-group IPR disclosures).
 * **Neutral Clearinghouse Infrastructure (`c2pa-clearinghouse`):** Available for enterprise deployment and licensed clearinghouse operation.
+---
+
+## Universal Multi-Detector Aggregation & Anti-Laundering Defense (SuiteMark)
+Frontier AI labs embed fragmented, single-vendor watermarks (token Green-List sampling in text, SynthID/AudioSeal in media, or C2PA JUMBF headers) that fail silently when paraphrased, cropped, re-encoded, or stripped. **SuiteMark** acts as the neutral verification hub (POST /v1/inspect) combining:
+1. **Out-of-Tree Cryptographic Provenance (efs/notes/c2pa & C2PA JUMBF):** Verifies ES256 signatures and human oversight (EU AI Act Art. 50(4)) without mutating source code tokens or breaking build hashes.
+2. **Pluggable Vendor Watermark Adapters:** Normalizes external detector telemetry (SynthID, AudioSeal/VideoSeal, Tree-Ring) into one unified MultiSignalInspectionReport.
+3. **Multi-Crop Perceptual & Text Shingle Anti-Laundering:** Combines 64-bit DCT-II pointers, 4-region MultiCropFingerprint (dHash), and 64-bit shingled SimHash text fingerprinting so border-cropped images or synonym-paraphrased prose still resolve to registered catalog assets and trigger fail-closed payout holds (HOLD_PAYOUT_AND_REQUIRE_PROVENANCE).
+4. **Anti-Watermark-Scraping & Content-Binding Defense (erify_watermark_content_binding):** Prevents whole-watermark cloning ("badge transplant" from an approved asset onto an unreviewed/infringing work) and partial patch/stem scraping by binding every 64-bit DCT-II claim pointer to the registered asset's MultiCropFingerprint / git_tree_sha256 / TextFingerprint—flagging WATERMARK_SCRAPING_CLONE_DETECTED or PARTIAL_CONTENT_SCRAPING_DETECTED when watermark and content diverge.
