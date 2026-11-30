@@ -3,98 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SuiteMark | ai-project-mark — Open C2PA Code Provenance & EU AI Act Art. 50 Standard</title>
-  <style>
-    :root { --bg:#0f172a; --card:#1e293b; --light:#f8fafc; --ink:#0f172a; --muted:#475569; --accent:#2563eb; --green:#059669; --border:#e2e8f0; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--light); color:var(--ink); line-height:1.6; }
-    header { background:linear-gradient(135deg,#0f172a,#1e3a8a); color:white; padding:3.5rem 1.5rem; text-align:center; }
-    .container { max-width:1040px; margin:0 auto; padding:2rem 1.5rem; }
-    .badge { display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); padding:0.3rem 0.8rem; border-radius:999px; font-size:0.82rem; font-weight:600; margin-bottom:1rem; }
-    h1 { margin:0.25rem 0 0.75rem; font-size:2.2rem; letter-spacing:-0.02em; }
-    .sub { max-width:740px; margin:0 auto 1.75rem; color:#cbd5e1; font-size:1.08rem; }
-    .cta-row { display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; }
-    .btn { display:inline-block; padding:0.7rem 1.25rem; border-radius:8px; font-weight:600; text-decoration:none; font-size:0.95rem; cursor:pointer; border:none; }
-    .btn-primary { background:#3b82f6; color:white; }
-    .btn-outline { background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.35); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:1.25rem; margin:1.5rem 0; }
-    .card { background:white; border:1px solid var(--border); border-radius:12px; padding:1.4rem; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
-    .card h3 { margin-top:0; color:#1e3a8a; }
-    table { width:100%; border-collapse:collapse; background:white; border-radius:12px; overflow:hidden; border:1px solid var(--border); margin:1.25rem 0; }
-    th, td { padding:0.85rem 1rem; text-align:left; border-bottom:1px solid var(--border); font-size:0.92rem; }
-    th { background:#f1f5f9; font-weight:700; }
-    pre { background:#0f172a; color:#e2e8f0; padding:1.1rem; border-radius:10px; overflow-x:auto; font-size:0.84rem; }
-    .tab-btn { background:#e2e8f0; color:var(--ink); padding:0.45rem 0.9rem; border-radius:6px; border:none; font-weight:600; cursor:pointer; margin:0 0.4rem 0.6rem 0; }
-    .tab-btn.active { background:var(--accent); color:white; }
-    footer { text-align:center; padding:2rem 1rem; color:var(--muted); font-size:0.88rem; border-top:1px solid var(--border); margin-top:2rem; }
-  </style>
+  <title>SuiteMark — Open Provenance &amp; EU AI Act Compliance Standard</title>
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <header>
-    <div class="badge">Open Technical Standard v0.3.0 &bull; MIT OR Apache-2.0 &bull; Royalty-Free Layer 1 IPR</div>
-    <h1><code>c2pa.code.provenance</code> &amp; Out-of-Tree AI Transparency</h1>
-    <p class="sub">A non-destructive, content-agnostic C2PA provenance and EU AI Act Article 50 &amp; Article 53(1)(c) technical specification for source code repositories, build artifacts, and multi-holder rights reservations.</p>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="https://suitemark.org"><span class="dot"></span>SuiteMark</a>
+      <div class="nav-links">
+        <a class="active" href="https://suitemark.org">Standard (.org)</a>
+        <a href="https://suitemark.io">Clearinghouse (.io)</a>
+        <a href="https://suitemark.dev">Developers (.dev)</a>
+        <a href="https://github.com">GitHub</a>
+      </div>
+    </nav>
+
+    <span class="pill">Open Standard &bull; Apache-2.0 / MIT &bull; C2PA v2.x Spec-Conformant (v0.3.0)</span>
+    <h1>Cryptographic AI Provenance Without Mutating Code</h1>
+    <p class="lead">Out-of-tree C2PA provenance (<code>org.suitemark.code.provenance</code> via <code>refs/notes/c2pa</code>), hash-chained commit auditing, and offline-verifiable <strong>EU AI Act Article 50(2) &amp; 50(4)</strong> compliance certificates.</p>
+
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com">Read RFC 2119 EU Submission</a>
-      <a class="btn btn-outline" href="https://github.com">JSON Schemas (Draft 2020-12)</a>
-      <a class="btn btn-outline" href="https://github.com">Royalty-Free IPR Policy</a>
-      <a class="btn btn-outline" href="https://github.com/blob/main/MCP_SETUP.md">30-Sec AI Agent MCP Setup</a> <a class="btn btn-outline" href="https://github.com">GitHub Repository</a>
+      <a class="btn btn-primary" href="https://github.com">Explore Open SDK on GitHub</a>
+      <a class="btn btn-secondary" href="https://github.com/blob/main/SPEC.md">Read SPEC.md</a>
+      <a class="btn btn-secondary" href="https://github.com/blob/main/PROCUREMENT_CLAUSE.md">Enterprise SOW Rider</a>
     </div>
-  </header>
-  <main class="container">
-    <h2>Core Architectural Pillars</h2>
+
     <div class="grid">
-      <div class="card">
-        <h3>1. Out-of-Tree Git Notes (<code>refs/notes/c2pa</code>)</h3>
-        <p>Attaches <code>ES256</code>-signed provenance manifests directly to immutable Git commit SHAs without mutating source files, ASTs, or reproducible build hashes.</p>
-      </div>
-      <div class="card">
-        <h3>2. EU AI Act Art. 50(2) &amp; 50(4) Certificates</h3>
-        <p>Emits offline-verifiable <code>EuAiActComplianceCertificate</code> records distinguishing synthetic outputs from human-reviewed editorial works.</p>
-      </div>
-      <div class="card">
-        <h3>3. Consent-First Rights &amp; Geofencing</h3>
-        <p>Enforces unanimous multi-holder split sheets (<code>10,000 bps</code>), <code>AllRightsReserved</code> opt-outs (Art. 53(1)(c)), and creator-selected <code>UsNonEuOnly</code> vs. <code>GlobalIncludingEu</code> scope.</p>
-      </div>
+      <div class="card"><h3>Non-Invasive Git Notes</h3><p>Attaches <code>ES256</code>-signed manifests to <code>refs/notes/c2pa</code> with parent-commit hash chaining—preserving ASTs and deterministic build hashes.</p></div>
+      <div class="card"><h3>EU AI Act Art. 50 Ready</h3><p>Distinguishes machine-generated outputs (Art. 50(2)) from human-reviewed works (Art. 50(4)) with an anti-rubber-stamp 5% human-edit threshold.</p></div>
+      <div class="card"><h3>C2PA v2.x Envelope Profile</h3><p>Uses reverse-DNS <code>org.suitemark.code.provenance</code> assertions inside standard C2PA claim envelopes for seamless multi-vendor interoperability.</p></div>
     </div>
 
-    <h2>Normative EU AI Act Mapping (Regulation (EU) 2024/1689)</h2>
-    <table>
-      <thead><tr><th>Provision</th><th>Statutory Requirement</th><th>Normative Technical Mechanism</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Article 50(2)</strong></td><td>Machine-readable synthetic marking &amp; detectability</td><td><code>c2pa.code.provenance</code> manifest (<code>ES256</code>) + 64-bit <code>DCT-II</code> claim-hash pointer</td></tr>
-        <tr><td><strong>Article 50(4)</strong></td><td>Human review &amp; editorial responsibility exemption</td><td>Cryptographic binding of <code>human_initiator_did</code>, line ratios, &amp; human co-signature</td></tr>
-        <tr><td><strong>Article 50(5)</strong></td><td>Clear, distinguishable, machine-readable disclosure</td><td>Offline-verifiable <code>EuAiActComplianceCertificate</code> via <code>c2pa-verify</code></td></tr>
-        <tr><td><strong>Article 53(1)(c)</strong></td><td>Copyright &amp; TDM rights-reservation compliance</td><td><code>CatalogEntry</code> unanimous co-owner consent &amp; <code>AllRightsReserved</code> enforcement</td></tr>
-      </tbody>
-    </table>
-
-    <h2>Interactive Conformance Test Vectors</h2>
-    <p style="color:var(--muted);">Inspect static JSON conformance fixtures validated by <code>cargo test --workspace</code> across Linux, Windows, and macOS:</p>
-    <div>
-      <button class="tab-btn active" onclick="showVec('prov', this)">valid_code_provenance.json</button>
-      <button class="tab-btn" onclick="showVec('split', this)">valid_multi_holder_split_sheet.json</button>
-      <button class="tab-btn" onclick="showVec('bad', this)">invalid_split_sum_9000.json (Rejected)</button>
+    <h2>Normative Specifications &amp; JSON Schemas (Draft 2020-12)</h2>
+    <div class="list-box">
+      <a href="https://github.com/blob/main/SPEC.md">Technical Specification (SPEC.md) <span>RFC 2119 Normative Text &rarr;</span></a>
+      <a href="https://github.com/blob/main/EU_STANDARDS_SUBMISSION.md">EU AI Act Regulatory Mapping <span>Art. 50 &amp; Art. 53(1)(c) &rarr;</span></a>
+      <a href="https://github.com/blob/main/schemas/c2pa-code-provenance.schema.json">c2pa-code-provenance.schema.json <span>Assertion Schema &rarr;</span></a>
+      <a href="https://github.com/blob/main/schemas/eu-ai-act-certificate.schema.json">eu-ai-act-certificate.schema.json <span>Compliance Certificate &rarr;</span></a>
+      <a href="https://github.com/blob/main/schemas/project-agreement.schema.json">project-agreement.schema.json <span>Bilateral Terms &rarr;</span></a>
+      <a href="https://github.com/blob/main/schemas/catalog-registration.schema.json">catalog-registration.schema.json <span>10,000 bps Split Sheets &rarr;</span></a>
     </div>
-    <pre id="vec_view"></pre>
-  </main>
 
-  <footer>
-    Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026) &bull; Layer 1 Standard Licensed Under MIT OR Apache-2.0 (Royalty-Free Conformance) &bull; Payment mechanisms explicitly out of scope.
-  </footer>
-
-  <script>
-    const VECTORS = {
-      prov: { claim_version: "0.3.0", project_id: "550e8400-e29b-41d4-a716-446655440000", commit_sha: "333a99c7b6a154d9e8f12c340192837465abcdef", human_initiator_did: "did:web:creator.example", ai_assistants: [{ model_id: "gemini-2.5-pro", provider: "google", ai_generated_lines: 42, total_committed_lines: 120 }], eu_ai_act_article_50_4_human_reviewed: true },
-      split: { catalog_id: "cat-vector-001", title: "Collaborative Master Recording", distribution_scope: "GlobalIncludingEu", rights_holders: [{ holder_did: "did:web:songwriter.example", share_bps: 6000 }, { holder_did: "did:web:producer.example", share_bps: 4000 }] },
-      bad: { catalog_id: "cat-vector-invalid-002", title: "Invalid Split Sum (9000 bps != 10000 bps)", distribution_scope: "UsNonEuOnly", rights_holders: [{ holder_did: "did:web:songwriter.example", share_bps: 5000 }, { holder_did: "did:web:producer.example", share_bps: 4000 }], expected_validation_result: "REJECTED: SplitBasisPointsMismatch { total_bps: 9000 }" }
-    };
-    function showVec(k, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.getElementById('vec_view').textContent = JSON.stringify(VECTORS[k], null, 2);
-    }
-    showVec('prov', null);
-  </script>
+    <footer>
+      <span>&copy; 2026 SuiteMark Technologies &bull; Patent Pending &bull; SUITEMARK&trade;</span>
+      <span><a href="https://suitemark.io">Clearinghouse</a> &bull; <a href="https://suitemark.dev">Developer Hub</a> &bull; <a href="mailto:pilots@suitemark.io">pilots@suitemark.io</a></span>
+    </footer>
+  </div>
 </body>
 </html>
