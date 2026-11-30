@@ -1,6 +1,6 @@
 # `ai-project-mark` — Open C2PA Code Provenance & Bounded-Compute Standard (Layer 1 SDK)
 
-[![Conformance & Cross-Platform CI](https://github.io | Repo: https://github.com)](https://github.io | Repo: https://github.com)
+[![SuiteMark C2PA Audit](https://github.com)](https://github.com) [![Live Spec](https://shields.io)](https://suitemark.org) [![License: MIT OR Apache-2.0](https://shields.io)](LICENSE-MIT)
 
 **Status:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026) | **License:** MIT OR Apache-2.0
 
