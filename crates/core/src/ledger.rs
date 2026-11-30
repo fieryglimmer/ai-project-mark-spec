@@ -274,8 +274,6 @@ mod tests {
                 commit_sha: commit_sha.into(),
                 parent_claim_sha256: None,
                 tree_sha256: None,
-                parent_claim_sha256: None,
-                tree_sha256: None,
             },
             signature: None,
         }
