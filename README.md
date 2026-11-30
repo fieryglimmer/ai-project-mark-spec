@@ -16,3 +16,8 @@ See [`SPEC.md`](SPEC.md), [`TECHNICAL_BRIEF.md`](TECHNICAL_BRIEF.md), and [`sche
 ## AI Coding Agent Integration (MCP Server) & Enterprise Procurement
 * **MCP Server (c2pa-mcp):** Native JSON-RPC 2.0 stdio server allowing Cursor, Claude Code, Windsurf, and Gemini CLI to sign commits (efs/notes/c2pa) automatically.
 * **Enterprise SOW Rider (PROCUREMENT_CLAUSE.md):** Copy-pasteable vendor contract clause requiring c2pa.code.provenance & EU AI Act Art. 50(4) compliance certificates.
+
+
+## Legal & Regulatory Disclaimer
+
+Provided "AS IS" under MIT OR Apache-2.0 (see [IPR_POLICY.md](IPR_POLICY.md) for patent scope). SuiteMark provides technical cryptographic provenance tooling; compliance certificates attest to technical specification criteria and do not constitute formal legal advice.
