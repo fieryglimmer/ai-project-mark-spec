@@ -1,4 +1,4 @@
-﻿// crates/cli/src/bin/mark.rs
+// crates/cli/src/bin/mark.rs
 //
 // `c2pa-mark`: Non-invasive C2PA code provenance marker using Git Notes (`refs/notes/c2pa`).
 // Supports explicit marking, automatic `post-commit` Git hooks, and repository hook installation.
@@ -248,7 +248,9 @@ fn count_commit_added_lines(commit_sha: &str) -> u32 {
         .sum()
 }
 
-fn write_git_note(commit_sha: &str, json_payload: &str) -> Result<()> {
+fn write_git_note(commit_sha: &str,
+                parent_claim_sha256: None,
+                tree_sha256: None, json_payload: &str) -> Result<()> {
     let out = Command::new("git")
         .args([
             "notes",
@@ -414,6 +416,8 @@ fn run_auto_commit() -> Result<()> {
         ai_generated_lines: ai_lines,
         total_committed_lines: total_lines,
         commit_sha: commit_sha.clone(),
+                parent_claim_sha256: None,
+                tree_sha256: None,
     };
 
     sign_and_attach_mark(&commit_sha, assertion, cfg.key_id, &cfg.signing_key_hex)?;
@@ -581,6 +585,8 @@ fn main() -> Result<()> {
                 ai_generated_lines: cli.ai_lines,
                 total_committed_lines: total_lines,
                 commit_sha: commit_sha.clone(),
+                parent_claim_sha256: None,
+                tree_sha256: None,
             };
 
             sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex)

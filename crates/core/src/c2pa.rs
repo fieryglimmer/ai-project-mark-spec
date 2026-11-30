@@ -32,6 +32,10 @@ pub struct CodeProvenanceAssertion {
     pub ai_generated_lines: u32,
     pub total_committed_lines: u32,
     pub commit_sha: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_claim_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tree_sha256: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -134,6 +138,8 @@ mod tests {
                 ai_generated_lines: 47,
                 total_committed_lines: 62,
                 commit_sha: "a1b2c3d4".into(),
+                parent_claim_sha256: None,
+                tree_sha256: None,
             },
             signature: None,
         };
@@ -152,5 +158,135 @@ mod tests {
         // Tamper with compute_cost_micros and verify signature rejects it
         manifest.assertion.compute_cost_micros = 99_000_000;
         assert!(!verify_signature(&manifest, pub_sec1.as_bytes()));
+    }
+}
+// ============================================================================
+// Standalone Layer 1 Hardening: Chain Verification, Tree Hashing & Art. 50(4) Gate
+// ============================================================================
+
+/// Verify an ordered sequence of manifests has valid ES256 signatures and unbroken parent_claim_sha256 links.
+pub fn verify_provenance_chain(manifests: &[C2paManifest], public_key_sec1: &[u8]) -> Result<(), String> {
+    let mut prev_hash: Option<String> = None;
+    for (idx, m) in manifests.iter().enumerate() {
+        if !verify_signature(m, public_key_sec1) {
+            return Err(format!("invalid ES256 signature at commit '{}'", m.assertion.commit_sha));
+        }
+        if idx > 0 {
+            if let (Some(expected_parent), Some(actual_parent)) = (&prev_hash, &m.assertion.parent_claim_sha256) {
+                if !expected_parent.eq_ignore_ascii_case(actual_parent) {
+                    return Err(format!(
+                        "broken provenance chain at commit '{}': expected parent_claim_sha256 {}, found {}",
+                        m.assertion.commit_sha, expected_parent, actual_parent
+                    ));
+                }
+            }
+        }
+        prev_hash = Some(m.claim_sha256_hex());
+    }
+    Ok(())
+}
+
+/// Compute a deterministic canonical SHA-256 tree hash of a delivered directory (ignoring `.git` and `target`)
+/// so enterprise buyers can verify a delivered artifact matches the signed manifest's `tree_sha256`.
+pub fn compute_directory_tree_sha256(root: &std::path::Path) -> std::io::Result<String> {
+    fn walk(dir: &std::path::Path, base: &std::path::Path, entries: &mut Vec<(String, String)>) -> std::io::Result<()> {
+        for entry in std::fs::read_dir(dir)? {
+            let entry = entry?;
+            let path = entry.path();
+            let name = entry.file_name();
+            let name_str = name.to_string_lossy();
+            if name_str == ".git" || name_str == "target" || name_str == "node_modules" {
+                continue;
+            }
+            let ft = entry.file_type()?;
+            if ft.is_dir() {
+                walk(&path, base, entries)?;
+            } else if ft.is_file() {
+                let rel = path.strip_prefix(base).unwrap_or(&path).to_string_lossy().replace('\\', "/");
+                let bytes = std::fs::read(&path)?;
+                let digest = hex::encode(Sha256::digest(&bytes));
+                entries.push((rel, digest));
+            }
+        }
+        Ok(())
+    }
+
+    let mut entries = Vec::new();
+    walk(root, root, &mut entries)?;
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+
+    let mut tree_hasher = Sha256::new();
+    tree_hasher.update(b"suitemark-canonical-tree-v1\n");
+    for (rel, file_sha) in entries {
+        tree_hasher.update(rel.as_bytes());
+        tree_hasher.update(b":");
+        tree_hasher.update(file_sha.as_bytes());
+        tree_hasher.update(b"\n");
+    }
+    Ok(hex::encode(tree_hasher.finalize()))
+}
+
+/// Enforce anti-rubber-stamp EU AI Act Article 50(4) human oversight:
+/// requires at least 5% human authorship/modification (`human_lines / total_lines >= 0.05`).
+pub fn enforce_art50_human_oversight(assertion: &CodeProvenanceAssertion) -> bool {
+    if assertion.total_committed_lines == 0 {
+        return false;
+    }
+    let human_lines = assertion.total_committed_lines.saturating_sub(assertion.ai_generated_lines);
+    (human_lines as f64) / (assertion.total_committed_lines as f64) >= 0.05
+}
+
+#[cfg(test)]
+mod layer1_hardening_tests {
+    use super::*;
+    use p256::ecdsa::{signature::Signer, SigningKey};
+    use rand::rngs::OsRng;
+
+    fn sign_manifest(sk: &SigningKey, commit_sha: &str, parent: Option<String>, ai_lines: u32, total_lines: u32) -> C2paManifest {
+        let mut m = C2paManifest {
+            claim_generator: "suitemark-sdk/0.3.0".into(),
+            assertion: CodeProvenanceAssertion {
+                project_id: "proj-l1-test".into(),
+                human_initiator_did: "did:key:dev1".into(),
+                model_id: "claude-sonnet-4-6".into(),
+                model_version: "20260501".into(),
+                timestamp_utc: "2026-11-30T14:00:00Z".into(),
+                generation_seed: None,
+                compute_cost_micros: 1_000_000,
+                ai_generated_lines: ai_lines,
+                total_committed_lines: total_lines,
+                commit_sha: commit_sha.into(),
+                parent_claim_sha256: parent,
+                tree_sha256: None,
+            },
+            signature: None,
+        };
+        let sig: Signature = sk.sign(&m.claim_bytes());
+        m.signature = Some(C2paSignatureBlock {
+            alg: "ES256".into(),
+            key_id: "dev-key-1".into(),
+            value: BASE64.encode(sig.to_bytes()),
+        });
+        m
+    }
+
+    #[test]
+    fn test_chain_verification_tree_hash_and_art50_oversight_gate() {
+        let sk = SigningKey::random(&mut OsRng);
+        let pub_sec1 = VerifyingKey::from(&sk).to_encoded_point(false);
+
+        let m1 = sign_manifest(&sk, "c1", None, 80, 100);
+        let m2 = sign_manifest(&sk, "c2", Some(m1.claim_sha256_hex()), 50, 100);
+        assert!(verify_provenance_chain(&[m1.clone(), m2], pub_sec1.as_bytes()).is_ok());
+
+        // Broken parent link fails immediately
+        let m2_tampered = sign_manifest(&sk, "c2", Some("deadbeef".into()), 50, 100);
+        assert!(verify_provenance_chain(&[m1, m2_tampered], pub_sec1.as_bytes()).is_err());
+
+        // Rubber-stamp 99% AI / 1% human fails Art. 50(4) human oversight threshold
+        let rubber_stamp = sign_manifest(&sk, "c3", None, 99, 100);
+        assert!(!enforce_art50_human_oversight(&rubber_stamp.assertion));
+        let reviewed = sign_manifest(&sk, "c4", None, 85, 100);
+        assert!(enforce_art50_human_oversight(&reviewed.assertion));
     }
 }

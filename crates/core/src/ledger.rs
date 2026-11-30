@@ -1,4 +1,4 @@
-﻿// crates/core/src/ledger.rs
+// crates/core/src/ledger.rs
 //
 // Stateful, idempotent settlement ledger preventing duplicate payouts,
 // split-commit cap evasion, duplicate royalty periods, and cross-project replays.
@@ -256,7 +256,9 @@ mod tests {
         ag
     }
 
-    fn dummy_manifest(project_id: &str, commit_sha: &str, compute_micros: u64) -> C2paManifest {
+    fn dummy_manifest(project_id: &str, commit_sha: &str,
+                parent_claim_sha256: None,
+                tree_sha256: None, compute_micros: u64) -> C2paManifest {
         C2paManifest {
             claim_generator: "c2pa-mark/0.3.0".into(),
             assertion: CodeProvenanceAssertion {
@@ -270,6 +272,8 @@ mod tests {
                 ai_generated_lines: 50,
                 total_committed_lines: 100,
                 commit_sha: commit_sha.into(),
+                parent_claim_sha256: None,
+                tree_sha256: None,
             },
             signature: None,
         }

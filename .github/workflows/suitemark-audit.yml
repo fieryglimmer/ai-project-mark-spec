@@ -1,0 +1,31 @@
+name: SuiteMark C2PA & EU AI Act Art. 50 Provenance Audit
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  suitemark-provenance-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository & Provenance Notes
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch C2PA Git Notes
+        run: git fetch origin refs/notes/c2pa:refs/notes/c2pa || true
+
+      - name: Install SuiteMark Open Provenance CLI
+        run: cargo install --path crates/cli
+
+      - name: Verify ES256 Signatures & EU AI Act Art. 50 Compliance
+        env:
+          C2PA_PUBLIC_KEY_HEX: ${{ secrets.C2PA_PUBLIC_KEY_HEX }}
+        run: |
+          if [ -n "$C2PA_PUBLIC_KEY_HEX" ]; then
+            c2pa-verify --range HEAD
+          else
+            echo "C2PA_PUBLIC_KEY_HEX not configured; skipping signature enforcement in fork PR."
+          fi
