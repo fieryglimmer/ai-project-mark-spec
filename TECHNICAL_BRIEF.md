@@ -1,4 +1,4 @@
-﻿# Technical & Regulatory Architecture Brief: `ai-project-mark`
+# Technical & Regulatory Architecture Brief: `ai-project-mark`
 
 **Non-Invasive C2PA Code Provenance, Dual-Bound Watermarking & Neutral Bounded-Compute Settlement**  
 *Status: **Patent Pending** (USPTO Provisional Application Filed Nov. 26, 2026) | Aligned with `SPEC.md` v0.3.0*
@@ -12,7 +12,7 @@ As generative AI becomes embedded across software engineering and digital media 
 2. **Metadata Stripping Breaks Media Traceability:** Social and distribution pipelines routinely strip external C2PA JUMBF headers, severing links to human authorship and licensing terms.
 3. **Unbounded Compute & Regulatory Exposure:** Creators lack deterministic protections against runaway AI compute costs, while deployers face strict **Regulation (EU) 2024/1689 (EU AI Act) Article 50** obligations for machine-readable marking, EU/EEA data residency, and tamper-evident auditability.
 
-`ai-project-mark` solves all three through an open, vendor-agnostic provenance standard (`c2pa-project-core` & `c2pa-project-cli`, Apache-2.0 / MIT) paired with a neutral, compliance-first clearinghouse reference architecture (`c2pa-clearinghouse`).
+**SuiteMark** (`ai-project-mark-spec`) solves all three through an open, vendor-agnostic provenance standard (`c2pa-project-core` & `c2pa-project-cli`, Apache-2.0 / MIT) paired with a neutral, compliance-first clearinghouse reference architecture (`c2pa-clearinghouse`).
 
 ---
 
