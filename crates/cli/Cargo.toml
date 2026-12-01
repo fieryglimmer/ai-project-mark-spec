@@ -3,6 +3,12 @@ name = "c2pa-project-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Non-invasive C2PA Git Notes CLI (c2pa-mark, c2pa-verify) and AI coding agent MCP server (c2pa-mcp)"
+repository = "https://github.com/fieryglimmer/ai-project-mark-spec"
+homepage = "https://suitemark.org"
+documentation = "https://suitemark.dev"
+keywords = ["c2pa", "git", "mcp", "eu-ai-act", "provenance"]
+categories = ["command-line-utilities", "development-tools"]
 
 [[bin]]
 name = "c2pa-mark"
@@ -13,7 +19,7 @@ name = "c2pa-verify"
 path = "src/bin/verify.rs"
 
 [dependencies]
-c2pa-project-core = { path = "../core" }
+c2pa-project-core = { version = "0.3.1", path = "../core" }
 clap = { version = "4.5", features = ["derive", "env"] }
 serde.workspace = true
 serde_json.workspace = true

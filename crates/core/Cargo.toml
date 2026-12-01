@@ -1,8 +1,14 @@
-﻿[package]
+[package]
 name = "c2pa-project-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Core C2PA ES256 provenance, EU AI Act Art. 50/53(1)(c) compliance, and deterministic split-sheet primitives"
+repository = "https://github.com/fieryglimmer/ai-project-mark-spec"
+homepage = "https://suitemark.org"
+documentation = "https://suitemark.dev"
+keywords = ["c2pa", "provenance", "eu-ai-act", "cryptography", "git"]
+categories = ["cryptography", "development-tools"]
 
 [dependencies]
 serde.workspace = true
