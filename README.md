@@ -1,23 +1,67 @@
-# `ai-project-mark` — Open C2PA Code Provenance & Bounded-Compute Standard (Layer 1 SDK)
+# SuiteMark (`ai-project-mark-spec`) — C2PA Provenance, `--do-not-train` & EU AI Act Compliance for Git & AI Agents
 
-[![SuiteMark C2PA Audit](https://github.com)](https://github.com) [![Live Spec](https://shields.io)](https://suitemark.org) [![License: MIT OR Apache-2.0](https://shields.io)](LICENSE-MIT)
+[![Live Standard](https://shields.io)](https://suitemark.org)
+[![Developer Hub](https://shields.io)](https://suitemark.dev)
+[![License: MIT OR Apache-2.0](https://shields.io)](IPR_POLICY.md)
+[![EU AI Act Art. 50 & 53(1)(c)](https://shields.io)](SPEC.md)
 
-**Status:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026) | **License:** MIT OR Apache-2.0
+**Cryptographically prove human oversight on AI-assisted code (`EU AI Act Art. 50(4)`), attach machine-readable `--do-not-train` rights reservations (`C2PA c2pa.training-mining` & `Art. 53(1)(c)`), and sign Git commits out-of-tree (`refs/notes/c2pa`) — without touching a single source file or build hash.**
 
-An open, content-agnostic C2PA provenance specification, JSON Schema suite, and Rust CLI (`c2pa-mark` & `c2pa-verify`) supporting:
-* **Non-Invasive Git Notes Provenance (`refs/notes/c2pa`):** Attaches `ES256`-signed `c2pa.code.provenance` manifests without mutating source files or build hashes.
-* **EU AI Act Article 50 Compliance Certificates:** Automated verification and machine-readable regulatory attestation.
-* **Multi-Party Co-Signed Agreements & Multi-Holder Split Sheets:** Cryptographic `10,000 bps` consent-first licensing with creator-selected `DistributionScope` (`UsNonEuOnly` vs. `GlobalIncludingEu`).
-* **Deterministic Integer Micro-Dollar Settlement & Idempotent Ledger:** Eliminates floating-point drift, duplicate payouts, and split-commit cap evasion.
+---
 
-See [`SPEC.md`](SPEC.md), [`TECHNICAL_BRIEF.md`](TECHNICAL_BRIEF.md), and [`schemas/`](schemas/) for complete standardization documentation.
+## Why Developers, Studios & Legal Teams Use SuiteMark
 
+* **Zero Source-File Mutation (`refs/notes/c2pa`):** Attaches `ES256` (ECDSA P-256) signed C2PA manifests (`org.suitemark.code.provenance`) in Git Object Notes so compilers, SBOMs, and deterministic build hashes never break.
+* **Instant EU AI Act Article 50 Compliance (`c2pa-verify`):** Generates offline-verifiable compliance certificates distinguishing synthetic generation (`Art. 50(2)`) from human-reviewed editorial works (`Art. 50(4)`).
+* **Asset-Bound `--do-not-train` & Rights Reservations (`Art. 53(1)(c)`):** Stamps machine-readable `c2pa.training-mining: notAllowed` and unanimous `10,000 bps` split-sheet consent directly into the `ES256` signature—traveling with the work regardless of platform ToS changes.
+* **Native AI Coding Agent Integration (`c2pa-mcp`):** JSON-RPC 2.0 MCP server so **Cursor, Claude Code, Windsurf, and Gemini CLI** automatically sign AI-assisted commits.
+* **Drop-In Enterprise Procurement Clause (`PROCUREMENT_CLAUSE.md`):** Ready-to-paste vendor SOW rider requiring cryptographic human-oversight proof on delivered code.
 
-## AI Coding Agent Integration (MCP Server) & Enterprise Procurement
-* **MCP Server (c2pa-mcp):** Native JSON-RPC 2.0 stdio server allowing Cursor, Claude Code, Windsurf, and Gemini CLI to sign commits (efs/notes/c2pa) automatically.
-* **Enterprise SOW Rider (PROCUREMENT_CLAUSE.md):** Copy-pasteable vendor contract clause requiring c2pa.code.provenance & EU AI Act Art. 50(4) compliance certificates.
+---
 
+## 30-Second Quickstart
 
-## Legal & Regulatory Disclaimer
+### 1. Install the Rust CLI & MCP Server (`c2pa-mark`, `c2pa-verify`, `c2pa-mcp`)
+```bash
+cargo install --git https://github.com --bin c2pa-mark --bin c2pa-verify --bin c2pa-mcp
+```
 
-Provided "AS IS" under MIT OR Apache-2.0 (see [IPR_POLICY.md](IPR_POLICY.md) for patent scope). SuiteMark provides technical cryptographic provenance tooling; compliance certificates attest to technical specification criteria and do not constitute formal legal advice.
+### 2. Sign a Commit Out-of-Tree (With `--do-not-train` Rights Reservation)
+```bash
+c2pa-mark --commit HEAD --human-did "did:web:dev.example" --model "claude-sonnet-4-6" --ai-lines 25 --total-lines 100 --do-not-train --signing-key-hex "\$C2PA_SIGNING_KEY_HEX"
+```
+
+### 3. Verify Commit Range & Emit EU AI Act Article 50 Certificate
+```bash
+c2pa-verify --range main..HEAD
+```
+
+---
+
+## Choose Your Integration Path
+
+| Use Case | Setup Guide | What You Get |
+| :--- | :--- | :--- |
+| **AI Coding Agents** (Cursor, Claude Code, Windsurf, Gemini CLI) | [`MCP_SETUP.md`](MCP_SETUP.md) & [`server.json`](server.json) | Automatic `refs/notes/c2pa` commit signing via stdio MCP |
+| **GitHub Actions CI/CD** | [`action.yml`](action.yml) | Automated PR gate enforcing `ES256` signatures & `Art. 50(4)` human oversight |
+| **Enterprise Legal & Vendor SOWs** | [`PROCUREMENT_CLAUSE.md`](PROCUREMENT_CLAUSE.md) | Copy-pasteable contract clause requiring C2PA & EU AI Act Art. 50 proof |
+| **Full Step-by-Step User Manual** | [`USER_MANUAL.md`](USER_MANUAL.md) | Complete CLI flags, key generation, split sheets & troubleshooting |
+| **Normative Spec & JSON Schemas** | [`SPEC.md`](SPEC.md) & [`schemas/`](schemas/) | Draft 2020-12 schemas & [`EU_STANDARDS_SUBMISSION.md`](EU_STANDARDS_SUBMISSION.md) |
+
+---
+
+## Verified Provenance README Badges (Copy & Paste)
+
+Display verifiable C2PA & EU AI Act compliance on any repository using `c2pa-mark` and `c2pa-verify`:
+
+```markdown
+[![C2PA Provenance Verified](https://shields.io)](https://suitemark.org)
+[![C2PA Do-Not-Train](https://shields.io)](https://suitemark.org)
+```
+
+---
+
+## Legal, IP & Regulatory Disclaimer
+
+* **Patent & License:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026; `35 U.S.C. § 287`). Layer 1 open-standard specifications, JSON Schemas, and Rust CLI/MCP crates are licensed under **MIT OR Apache-2.0** (see [`IPR_POLICY.md`](IPR_POLICY.md) for patent scope).
+* **Regulatory Notice:** Provided "AS IS" without warranty. SuiteMark provides technical cryptographic provenance tooling; compliance certificates attest to technical specification criteria and do not constitute formal legal advice. C2PA™ is a trademark of the Coalition for Content Provenance and Authenticity.
