@@ -72,6 +72,7 @@ fn handle_mcp_request(req: &Value) -> Option<Value> {
                 commit_sha: commit_sha.clone(),
                 parent_claim_sha256: None,
                 tree_sha256: None,
+                training_mining_policy: None,
                 generation_seed: None,
                 ai_generated_lines: args.get("ai_generated_lines").and_then(|v| v.as_u64()).unwrap_or(1) as u32,
                 total_committed_lines: args.get("total_committed_lines").and_then(|v| v.as_u64()).unwrap_or(1) as u32,

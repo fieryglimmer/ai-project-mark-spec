@@ -61,6 +61,10 @@ struct Cli {
     #[arg(long)]
     seed: Option<u64>,
 
+    /// Attach machine-readable C2PA `c2pa.training-mining: notAllowed` & EU AI Act Art. 53(1)(c) TDM opt-out
+    #[arg(long, default_value_t = false)]
+    do_not_train: bool,
+
     /// Signing Key ID registered in Clearinghouse KeyService
     #[arg(long, default_value = "local-dev-es256-key")]
     key_id: String,
@@ -416,6 +420,7 @@ fn run_auto_commit() -> Result<()> {
         commit_sha: commit_sha.clone(),
             parent_claim_sha256: None,
         tree_sha256: None,
+        training_mining_policy: None,
     };
 
     sign_and_attach_mark(&commit_sha, assertion, cfg.key_id, &cfg.signing_key_hex)?;
@@ -583,8 +588,9 @@ fn main() -> Result<()> {
                 ai_generated_lines: cli.ai_lines,
                 total_committed_lines: total_lines,
                 commit_sha: commit_sha.clone(),
-            parent_claim_sha256: None,
-        tree_sha256: None,
+                parent_claim_sha256: None,
+                tree_sha256: None,
+                training_mining_policy: if cli.do_not_train { Some("notAllowed".into()) } else { None },
             };
 
             sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex)

@@ -36,6 +36,9 @@ pub struct CodeProvenanceAssertion {
     pub parent_claim_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tree_sha256: Option<String>,
+    /// C2PA `c2pa.training-mining` & EU AI Act Art. 53(1)(c) policy (e.g., `"notAllowed"`)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub training_mining_policy: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -140,6 +143,7 @@ mod tests {
                 commit_sha: "a1b2c3d4".into(),
                 parent_claim_sha256: None,
                 tree_sha256: None,
+                training_mining_policy: None,
             },
             signature: None,
         };
@@ -258,6 +262,7 @@ mod layer1_hardening_tests {
                 commit_sha: commit_sha.into(),
                 parent_claim_sha256: parent,
                 tree_sha256: None,
+                training_mining_policy: None,
             },
             signature: None,
         };
@@ -396,6 +401,7 @@ mod c2pa_conformance_tests {
                 commit_sha: "abcdef123456".into(),
                 parent_claim_sha256: None,
                 tree_sha256: None,
+                training_mining_policy: None,
             },
             signature: None,
         };
@@ -418,5 +424,34 @@ mod c2pa_conformance_tests {
         let mut tampered_env = parsed_env;
         tampered_env.assertions[0].data.ai_generated_lines = 5;
         assert!(C2paManifest::from_c2pa_conformant_envelope(&tampered_env, pub_sec1.as_bytes()).is_err());
+    }
+}
+#[cfg(test)]
+mod training_policy_tests {
+    use super::*;
+
+    #[test]
+    fn test_do_not_train_policy_roundtrips_and_binds_to_claim_bytes() {
+        let mut a = CodeProvenanceAssertion {
+            project_id: "proj-tdm-01".into(),
+            human_initiator_did: "did:web:creator.example".into(),
+            model_id: "human-authored".into(),
+            model_version: "1.0".into(),
+            timestamp_utc: "2026-11-30T20:00:00Z".into(),
+            generation_seed: None,
+            compute_cost_micros: 0,
+            ai_generated_lines: 0,
+            total_committed_lines: 42,
+            commit_sha: "abc123def456".into(),
+            parent_claim_sha256: None,
+            tree_sha256: None,
+            training_mining_policy: None,
+        };
+        let m_open = C2paManifest { claim_generator: "c2pa-mark/0.3.0".into(), assertion: a.clone(), signature: None };
+        a.training_mining_policy = Some("notAllowed".into());
+        let m_locked = C2paManifest { claim_generator: "c2pa-mark/0.3.0".into(), assertion: a, signature: None };
+        assert_ne!(m_open.claim_sha256_hex(), m_locked.claim_sha256_hex());
+        let json = serde_json::to_string(&m_locked).unwrap();
+        assert!(json.contains("\"training_mining_policy\":\"notAllowed\""));
     }
 }
