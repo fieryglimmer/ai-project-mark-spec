@@ -455,3 +455,77 @@ mod training_policy_tests {
         assert!(json.contains("\"training_mining_policy\":\"notAllowed\""));
     }
 }
+/// Cryptographically verifies a C2PA ES256 signature AND enforces point-in-time key revocation.
+/// Commits signed strictly before `revoked_at_unix` remain valid; commits at or after `revoked_at_unix` fail.
+pub fn verify_signature_with_revocation(
+    manifest: &C2paManifest,
+    public_key_sec1: &[u8],
+    revoked_at_unix: Option<i64>,
+) -> Result<(), &'static str> {
+    if !verify_signature(manifest, public_key_sec1) {
+        return Err("invalid ES256 signature");
+    }
+    if let Some(rev_ts) = revoked_at_unix {
+        let claim_ts = chrono::DateTime::parse_from_rfc3339(manifest.assertion.timestamp_utc.trim())
+            .map(|dt| dt.timestamp())
+            .map_err(|_| "invalid RFC3339 claim timestamp")?;
+        if claim_ts >= rev_ts {
+            return Err("signing key revoked prior to or at claim timestamp");
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod revocation_tests {
+    use super::*;
+    use p256::ecdsa::{signature::Signer, SigningKey};
+    use rand::rngs::OsRng;
+
+    #[test]
+    fn test_point_in_time_key_revocation_preserves_prior_commits_and_blocks_stolen_key_commits() {
+        let sk = SigningKey::random(&mut OsRng);
+        let pub_sec1 = VerifyingKey::from(&sk).to_encoded_point(false);
+
+        let make_signed = |ts: &str, sha: &str| {
+            let mut m = C2paManifest {
+                claim_generator: "c2pa-mark/0.3.1".into(),
+                assertion: CodeProvenanceAssertion {
+                    project_id: "proj-rev-01".into(),
+                    human_initiator_did: "did:web:dev.example".into(),
+                    model_id: "claude-sonnet-4-6".into(),
+                    model_version: "latest".into(),
+                    timestamp_utc: ts.into(),
+                    generation_seed: None,
+                    compute_cost_micros: 0,
+                    ai_generated_lines: 10,
+                    total_committed_lines: 50,
+                    commit_sha: sha.into(),
+                    parent_claim_sha256: None,
+                    tree_sha256: None,
+                    training_mining_policy: Some("notAllowed".into()),
+                },
+                signature: None,
+            };
+            let sig: Signature = sk.sign(&m.claim_bytes());
+            m.signature = Some(C2paSignatureBlock {
+                alg: "ES256".into(),
+                key_id: "subcontractor-dev-09".into(),
+                value: BASE64.encode(sig.to_bytes()),
+            });
+            m
+        };
+
+        let legit_before_theft = make_signed("2026-12-01T16:00:00Z", "1111aaaa");
+        let forged_after_theft = make_signed("2026-12-01T17:15:00Z", "9999ffff");
+        let theft_revoked_unix = chrono::DateTime::parse_from_rfc3339("2026-12-01T16:45:00Z")
+            .unwrap()
+            .timestamp();
+
+        assert!(verify_signature_with_revocation(&legit_before_theft, pub_sec1.as_bytes(), Some(theft_revoked_unix)).is_ok());
+        assert_eq!(
+            verify_signature_with_revocation(&forged_after_theft, pub_sec1.as_bytes(), Some(theft_revoked_unix)),
+            Err("signing key revoked prior to or at claim timestamp")
+        );
+    }
+}
