@@ -3,7 +3,7 @@
 Connect `c2pa-mcp` (Model Context Protocol JSON-RPC 2.0 stdio server) to **Cursor, Claude Code, Windsurf, or Gemini CLI** so your AI assistant automatically signs commits via out-of-tree `refs/notes/c2pa` without mutating source files or build hashes.
 
 ## 1. Install `c2pa-mcp`
-Download the pre-compiled binary for Linux, macOS, or Windows from **[GitHub Releases (`v0.3.0`)](https://github.com)** or build from source:
+Download the pre-compiled binary for Linux, macOS, or Windows from **[GitHub Releases (`v0.3.1`)](https://github.com)** or build from source:
 ```bash
 cargo install --git https://github.com --bin c2pa-mcp
 ```

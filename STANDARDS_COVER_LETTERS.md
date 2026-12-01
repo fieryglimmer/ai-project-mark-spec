@@ -1,4 +1,4 @@
-# Standards Working Group Submission Packet (`v0.3.0`)
+# Standards Working Group Submission Packet (`v0.3.1`)
 
 **Reference Specification:** <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)  
 **Open-Source Reference SDK (MIT OR Apache-2.0):** <https://suitemark.org> (Repo: fieryglimmer/ai-project-mark-spec on GitHub)  
@@ -12,7 +12,7 @@
 
 Dear Chair and Members of CEN-CENELEC JTC 21,
 
-I am submitting for the Working Group's consideration a complete, RFC 2119 normative technical specification and working open-source reference implementation (`ai-project-mark-spec`, v0.3.0) addressing machine-readable AI transparency, human-oversight proof, and copyright rights-reservation signaling under **Regulation (EU) 2024/1689 (EU AI Act) Articles 50 and 53(1)(c)**.
+I am submitting for the Working Group's consideration a complete, RFC 2119 normative technical specification and working open-source reference implementation (`ai-project-mark-spec`, v0.3.1) addressing machine-readable AI transparency, human-oversight proof, and copyright rights-reservation signaling under **Regulation (EU) 2024/1689 (EU AI Act) Articles 50 and 53(1)(c)**.
 
 ### Key Technical Contributions
 1. **Non-Destructive Out-of-Tree Provenance (`refs/notes/c2pa`):** Attaches `ES256` (ECDSA P-256) signed provenance assertions to Git commits and digital deliverables without mutating source files, Abstract Syntax Trees, or deterministic build hashes.
@@ -28,7 +28,7 @@ I welcome the opportunity to present this contribution or answer technical quest
 
 Sincerely,  
 **SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
-**Contact:** pilots@suitemark.io | **Portal:** https://suitemark.org
+**Contact:** pilots@suitemark.org | **Portal:** https://suitemark.org
 
 ---
 
@@ -38,7 +38,7 @@ Sincerely,
 
 Dear Chair and Delegates of ETSI TC SAI,
 
-Please find enclosed a technical specification and working Rust reference implementation (`ai-project-mark-spec`, v0.3.0) addressing cryptographic provenance integrity and watermark persistence under adversarial re-encoding and metadata stripping.
+Please find enclosed a technical specification and working Rust reference implementation (`ai-project-mark-spec`, v0.3.1) addressing cryptographic provenance integrity and watermark persistence under adversarial re-encoding and metadata stripping.
 
 ### Security & Integrity Highlights
 1. **80-Bit `8x8` Luminance `DCT-II` Dual-Binding:** Embeds a 16-bit magic header (`0xC2PA`) and the **64-bit prefix of `claim_sha256`** directly into mid-frequency luminance DCT coefficients, allowing verifiers to recover the full `ES256`-signed C2PA manifest even after JUMBF/EXIF headers are stripped by social platforms or CDNs.
@@ -50,7 +50,7 @@ Please find enclosed a technical specification and working Rust reference implem
 
 Sincerely,  
 **SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
-**Contact:** pilots@suitemark.io | **Portal:** https://suitemark.org
+**Contact:** pilots@suitemark.org | **Portal:** https://suitemark.org
 
 ---
 
@@ -60,7 +60,7 @@ Sincerely,
 
 Dear C2PA Technical Working Group,
 
-We submit for review a proposed custom C2PA assertion profile (`org.suitemark.code.provenance`) and out-of-tree binding specification (`ai-project-mark-spec`, v0.3.0) extending Content Credentials to software repositories, build pipelines, and multi-holder rights reservations.
+We submit for review a proposed custom C2PA assertion profile (`org.suitemark.code.provenance`) and out-of-tree binding specification (`ai-project-mark-spec`, v0.3.1) extending Content Credentials to software repositories, build pipelines, and multi-holder rights reservations.
 
 ### Summary of Proposed Assertion Profile
 1. **Out-of-Tree Git Notes Binding (`refs/notes/c2pa`):** Rather than embedding JUMBF boxes inside plain-text source files (which breaks compilers and deterministic build hashes), `org.suitemark.code.provenance` attaches `ES256`-signed manifests to `refs/notes/c2pa` keyed to the commit SHA.
@@ -74,4 +74,4 @@ We submit for review a proposed custom C2PA assertion profile (`org.suitemark.co
 
 Respectfully submitted,  
 **SuiteMark Technologies (SuiteMark Open Provenance SDK)**  
-**Contact:** pilots@suitemark.io | **Portal:** https://suitemark.org
+**Contact:** pilots@suitemark.org | **Portal:** https://suitemark.org
