@@ -1,9 +1,9 @@
 # SuiteMark (`ai-project-mark-spec`) — C2PA Provenance, `--do-not-train` & EU AI Act Compliance for Git & AI Agents
 
-[![Live Standard](https://shields.io)](https://suitemark.org)
-[![Developer Hub](https://shields.io)](https://suitemark.dev)
-[![License: MIT OR Apache-2.0](https://shields.io)](IPR_POLICY.md)
-[![EU AI Act Art. 50 & 53(1)(c)](https://shields.io)](SPEC.md)
+[![Live Standard](https://img.shields.io/badge/Standard-suitemark.org-0066cc?style=flat-square)](https://suitemark.org)
+[![Developer Hub](https://img.shields.io/badge/Docs-suitemark.dev-111827?style=flat-square)](https://suitemark.dev)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-16a34a?style=flat-square)](IPR_POLICY.md)
+[![EU AI Act Art. 50 & 53(1)(c)](https://img.shields.io/badge/EU_AI_Act-Art._50_%26_53(1)(c)_Ready-2563eb?style=flat-square)](SPEC.md)
 
 **Cryptographically prove human oversight on AI-assisted code (`EU AI Act Art. 50(4)`), attach machine-readable `--do-not-train` rights reservations (`C2PA c2pa.training-mining` & `Art. 53(1)(c)`), and sign Git commits out-of-tree (`refs/notes/c2pa`) — without touching a single source file or build hash.**
 
@@ -23,7 +23,7 @@
 
 ### 1. Install the Rust CLI & MCP Server (`c2pa-mark`, `c2pa-verify`, `c2pa-mcp`)
 ```bash
-cargo install --git https://github.com --bin c2pa-mark --bin c2pa-verify --bin c2pa-mcp
+cargo install --git https://github.com/fieryglimmer/ai-project-mark-spec --bin c2pa-mark --bin c2pa-verify --bin c2pa-mcp
 ```
 
 ### 2. Sign a Commit Out-of-Tree (With `--do-not-train` Rights Reservation)
@@ -55,8 +55,8 @@ c2pa-verify --range main..HEAD
 Display verifiable C2PA & EU AI Act compliance on any repository using `c2pa-mark` and `c2pa-verify`:
 
 ```markdown
-[![C2PA Provenance Verified](https://shields.io)](https://suitemark.org)
-[![C2PA Do-Not-Train](https://shields.io)](https://suitemark.org)
+[![C2PA Provenance Verified](https://img.shields.io/badge/C2PA_Provenance-Verified_%E2%80%A2_EU_AI_Act_Art._50-0066cc?style=flat-square&logo=git&logoColor=white)](https://suitemark.org)
+[![C2PA Do-Not-Train](https://img.shields.io/badge/C2PA_Policy-Do_Not_Train_%E2%80%A2_Art._53(1)(c)-111827?style=flat-square&logo=shield&logoColor=white)](https://suitemark.org)
 ```
 
 ---
