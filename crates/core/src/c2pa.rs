@@ -457,6 +457,22 @@ mod training_policy_tests {
 }
 /// Cryptographically verifies a C2PA ES256 signature AND enforces point-in-time key revocation.
 /// Commits signed strictly before `revoked_at_unix` remain valid; commits at or after `revoked_at_unix` fail.
+fn parse_rfc3339_utc_unix(ts: &str) -> Option<i64> {
+    let s = ts.trim().strip_suffix('Z')?;
+    let (date, time) = s.split_once('T')?;
+    let mut dp = date.split('-');
+    let (y, m, d): (i64, i64, i64) = (dp.next()?.parse().ok()?, dp.next()?.parse().ok()?, dp.next()?.parse().ok()?);
+    let time_main = time.split('.').next()?;
+    let mut tp = time_main.split(':');
+    let (hh, mm, ss): (i64, i64, i64) = (tp.next()?.parse().ok()?, tp.next()?.parse().ok()?, tp.next()?.parse().ok()?);
+    let y_adj = y - if m <= 2 { 1 } else { 0 };
+    let era = y_adj.div_euclid(400);
+    let yoe = y_adj - era * 400;
+    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146097 + doe - 719468;
+    Some(days * 86400 + hh * 3600 + mm * 60 + ss)
+}
 pub fn verify_signature_with_revocation(
     manifest: &C2paManifest,
     public_key_sec1: &[u8],
@@ -466,9 +482,8 @@ pub fn verify_signature_with_revocation(
         return Err("invalid ES256 signature");
     }
     if let Some(rev_ts) = revoked_at_unix {
-        let claim_ts = chrono::DateTime::parse_from_rfc3339(manifest.assertion.timestamp_utc.trim())
-            .map(|dt| dt.timestamp())
-            .map_err(|_| "invalid RFC3339 claim timestamp")?;
+        let claim_ts = parse_rfc3339_utc_unix(&manifest.assertion.timestamp_utc)
+            .ok_or("invalid RFC3339 UTC claim timestamp")?;
         if claim_ts >= rev_ts {
             return Err("signing key revoked prior to or at claim timestamp");
         }
@@ -518,9 +533,7 @@ mod revocation_tests {
 
         let legit_before_theft = make_signed("2026-12-01T16:00:00Z", "1111aaaa");
         let forged_after_theft = make_signed("2026-12-01T17:15:00Z", "9999ffff");
-        let theft_revoked_unix = chrono::DateTime::parse_from_rfc3339("2026-12-01T16:45:00Z")
-            .unwrap()
-            .timestamp();
+        let theft_revoked_unix = parse_rfc3339_utc_unix("2026-12-01T16:45:00Z").unwrap();
 
         assert!(verify_signature_with_revocation(&legit_before_theft, pub_sec1.as_bytes(), Some(theft_revoked_unix)).is_ok());
         assert_eq!(
