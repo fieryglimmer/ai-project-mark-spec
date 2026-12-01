@@ -28,7 +28,7 @@ cargo install --git https://github.com/fieryglimmer/ai-project-mark-spec --bin c
 
 ### 2. Sign a Commit Out-of-Tree (With `--do-not-train` Rights Reservation)
 ```bash
-c2pa-mark --commit HEAD --human-did "did:web:dev.example" --model "claude-sonnet-4-6" --ai-lines 25 --total-lines 100 --do-not-train --signing-key-hex "\$C2PA_SIGNING_KEY_HEX"
+c2pa-mark --commit HEAD --human-did "did:web:dev.example" --model "claude-sonnet-4-6" --ai-lines 25 --total-lines 100 --do-not-train --signing-key-hex "$C2PA_SIGNING_KEY_HEX"
 ```
 
 ### 3. Verify Commit Range & Emit EU AI Act Article 50 Certificate
