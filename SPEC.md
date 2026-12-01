@@ -199,3 +199,9 @@ To protect both human developers and AI model operators against metric manipulat
 ## 10. C2PA v2.x Conformance Profile (org.suitemark.code.provenance)
 * **Reverse-DNS Assertion Namespacing:** To ensure immediate compatibility with the **C2PA Technical Specification (v2.1+)** and the **C2PA Conformance Program** without requiring reservation of c2pa.* core namespaces, conformant SuiteMark generators **SHALL** emit assertions labeled org.suitemark.code.provenance inside standard C2PA claim envelopes (C2paConformantEnvelope with claim_generator_info and ES256 COSE signatures), while validators **SHALL** accept both org.suitemark.code.provenance and legacy c2pa.code.provenance.
 * **Chain & Tree Integrity Fields:** Assertions **MAY** include parent_claim_sha256 (hash-linking sequential commits in efs/notes/c2pa) and 	ree_sha256 (canonical SHA-256 directory tree hash for offline artifact verification).
+---
+
+## Normative Addendum: Training/Mining Policy & Point-in-Time Key Revocation (`v0.3.1`)
+
+* **`training_mining_policy` (`Optional<String>`):** When set to `"notAllowed"`, binds a machine-readable C2PA `c2pa.training-mining` & EU AI Act Article 53(1)(c) text-and-data-mining opt-out into canonical `claim_bytes()`.
+* **`revoked_at_unix` (`Optional<i64>`):** Verifiers supporting point-in-time key revocation MUST accept claims whose RFC-3339 UTC `timestamp_utc` precedes `revoked_at_unix` and MUST reject claims with `timestamp_utc >= revoked_at_unix`.

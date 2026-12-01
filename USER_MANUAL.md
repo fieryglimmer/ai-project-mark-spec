@@ -59,3 +59,9 @@ Connect `c2pa-mcp` over JSON-RPC 2.0 stdio in **Cursor, Claude Code, Windsurf, o
 ## 5. GitHub Actions CI & Enterprise Procurement
 * **Drop-In CI Audit:** Copy [`.github/workflows/suitemark-audit.yml`](.github/workflows/suitemark-audit.yml) into your repository to enforce `ES256` provenance and EU AI Act Art. 50 checks on every pull request.
 * **Enterprise Vendor SOW Rider:** Copy [`PROCUREMENT_CLAUSE.md`](PROCUREMENT_CLAUSE.md) into vendor Statements of Work to mandate `org.suitemark.code.provenance` deliverables immediately.
+---
+
+## Asset-Bound `--do-not-train` (`EU AI Act Art. 53(1)(c)`) & Point-in-Time Key Revocation
+
+* **Machine-Readable Training Opt-Out (`--do-not-train`):** Pass `--do-not-train` to `c2pa-mark` to embed `"training_mining_policy": "notAllowed"` (`c2pa.training-mining` & EU AI Act Article 53(1)(c) TDM reservation) directly inside the `ES256`-signed `claim_bytes()` payload.
+* **Point-in-Time Key Revocation (`verify_signature_with_revocation`):** If a developer signing key is compromised at `revoked_at_unix`, verifiers enforce `claim_timestamp_utc < revoked_at_unix` so commits signed prior to key compromise remain valid while commits signed at or after revocation are rejected.
