@@ -20,24 +20,40 @@
 
 ---
 
-## 30-Second Quickstart
+## Why Standard Approaches Break (Before vs. After)
 
-### 1. Install the Rust CLI & MCP Server (`c2pa-mark`, `c2pa-verify`, `c2pa-mcp`)
+| Problem | Naive Approach | SuiteMark (`v0.3.1`) |
+| :--- | :--- | :--- |
+| **Proving AI vs. Human Code** | Adding header comments inside `.rs`/`.ts`/`.py` files | **Out-of-tree `refs/notes/c2pa`** — source files & build hashes stay 100% untouched |
+| **EU AI Act Art. 50(4) Audits** | Manual spreadsheets or self-reported commit messages | **Cryptographic `ES256` certificates** (`c2pa-verify`) with `>= 5%` effective human-diff verification |
+| **Blocking Unauthorized AI Training** | Hoping websites honor `robots.txt` or platform ToS | **Asset-bound `--do-not-train`** (`c2pa.training-mining: notAllowed` / `Art. 53(1)(c)`) signed inside the manifest |
+
+## 15-Second Copy-Paste Quickstart
+
 ```bash
+# 1. Install globally from crates.io (c2pa-mark, c2pa-verify, c2pa-mcp)
 cargo install c2pa-project-cli
+
+# 2. Generate a P-256 test key & sign HEAD out-of-tree with --do-not-train
+export C2PA_SIGNING_KEY_HEX=\$(openssl rand -hex 32)
+c2pa-mark --commit HEAD --human-did "did:web:dev.example" --model "claude-sonnet-4-6" --ai-lines 25 --total-lines 100 --do-not-train
+
+# 3. Verify commit range & emit EU AI Act Article 50 certificate
+c2pa-verify --range HEAD~1..HEAD
 ```
 
-### 2. Sign a Commit Out-of-Tree (With `--do-not-train` Rights Reservation)
-```bash
-c2pa-mark --commit HEAD --human-did "did:web:dev.example" --model "claude-sonnet-4-6" --ai-lines 25 --total-lines 100 --do-not-train --signing-key-hex "$C2PA_SIGNING_KEY_HEX"
+#### Example Output (`c2pa-verify`)
+```json
+{
+  "standard": "org.suitemark.code.provenance/v0.3.1",
+  "commit_range": "HEAD~1..HEAD",
+  "verified_commits": 1,
+  "human_oversight_ratio_bps": 7500,
+  "eu_ai_act_classification": "Article 50(4) Human-Reviewed Editorial Work — Compliant",
+  "training_mining_policy": "notAllowed (EU AI Act Art. 53(1)(c))",
+  "signature_status": "VALID (ES256 / P-256)"
+}
 ```
-
-### 3. Verify Commit Range & Emit EU AI Act Article 50 Certificate
-```bash
-c2pa-verify --range main..HEAD
-```
-
----
 
 ## Choose Your Integration Path
 
