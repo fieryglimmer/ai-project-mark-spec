@@ -1,21 +1,24 @@
 {
-    "$schema":  "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-    "name":  "io.github.fieryglimmer/suitemark-c2pa-mcp",
-    "description":  "Out-of-tree C2PA Git Notes provenance (refs/notes/c2pa) \u0026 EU AI Act Art. 50 MCP server.",
-    "status":  "active",
-    "repository":  {
-                       "url":  "https://github.com/fieryglimmer/ai-project-mark-spec",
-                       "source":  "github"
-                   },
-    "version":  "0.3.1",
-    "packages":  [
-                     {
-                         "registryType":  "cargo",
-                         "identifier":  "c2pa-project-cli",
-                         "version":  "0.3.1",
-                         "transport":  {
-                                           "type":  "stdio"
-                                       }
-                     }
-                 ]
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.fieryglimmer/suitemark-c2pa-mcp",
+  "title": "SuiteMark C2PA Code Provenance MCP",
+  "description": "Out-of-tree C2PA Git Notes provenance (refs/notes/c2pa) and EU AI Act Art. 50 MCP server.",
+  "websiteUrl": "https://suitemark.org",
+  "repository": {
+    "url": "https://github.com/fieryglimmer/ai-project-mark-spec",
+    "source": "github"
+  },
+  "version": "0.3.1",
+  "packages": [
+    {
+      "registryType": "cargo",
+      "registryBaseUrl": "https://crates.io",
+      "identifier": "c2pa-project-cli",
+      "version": "0.3.1",
+      "runtimeHint": "c2pa-mcp",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
 }
