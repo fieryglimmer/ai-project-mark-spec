@@ -97,7 +97,7 @@ async function smVerify(tamper) {
     signature_status: "INVALID - TAMPER DETECTED (Claim digest mismatch)",
     eu_ai_act_classification: "REJECTED"
   };
-  document.getElementById("pg-out").textContent = JSON.stringify(cert, null, 2);
+  const outEl = document.getElementById("pg-out"); outEl.style.border = ok ? "2px solid #10b981" : "2px solid #ef4444"; outEl.textContent = JSON.stringify(cert, null, 2);
 }
 </script>
 <footer>

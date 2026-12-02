@@ -39,7 +39,7 @@ export C2PA_SIGNING_KEY_HEX=\$(openssl rand -hex 32)
 c2pa-mark --commit HEAD --human-did "did:web:dev.example" --model "claude-sonnet-4-6" --ai-lines 25 --total-lines 100 --do-not-train
 
 # 3. Verify commit range & emit EU AI Act Article 50 certificate
-c2pa-verify --range HEAD~1..HEAD
+c2pa-verify --range HEAD --public-key-hex "$C2PA_PUBLIC_KEY_HEX"
 ```
 
 #### Example Output (`c2pa-verify`)
