@@ -31,3 +31,19 @@ c2pa-verify --range HEAD --public-key-hex "\$C2PA_PUBLIC_KEY_HEX"
 ## Shareable Discord / Reddit / Forum Blurb (Copy & Paste)
 > Want a free, open-source (`MIT OR Apache-2.0`) way to stamp cryptographic `--do-not-train` (`EU AI Act Art. 53(1)(c)`) and human-oversight proof onto your code, mods, or creative projects without touching source files or build hashes?
 > Try the 10-second zero-install browser demo here: **https://suitemark.org** (or `cargo install c2pa-project-cli` • full 60s guide: **https://suitemark.org**).
+
+---
+
+## Option C: Add SuiteMark to Your Public Offering (30-Second Copy-Paste Badges)
+Tried the demo and want to offer verifiable C2PA provenance, --do-not-train (EU AI Act Art. 53(1)(c)), and zero-iLok creator protection to your own users, buyers, or enterprise clients? Paste these directly into your GitHub README.md, product page, or client SOW:
+
+### 1. GitHub Repository & Open-Source Badges
+    [![C2PA Provenance Verified](https://shields.io)](https://suitemark.org)
+    [![C2PA Do-Not-Train](https://shields.io)](https://suitemark.org)
+
+### 2. Sample-Pack, Audio & Creator Storefront Badge (Zero-iLok / AI Opt-Out)
+    [![SuiteMark Creator-Protected - Zero iLok - Do-Not-Train](https://shields.io)](https://suitemark.org)
+
+### 3. Agency & Enterprise Deliverable Offering
+* Bundle EU AI Act Art. 50(4) Human-Oversight Certificates into client deliverables using our drop-in SOW rider: https://suitemark.org
+* Tag your GitHub repo or catalog with topic suitemark-provenance so buyers and developers can verify your manifests out of the box.
