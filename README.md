@@ -82,3 +82,9 @@ Display verifiable C2PA & EU AI Act compliance on any repository using `c2pa-mar
 
 * **Patent & License:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026; `35 U.S.C. § 287`). Layer 1 open-standard specifications, JSON Schemas, and Rust CLI/MCP crates are licensed under **MIT OR Apache-2.0** (see [`IPR_POLICY.md`](IPR_POLICY.md) for patent scope).
 * **Regulatory Notice:** Provided "AS IS" without warranty. SuiteMark provides technical cryptographic provenance tooling; compliance certificates attest to technical specification criteria and do not constitute formal legal advice. C2PA™ is a trademark of the Coalition for Content Provenance and Authenticity.
+---
+
+## Authorship & Governance
+- **Specification Maintainer:** `@fieryglimmer` (`standards@suitemark.org`)
+- **ORCID iD:** [![ORCID](https://shields.io)](https://orcid.org/0009-0005-9482-5437) (`https://orcid.org/0009-0005-9482-5437`)
+- **License:** `MIT OR Apache-2.0`
