@@ -1,21 +1,21 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.fieryglimmer/suitemark-c2pa-mcp",
-  "description": "Zero-npm Rust MCP server for out-of-tree C2PA v2.x Git Notes provenance (refs/notes/c2pa), --do-not-train (Art. 53(1)(c)), and EU AI Act Art. 50 certificates.",
-  "status": "active",
-  "repository": {
-    "url": "https://github.com/fieryglimmer/ai-project-mark-spec",
-    "source": "github"
-  },
-  "version": "0.3.1",
-  "packages": [
-    {
-      "registryType": "cargo",
-      "identifier": "c2pa-project-cli",
-      "version": "0.3.1",
-      "transport": {
-        "type": "stdio"
-      }
-    }
-  ]
+    "$schema":  "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name":  "io.github.fieryglimmer/suitemark-c2pa-mcp",
+    "description":  "Out-of-tree C2PA Git Notes provenance (refs/notes/c2pa) \u0026 EU AI Act Art. 50 MCP server.",
+    "status":  "active",
+    "repository":  {
+                       "url":  "https://github.com/fieryglimmer/ai-project-mark-spec",
+                       "source":  "github"
+                   },
+    "version":  "0.3.1",
+    "packages":  [
+                     {
+                         "registryType":  "cargo",
+                         "identifier":  "c2pa-project-cli",
+                         "version":  "0.3.1",
+                         "transport":  {
+                                           "type":  "stdio"
+                                       }
+                     }
+                 ]
 }
