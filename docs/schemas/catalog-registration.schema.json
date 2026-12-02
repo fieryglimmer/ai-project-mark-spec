@@ -1,6 +1,6 @@
-﻿{
+{
   "$schema": "https://json-schema.org",
-  "$id": "https://ai-project-mark.org",
+  "$id": "https://suitemark.org",
   "title": "Voluntary Multi-Holder Creator Catalog & Copyright Registration",
   "description": "Content-agnostic C2PA registration supporting solo creators or unanimous multi-owner 10,000 bps split sheets.",
   "type": "object",

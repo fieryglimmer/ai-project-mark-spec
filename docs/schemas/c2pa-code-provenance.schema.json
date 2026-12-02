@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org",
-  "$id": "https://ai-project-mark.org",
+  "$id": "https://suitemark.org",
   "title": "C2PA Code & Creative Provenance Manifest",
   "description": "Out-of-tree C2PA ES256 provenance manifest stored in Git Notes (refs/notes/c2pa) or attached to creative deliverables.",
   "type": "object",

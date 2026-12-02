@@ -2,7 +2,7 @@ markdown
 # System Specification: Verifiable Human-AI Revenue Distribution & Provenance Protocol
 
 
-**Version:** 0.3.0  
+**Version:** 0.3.1  
 **Status:** Canonical Architecture / Pre-Filing Baseline  
 **Repository Architecture:** Unified Rust Cargo Workspace (`c2pa-project-core`, `c2pa-project-cli`, `c2pa-clearinghouse`)
 

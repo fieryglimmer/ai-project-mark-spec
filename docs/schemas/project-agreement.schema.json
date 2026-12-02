@@ -1,6 +1,6 @@
-﻿{
+{
   "$schema": "https://json-schema.org",
-  "$id": "https://ai-project-mark.org",
+  "$id": "https://suitemark.org",
   "title": "Multi-Party Bounded-Compute Project Agreement",
   "description": "Cryptographically co-signed economic split between Human Creator (developer/artist), AI Operator, and optional Buyer.",
   "type": "object",

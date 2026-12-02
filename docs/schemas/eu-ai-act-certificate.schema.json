@@ -1,6 +1,6 @@
-﻿{
+{
   "$schema": "https://json-schema.org",
-  "$id": "https://ai-project-mark.org",
+  "$id": "https://suitemark.org",
   "title": "EU AI Act Article 50 Compliance Certificate",
   "description": "Machine-readable regulatory attestation verifying provenance integrity and human oversight under Regulation (EU) 2024/1689.",
   "type": "object",
