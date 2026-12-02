@@ -205,3 +205,9 @@ To protect both human developers and AI model operators against metric manipulat
 
 * **`training_mining_policy` (`Optional<String>`):** When set to `"notAllowed"`, binds a machine-readable C2PA `c2pa.training-mining` & EU AI Act Article 53(1)(c) text-and-data-mining opt-out into canonical `claim_bytes()`.
 * **`revoked_at_unix` (`Optional<i64>`):** Verifiers supporting point-in-time key revocation MUST accept claims whose RFC-3339 UTC `timestamp_utc` precedes `revoked_at_unix` and MUST reject claims with `timestamp_utc >= revoked_at_unix`.
+---
+
+## Specification Authorship & Governance
+- **Maintainer:** `@fieryglimmer` (`standards@suitemark.org`)
+- **ORCID iD:** [`0009-0005-9482-5437`](https://orcid.org)
+- **License:** `MIT OR Apache-2.0`
