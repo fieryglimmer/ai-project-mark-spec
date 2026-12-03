@@ -88,3 +88,8 @@ Display verifiable C2PA & EU AI Act compliance on any repository using `c2pa-mar
 - **Specification Maintainer:** `@fieryglimmer` (`standards@suitemark.org`)
 - **ORCID iD:** [![ORCID](https://shields.io)](https://orcid.org/0009-0005-9482-5437) (`https://orcid.org/0009-0005-9482-5437`)
 - **License:** `MIT OR Apache-2.0`
+## MCP Directory & Online Inspector
+
+[![fieryglimmer/ai-project-mark-spec MCP server](https://glama.ai/mcp/servers/fieryglimmer/ai-project-mark-spec/badges/score.svg)](https://glama.ai/mcp/servers/fieryglimmer/ai-project-mark-spec)
+
+Explore the **[SuiteMark C2PA MCP Server listing on Glama](https://glama.ai/mcp/servers/fieryglimmer/ai-project-mark-spec)** to inspect tool definitions, check quality scores, or test the server online using [MCP Inspector](https://glama.ai/mcp/inspector) before installing locally via `cargo install c2pa-project-cli`.
