@@ -211,3 +211,11 @@ To protect both human developers and AI model operators against metric manipulat
 - **Maintainer:** `@fieryglimmer` (`standards@suitemark.org`)
 - **ORCID iD:** [`0009-0005-9482-5437`](https://orcid.org)
 - **License:** `MIT OR Apache-2.0`
+---
+
+## Post-Quantum Cryptography (PQC) Crypto-Agility Profile (NIST FIPS 204 & FIPS 205)
+To address accelerated post-quantum and AI-assisted cryptanalysis timelines against classical elliptic-curve signatures (`ES256` / NIST P-256), SuiteMark `org.suitemark.code.provenance` envelopes support crypto-agile signature algorithm identifiers:
+- **Baseline Classical (Mandatory v0.3.x):** `ES256` (ECDSA using P-256 and SHA-256) for universal browser WebCrypto interoperability.
+- **Post-Quantum Lattice Signature (Recommended v0.4+):** `ML-DSA-65` (NIST FIPS 204, ~3.3 KB signature) for high-throughput quantum-resistant commit and artifact signing.
+- **Post-Quantum Hash-Based Backstop (Optional Long-Lived Archival):** `SLH-DSA-SHA2-128s` (NIST FIPS 205, ~7.8 KB stateless hash-based signature) for conservative archival provenance independent of lattice assumptions.
+- **Hybrid Dual-Signature Mode:** Implementations MAY attach co-signatures (`ES256+ML-DSA-65`) inside the out-of-tree `refs/notes/c2pa` COSE header so verifiers achieve simultaneous backward compatibility and NIST PQC compliance without mutating source files or ASTs.
