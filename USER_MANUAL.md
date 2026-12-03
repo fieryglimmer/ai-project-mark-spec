@@ -65,3 +65,17 @@ Connect `c2pa-mcp` over JSON-RPC 2.0 stdio in **Cursor, Claude Code, Windsurf, o
 
 * **Machine-Readable Training Opt-Out (`--do-not-train`):** Pass `--do-not-train` to `c2pa-mark` to embed `"training_mining_policy": "notAllowed"` (`c2pa.training-mining` & EU AI Act Article 53(1)(c) TDM reservation) directly inside the `ES256`-signed `claim_bytes()` payload.
 * **Point-in-Time Key Revocation (`verify_signature_with_revocation`):** If a developer signing key is compromised at `revoked_at_unix`, verifiers enforce `claim_timestamp_utc < revoked_at_unix` so commits signed prior to key compromise remain valid while commits signed at or after revocation are rejected.
+---
+
+## Security & Post-Quantum FAQ: How SuiteMark Protects Creators, Developers & Legacy Catalogs
+
+### 1. Does SuiteMark encrypt my source code or creative files?
+**No—SuiteMark uses cryptographic digital signatures, not encryption.** Your source files, audio/media deliverables, ASTs, and deterministic build hashes remain completely untouched and readable. Because SuiteMark does not lock your assets inside proprietary encrypted containers, there is **zero "harvest now, decrypt later" risk** and zero vendor lock-in.
+
+### 2. Why are NIST Post-Quantum (PQC) signatures (`ML-DSA-65` & `SLH-DSA`) built into SuiteMark?
+Classical elliptic-curve signatures (`ES256`) can eventually be forged by quantum computers or advanced AI-assisted cryptanalysis. SuiteMark supports **crypto-agile hybrid signing (`ES256+ML-DSA-65`)** and hash-based archival signing (**`SLH-DSA-SHA2-128s`**, NIST FIPS 205). Because manifests live out-of-tree in `refs/notes/c2pa`, larger post-quantum signatures (3.3 KB–7.8 KB) never bloat your source files or break legacy build pipelines.
+
+### 3. What happens to my legacy software and already-marked works?
+You never have to re-export or re-commit older projects:
+- **Legacy Software Keeps Working:** Hybrid envelopes carry a standard `ES256` signature alongside the `ML-DSA-65` signature, so older CI tools and browsers keep verifying seamlessly.
+- **Retroactive PQC Counter-Signing:** Older `ES256`-marked commits and catalogs can be counter-signed with `ML-DSA-65` or `SLH-DSA` over their original manifest hash—wrapping years of existing work in quantum-safe protection while preserving original timestamps and ledger anchors.
