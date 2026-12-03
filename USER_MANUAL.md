@@ -79,3 +79,7 @@ Classical elliptic-curve signatures (`ES256`) can eventually be forged by quantu
 You never have to re-export or re-commit older projects:
 - **Legacy Software Keeps Working:** Hybrid envelopes carry a standard `ES256` signature alongside the `ML-DSA-65` signature, so older CI tools and browsers keep verifying seamlessly.
 - **Retroactive PQC Counter-Signing:** Older `ES256`-marked commits and catalogs can be counter-signed with `ML-DSA-65` or `SLH-DSA` over their original manifest hash—wrapping years of existing work in quantum-safe protection while preserving original timestamps and ledger anchors.
+### 4. My legacy database or CI pipeline only accepts 64-byte signatures—how does it handle 3.3 KB–7.8 KB PQC signatures?
+**Legacy systems never have to store or parse multi-kilobyte PQC blobs:**
+- **32-Byte Legacy Anchor Stubs:** Your legacy database column, file header, or commit trailer stores only a fixed **32-byte SHA-256 anchor hash** (or your existing 64-byte `ES256` signature). The full `ML-DSA-65` (FIPS 204) or `SLH-DSA` (FIPS 205) envelope lives out-of-tree in `refs/notes/c2pa` or a detached sidecar.
+- **Merkle Tree Batching (>95% Smaller):** For millions of legacy items, SuiteMark hashes items into a SHA-256 Merkle tree and signs **only the 32-byte Merkle root** with PQC—giving every legacy item quantum-safe proof with ~320 bytes of inclusion path instead of 7.8 KB per item.
