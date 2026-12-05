@@ -51,4 +51,4 @@ Tried the demo and want to offer verifiable C2PA provenance, --do-not-train (EU 
 - **TDM Opt-Out:** c2pa-mark --do-not-train (c2pa.training-mining: notAllowed)
 - **Affirmative License Grant:** c2pa-mark --license-id MIT,CC-BY-4.0 (or LicenseRef-Creator-SplitSheet)
 - **Dataset Licensing Audit:** c2pa-verify --dataset-summary dataset-summary.json (validates schemas/dataset-licensing-summary.schema.json)
-- **Web Crawler TDM Export (W3C TDMRep + obots.txt):** `c2pa-mark export-web-tdm --out-dir .` (generates /.well-known/tdmrep.json + obots.txt synchronized with DSM Art. 4(3) & EU AI Act Art. 53(1)(c))
+- **Web Crawler TDM Export (W3C TDMRep + robots.txt):** `c2pa-mark export-web-tdm --out-dir .` (generates /.well-known/tdmrep.json + robots.txt synchronized with DSM Art. 4(3) & EU AI Act Art. 53(1)(c))

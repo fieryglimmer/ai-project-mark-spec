@@ -26,7 +26,7 @@
 | :--- | :--- | :--- |
 | **Proving AI vs. Human Code** | Adding header comments inside `.rs`/`.ts`/`.py` files | **Out-of-tree `refs/notes/c2pa`** — source files & build hashes stay 100% untouched |
 | **EU AI Act Art. 50(4) Audits** | Manual spreadsheets or self-reported commit messages | **Cryptographic `ES256` certificates** (`c2pa-verify`) with `>= 5%` effective human-diff verification |
-| **Blocking Unauthorized AI Training** | Hoping websites honor `robots.txt` or platform ToS | **Asset-bound `--do-not-train`** (`c2pa.training-mining: notAllowed` / `Art. 53(1)(c)`) signed inside the manifest |
+| **Blocking Unauthorized AI Training** | Hoping websites honor `rrobots.txt` or platform ToS | **Asset-bound `--do-not-train`** (`c2pa.training-mining: notAllowed` / `Art. 53(1)(c)`) signed inside the manifest |
 
 ## 15-Second Copy-Paste Quickstart
 
@@ -97,4 +97,4 @@ Explore the **[SuiteMark C2PA MCP Server listing on Glama](https://glama.ai/mcp/
 - **TDM Opt-Out:** c2pa-mark --do-not-train (c2pa.training-mining: notAllowed)
 - **Affirmative License Grant:** c2pa-mark --license-id MIT,CC-BY-4.0 (or LicenseRef-Creator-SplitSheet)
 - **Dataset Licensing Audit:** c2pa-verify --dataset-summary dataset-summary.json (validates schemas/dataset-licensing-summary.schema.json)
-- **Web Crawler TDM Export (W3C TDMRep + obots.txt):** `c2pa-mark export-web-tdm --out-dir .` (generates /.well-known/tdmrep.json + obots.txt synchronized with DSM Art. 4(3) & EU AI Act Art. 53(1)(c))
+- **Web Crawler TDM Export (W3C TDMRep + robots.txt):** `c2pa-mark export-web-tdm --out-dir .` (generates /.well-known/tdmrep.json + robots.txt synchronized with DSM Art. 4(3) & EU AI Act Art. 53(1)(c))
