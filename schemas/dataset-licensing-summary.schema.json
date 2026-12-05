@@ -2,52 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://suitemark.org/schemas/dataset-licensing-summary.schema.json",
   "title": "SuiteMark Dataset Licensing & EU AI Act Art. 53(1)(d) Training Summary",
-  "type": "object",
-  "additionalProperties": false,
+  "type": "object", "additionalProperties": false,
   "required": ["schema_version", "dataset_id", "generated_at_utc", "eu_ai_act_art53_1d", "items_summary", "signature"],
   "properties": {
     "schema_version": { "type": "string", "const": "0.3.1" },
     "dataset_id": { "type": "string", "minLength": 1, "maxLength": 256 },
     "generated_at_utc": { "type": "string", "format": "date-time" },
     "eu_ai_act_art53_1d": {
-      "type": "object",
-      "additionalProperties": false,
+      "type": "object", "additionalProperties": false,
       "required": ["acquisition_channel", "opt_out_screening_passed", "affirmative_license_verified"],
       "properties": {
         "acquisition_channel": { "type": "string", "enum": ["commissioned_human_expert", "licensed_commercial_catalog", "open_source_permissive", "synthetic_verified", "mixed_curated"] },
-        "opt_out_screening_passed": { "type": "boolean" },
-        "affirmative_license_verified": { "type": "boolean" },
+        "opt_out_screening_passed": { "type": "boolean" }, "affirmative_license_verified": { "type": "boolean" },
         "contributor_consent_merkle_root": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "license_grants": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["license_id", "training_scope", "agreement_sha256", "artifact_count"],
-            "properties": {
-              "license_id": { "type": "string", "pattern": "^(LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9.+-]{2,64})$" },
-              "training_scope": { "type": "string", "enum": ["training_allowed", "evaluation_only", "conditional_split_sheet"] },
-              "agreement_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-              "agreement_uri": { "type": "string", "format": "uri" },
-              "artifact_count": { "type": "integer", "minimum": 1 }
-            }
-          }
-        }
+        "grant_combinator": { "type": "string", "enum": ["AND", "OR"] },
+        "license_grants": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["license_id", "training_scope", "agreement_sha256", "artifact_count"], "properties": { "license_id": { "type": "string", "minLength": 2, "maxLength": 256, "pattern": "^[A-Za-z0-9.+_() -]+$" }, "training_scope": { "type": "string", "enum": ["training_allowed", "evaluation_only", "conditional_split_sheet"] }, "agreement_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "agreement_uri": { "type": "string", "format": "uri" }, "artifact_count": { "type": "integer", "minimum": 1 } } } }
       },
       "if": { "properties": { "affirmative_license_verified": { "const": true } } },
       "then": { "required": ["contributor_consent_merkle_root", "license_grants"], "properties": { "license_grants": { "minItems": 1 } } }
     },
-    "items_summary": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["total_artifacts", "training_allowed_count", "training_conditional_count", "training_not_allowed_excluded_count"],
-      "properties": {
-        "total_artifacts": { "type": "integer", "minimum": 0 },
-        "training_allowed_count": { "type": "integer", "minimum": 0 },
-        "training_conditional_count": { "type": "integer", "minimum": 0 },
-        "training_not_allowed_excluded_count": { "type": "integer", "minimum": 0 }
-      }
-    },
-    "signature": { "type": "object" }
+    "items_summary": { "type": "object", "additionalProperties": false, "required": ["total_artifacts", "training_allowed_count", "training_conditional_count", "training_not_allowed_excluded_count"], "properties": { "total_artifacts": { "type": "integer", "minimum": 0 }, "training_allowed_count": { "type": "integer", "minimum": 0 }, "training_conditional_count": { "type": "integer", "minimum": 0 }, "training_not_allowed_excluded_count": { "type": "integer", "minimum": 0 } } },
+    "signature": { "type": ["object", "null"], "additionalProperties": false, "required": ["alg", "key_id", "value"], "properties": { "alg": { "type": "string", "const": "ES256" }, "key_id": { "type": "string", "minLength": 1 }, "value": { "type": "string", "minLength": 64 } } }
   }
 }

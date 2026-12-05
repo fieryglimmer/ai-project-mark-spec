@@ -605,11 +605,7 @@ fn main() -> Result<()> {
                         let mut deduped = Vec::new();
                         for raw in &cli.license_id {
                             let lic = raw.trim();
-                            let valid = if let Some(rest) = lic.strip_prefix("LicenseRef-") {
-                                !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
-                            } else {
-                                (2..=64).contains(&lic.len()) && lic.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'+' || b == b'-')
-                            };
+                            let valid = c2pa_project_core::dataset_licensing::is_valid_spdx_or_licenseref(lic);
                             anyhow::ensure!(valid, "invalid SPDX or LicenseRef- identifier '{}'", lic);
                             if !deduped.iter().any(|existing| existing == lic) {
                                 deduped.push(lic.to_string());
