@@ -26,7 +26,7 @@
 | :--- | :--- | :--- |
 | **Proving AI vs. Human Code** | Adding header comments inside `.rs`/`.ts`/`.py` files | **Out-of-tree `refs/notes/c2pa`** — source files & build hashes stay 100% untouched |
 | **EU AI Act Art. 50(4) Audits** | Manual spreadsheets or self-reported commit messages | **Cryptographic `ES256` certificates** (`c2pa-verify`) with `>= 5%` effective human-diff verification |
-| **Blocking Unauthorized AI Training** | Hoping websites honor `rrobots.txt` or platform ToS | **Asset-bound `--do-not-train`** (`c2pa.training-mining: notAllowed` / `Art. 53(1)(c)`) signed inside the manifest |
+| **Blocking Unauthorized AI Training** | Hoping websites honor `robots.txt` or platform ToS | **Asset-bound `--do-not-train`** (`c2pa.training-mining: notAllowed` / `Art. 53(1)(c)`) signed inside the manifest |
 
 ## 15-Second Copy-Paste Quickstart
 
