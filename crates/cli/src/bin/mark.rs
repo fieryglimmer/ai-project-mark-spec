@@ -65,6 +65,10 @@ struct Cli {
     #[arg(long, default_value_t = false)]
     do_not_train: bool,
 
+    /// Attach affirmative SPDX or LicenseRef- training license (EU AI Act Art. 53(1)(d), e.g., CC-BY-4.0 or LicenseRef-Creator-SplitSheet)
+    #[arg(long)]
+    license_id: Option<String>,
+
     /// Signing Key ID registered in Clearinghouse KeyService
     #[arg(long, default_value = "local-dev-es256-key")]
     key_id: String,
@@ -590,7 +594,25 @@ fn main() -> Result<()> {
                 commit_sha: commit_sha.clone(),
                 parent_claim_sha256: None,
                 tree_sha256: None,
-                training_mining_policy: if cli.do_not_train { Some("notAllowed".into()) } else { None },
+                training_mining_policy: {
+                    anyhow::ensure!(
+                        !(cli.do_not_train && cli.license_id.is_some()),
+                        "cannot combine --do-not-train with --license-id"
+                    );
+                    if cli.do_not_train {
+                        Some("notAllowed".into())
+                    } else if let Some(ref lic) = cli.license_id {
+                        let valid = if let Some(rest) = lic.strip_prefix("LicenseRef-") {
+                            !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
+                        } else {
+                            (2..=64).contains(&lic.len()) && lic.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'+' || b == b'-')
+                        };
+                        anyhow::ensure!(valid, "invalid SPDX or LicenseRef- identifier '{}'", lic);
+                        Some(format!("allowed:{lic}"))
+                    } else {
+                        None
+                    }
+                },
             };
 
             sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex)
