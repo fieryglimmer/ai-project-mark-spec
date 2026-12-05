@@ -230,3 +230,7 @@ To prevent 3,309-byte (`ML-DSA-65`) or 7,856-byte (`SLH-DSA-SHA2-128s`) signatur
 3. **Strict Envelope Separation:** Multi-kilobyte PQC counter-signatures MUST NOT be injected inline into legacy `ES256` envelopes consumed by size-constrained parsers.
 ### EU AI Act Art. 53(1)(d) Affirmative Training License & Summary Rollup
 In addition to --do-not-train rights reservations (c2pa.training-mining: notAllowed under Art. 53(1)(c)), implementations MAY attach affirmative licensing assertions (llowed or conditional paired with an SPDX license identifier, contributor DID, and consent digest) and aggregate corpus-level compliance into schemas/dataset-licensing-summary.schema.json to satisfy EU AI Act Article 53(1)(d) Training Content Summary reporting.
+#### Strict Licensing Validation Rules (dataset-licensing-summary.schema.json)
+1. **SPDX or LicenseRef- Identifier:** Every entry in license_grants MUST specify a valid SPDX identifier or a LicenseRef-<Provider-Agreement> token paired with a 64-character hex greement_sha256 digest of the signed license/consent terms.
+2. **Conditional Invariant:** When ffirmative_license_verified is 	rue, license_grants MUST contain at least one grant (minItems: 1) and contributor_consent_merkle_root MUST be present.
+3. **Item Reconciliation:** Verifiers MUST confirm 	raining_allowed_count + training_conditional_count + training_not_allowed_excluded_count == total_artifacts.
