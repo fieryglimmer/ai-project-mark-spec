@@ -8,3 +8,5 @@ pub mod catalog;
 pub mod ledger;
 
 pub mod integrity;
+
+pub mod dataset_licensing;

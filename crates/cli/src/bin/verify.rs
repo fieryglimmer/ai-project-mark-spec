@@ -1,27 +1,28 @@
-﻿// crates/cli/src/bin/verify.rs
-//
-// `c2pa-verify`: Audits Git Notes (`refs/notes/c2pa`), validates ES256 signatures,
-// and generates EU AI Act Article 50 compliance certificates.
-
 use anyhow::{Context, Result};
 use c2pa_project_core::c2pa::C2paManifest;
+use c2pa_project_core::dataset_licensing::validate_dataset_licensing_json;
 use c2pa_project_core::settlement::issue_compliance_certificate;
 use clap::Parser;
+use std::path::PathBuf;
 use std::process::Command;
 
 #[derive(Parser)]
 #[command(
     name = "c2pa-verify",
-    about = "Verify C2PA Git Notes and generate EU AI Act Art. 50 compliance certificates"
+    about = "Verify C2PA Git Notes, dataset licensing summaries, and EU AI Act Art. 50/53 compliance"
 )]
 struct VerifyArgs {
     /// Commit SHA or revision range (e.g., HEAD, main..HEAD)
     #[arg(long, default_value = "HEAD")]
     range: String,
 
-    /// Hex-encoded SEC1 public key (compressed 33B or uncompressed 65B) to verify signatures
+    /// Hex-encoded SEC1 public key (compressed 33B or uncompressed 65B) to verify commit signatures
     #[arg(long, env = "C2PA_PUBLIC_KEY_HEX")]
-    public_key_hex: String,
+    public_key_hex: Option<String>,
+
+    /// Path to an EU AI Act Art. 53(1)(d) Dataset Licensing Summary JSON file to validate
+    #[arg(long)]
+    dataset_summary: Option<PathBuf>,
 }
 
 fn list_commits(range: &str) -> Result<Vec<String>> {
@@ -66,8 +67,28 @@ fn read_git_note(commit_sha: &str) -> Option<String> {
 
 fn main() -> Result<()> {
     let args = VerifyArgs::parse();
+
+    if let Some(summary_path) = &args.dataset_summary {
+        let raw = std::fs::read_to_string(summary_path)
+            .with_context(|| format!("failed to read dataset summary '{}'", summary_path.display()))?;
+        let summary = validate_dataset_licensing_json(&raw)
+            .map_err(|e| anyhow::anyhow!("Dataset licensing validation failed: {}", e))?;
+        println!("=== EU AI Act Art. 53(1)(d) Dataset Licensing Summary Verified ===");
+        println!("  Dataset ID:             {}", summary.dataset_id);
+        println!("  Acquisition Channel:    {}", summary.eu_ai_act_art53_1d.acquisition_channel);
+        println!("  Opt-Out Screening:      {}", summary.eu_ai_act_art53_1d.opt_out_screening_passed);
+        println!("  Affirmative Licensing:  {}", summary.eu_ai_act_art53_1d.affirmative_license_verified);
+        println!("  License Grants:         {}", summary.eu_ai_act_art53_1d.license_grants.len());
+        println!("  Total Artifacts:        {}", summary.items_summary.total_artifacts);
+        return Ok(());
+    }
+
+    let hex_key = args
+        .public_key_hex
+        .as_deref()
+        .context("--public-key-hex (or C2PA_PUBLIC_KEY_HEX) is required when verifying Git commits")?;
     let pub_key_bytes =
-        hex::decode(args.public_key_hex.trim()).context("C2PA_PUBLIC_KEY_HEX must be valid hex")?;
+        hex::decode(hex_key.trim()).context("C2PA_PUBLIC_KEY_HEX must be valid hex")?;
 
     let commits = list_commits(&args.range)?;
     anyhow::ensure!(
