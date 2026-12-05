@@ -1,5 +1,110 @@
+# SuiteMark Open Provenance SDK — User Manual (`v0.3.1`)
 
-### 7. How do I generate EU-compliant robots.txt and W3C /.well-known/tdmrep.json files automatically?
-Because web crawlers check domain-level files while social/CDN reposts strip metadata, SuiteMark gives you both layers from one CLI:
-- **Opt-Out (--do-not-train):** Run c2pa-mark export-web-tdm --out-dir ./public to generate /.well-known/tdmrep.json (tdm-reservation: 1) and robots.txt rules for major AI crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended, Bytespider, Applebot-Extended, Meta-ExternalAgent, Amazonbot).
-- **Affirmative License Policy:** Run c2pa-mark export-web-tdm --out-dir ./public --allow-training --policy-url https://example.com to publish tdm-reservation: 0 linked to your signed dataset-licensing-summary.schema.json.
+**Live Standard:** https://suitemark.org | **Developer Hub:** https://suitemark.dev | **License:** MIT OR Apache-2.0
+
+SuiteMark attaches cryptographic C2PA v2.x provenance (`org.suitemark.code.provenance`) to Git commits out-of-tree (`refs/notes/c2pa`) without mutating source files, ASTs, or deterministic build hashes—and generates offline-verifiable **EU AI Act Article 50(2) & 50(4)** compliance certificates.
+
+---
+
+## 1. Installation
+Install the three Rust CLI binaries (`c2pa-mark`, `c2pa-verify`, and `c2pa-mcp`) directly from GitHub:
+
+```bash
+cargo install --git https://github.com --bin c2pa-mark --bin c2pa-verify --bin c2pa-mcp
+```
+
+---
+
+## 2. Signing Commits (`c2pa-mark`)
+1. Generate or configure a P-256 (`ES256`) signing key hex (`C2PA_SIGNING_KEY_HEX`) and key ID (`C2PA_KEY_ID`).
+2. Attach a cryptographic provenance manifest to `HEAD` (stored in `refs/notes/c2pa` without modifying tracked files):
+
+```bash
+c2pa-mark \
+  --project-id "my-project-01" \
+  --human-did "did:key:alice" \
+  --model-id "claude-sonnet-4-6" \
+  --model-version "20260501" \
+  --ai-lines 42 \
+  --total-lines 100
+```
+
+3. Push provenance notes alongside your Git branch:
+
+```bash
+git push origin refs/notes/c2pa
+```
+
+---
+
+## 3. Verifying Commits & EU AI Act Art. 50 Compliance (`c2pa-verify`)
+Audit a single commit or an entire commit range against your SEC1 public key (`C2PA_PUBLIC_KEY_HEX`):
+
+```bash
+c2pa-verify --range main..HEAD --public-key-hex "\$C2PA_PUBLIC_KEY_HEX"
+```
+
+### Verification Rules Enforced Automatically
+* **`ES256` Signature & Hash-Chain Integrity:** Verifies every manifest signature and `parent_claim_sha256` link across commits.
+* **EU AI Act Article 50(4) Human Oversight Gate:** Requires at least **5% substantive human authorship/modification** (`human_lines / total_lines >= 0.05`) before certifying human-reviewed status (`Art. 50(4)`), preventing rubber-stamped AI output from dodging `Art. 50(2)` synthetic disclosure.
+* **Canonical Artifact Tree Hashing (`tree_sha256`):** Binds signed certificates to the exact canonical SHA-256 directory tree hash of delivered source code.
+
+---
+
+## 4. AI Coding Agent Integration (`c2pa-mcp`)
+Connect `c2pa-mcp` over JSON-RPC 2.0 stdio in **Cursor, Claude Code, Windsurf, or Gemini CLI** so your AI coding agent signs commits automatically. See [`MCP_SETUP.md`](MCP_SETUP.md) for copy-paste IDE configuration.
+
+---
+
+## 5. GitHub Actions CI & Enterprise Procurement
+* **Drop-In CI Audit:** Copy [`.github/workflows/suitemark-audit.yml`](.github/workflows/suitemark-audit.yml) into your repository to enforce `ES256` provenance and EU AI Act Art. 50 checks on every pull request.
+* **Enterprise Vendor SOW Rider:** Copy [`PROCUREMENT_CLAUSE.md`](PROCUREMENT_CLAUSE.md) into vendor Statements of Work to mandate `org.suitemark.code.provenance` deliverables immediately.
+---
+
+## Asset-Bound `--do-not-train` (`EU AI Act Art. 53(1)(c)`) & Point-in-Time Key Revocation
+
+* **Machine-Readable Training Opt-Out (`--do-not-train`):** Pass `--do-not-train` to `c2pa-mark` to embed `"training_mining_policy": "notAllowed"` (`c2pa.training-mining` & EU AI Act Article 53(1)(c) TDM reservation) directly inside the `ES256`-signed `claim_bytes()` payload.
+* **Point-in-Time Key Revocation (`verify_signature_with_revocation`):** If a developer signing key is compromised at `revoked_at_unix`, verifiers enforce `claim_timestamp_utc < revoked_at_unix` so commits signed prior to key compromise remain valid while commits signed at or after revocation are rejected.
+---
+
+## Security & Post-Quantum FAQ: How SuiteMark Protects Creators, Developers & Legacy Catalogs
+
+### 1. Does SuiteMark encrypt my source code or creative files?
+**No—SuiteMark uses cryptographic digital signatures, not encryption.** Your source files, audio/media deliverables, ASTs, and deterministic build hashes remain completely untouched and readable. Because SuiteMark does not lock your assets inside proprietary encrypted containers, there is **zero "harvest now, decrypt later" risk** and zero vendor lock-in.
+
+### 2. Why are NIST Post-Quantum (PQC) signatures (`ML-DSA-65` & `SLH-DSA`) built into SuiteMark?
+Classical elliptic-curve signatures (`ES256`) can eventually be forged by quantum computers or advanced AI-assisted cryptanalysis. SuiteMark supports **crypto-agile hybrid signing (`ES256+ML-DSA-65`)** and hash-based archival signing (**`SLH-DSA-SHA2-128s`**, NIST FIPS 205). Because manifests live out-of-tree in `refs/notes/c2pa`, larger post-quantum signatures (3.3 KB–7.8 KB) never bloat your source files or break legacy build pipelines.
+
+### 3. What happens to my legacy software and already-marked works?
+You never have to re-export or re-commit older projects:
+- **Legacy Software Keeps Working:** Hybrid envelopes carry a standard `ES256` signature alongside the `ML-DSA-65` signature, so older CI tools and browsers keep verifying seamlessly.
+- **Retroactive PQC Counter-Signing:** Older `ES256`-marked commits and catalogs can be counter-signed with `ML-DSA-65` or `SLH-DSA` over their original manifest hash—wrapping years of existing work in quantum-safe protection while preserving original timestamps and ledger anchors.
+### 4. My legacy database or CI pipeline only accepts 64-byte signatures—how does it handle 3.3 KB–7.8 KB PQC signatures?
+**Legacy systems never have to store or parse multi-kilobyte PQC blobs:**
+- **32-Byte Legacy Anchor Stubs:** Your legacy database column, file header, or commit trailer stores only a fixed **32-byte SHA-256 anchor hash** (or your existing 64-byte `ES256` signature). The full `ML-DSA-65` (FIPS 204) or `SLH-DSA` (FIPS 205) envelope lives out-of-tree in `refs/notes/c2pa` or a detached sidecar.
+- **Merkle Tree Batching (>95% Smaller):** For millions of legacy items, SuiteMark hashes items into a SHA-256 Merkle tree and signs **only the 32-byte Merkle root** with PQC—giving every legacy item quantum-safe proof with ~320 bytes of inclusion path instead of 7.8 KB per item.
+### 6. How do creators or data teams attach affirmative training licenses (EU AI Act Art. 53(1)(d)) for free?
+In addition to --do-not-train (Art. 53(1)(c) opt-out), Layer 1 includes free affirmative licensing and dataset summary validation:
+- **Commit / Artifact Licensing:** Run c2pa-mark --license-id MIT,CC-BY-4.0 or c2pa-mark --license-id LicenseRef-Creator-SplitSheet to bind an SPDX or custom LicenseRef- identifier directly into refs/notes/c2pa.
+- **Dataset Summary Audit:** Validate corpus-level EU AI Act Art. 53(1)(d) Training Content Summaries offline with c2pa-verify --dataset-summary summary.json against schemas/dataset-licensing-summary.schema.json.
+---
+
+## EU Copyright (DSM Directive) & EU AI Act Regulatory Mapping
+SuiteMark provides technical compliance primitives mapped directly to the statutory text of **Directive (EU) 2019/790 (DSM Directive)** and **Regulation (EU) 2024/1689 (EU AI Act)**:
+
+| Statutory Provision | Legal Requirement | SuiteMark Technical Mechanism | Attestation Scope |
+| :--- | :--- | :--- | :--- |
+| **DSM Directive (EU) 2019/790, Art. 4(1)** | Text & Data Mining (TDM) permitted only on **lawfully accessed** works where rights are not reserved. | Tracks cquisition_channel, SPDX / LicenseRef- identifiers, and greement_sha256 digests in dataset-licensing-summary.schema.json. | Cryptographic claim & contract digest integrity |
+| **DSM Directive (EU) 2019/790, Art. 4(3)** | Rightholders may reserve TDM rights in an **appropriate, machine-readable manner**. | Signs c2pa.training-mining: notAllowed (--do-not-train) into out-of-tree efs/notes/c2pa manifests (and resilient 8x8 DCT-II watermark pointers). | Machine-readable rights reservation |
+| **EU AI Act Art. 50(2) & Art. 50(4)** | Synthetic output disclosure (50(2)) vs. human-reviewed editorial responsibility exemption (50(4)). | Enforces anti-rubber-stamp >=500 bps (5%) human-edit threshold and emits offline-verifiable eu-ai-act-certificate.schema.json proofs. | Technical threshold verification |
+| **EU AI Act Art. 53(1)(c)** | GPAI providers must maintain a policy to identify and respect **Art. 4(3) DSM Directive** rights reservations. | c2pa-verify enforces opt_out_screening_passed and accounts for 	raining_not_allowed_excluded_count across corpus rollups. | Automated opt-out exclusion audit |
+| **EU AI Act Art. 53(1)(d)** | GPAI providers must publish a **Training Content Summary** detailing data sources, licensing, and opt-outs. | dataset-licensing-summary.schema.json + c2pa-verify --dataset-summary verifies ES256 signatures, AND/OR license grants, and exact item-count reconciliation. | cryptographic_claim_integrity_only |
+### 6. How do creators or data teams attach affirmative training licenses (EU AI Act Art. 53(1)(d)) for free?
+In addition to `--do-not-train` (Art. 53(1)(c) opt-out), Layer 1 includes free affirmative licensing and dataset summary validation:
+- **Commit / Artifact Licensing:** Run `c2pa-mark --license-id "MIT OR Apache-2.0"` or `c2pa-mark --license-id LicenseRef-Creator-SplitSheet` to bind SPDX expressions or custom `LicenseRef-` identifiers directly into `refs/notes/c2pa`.
+- **Dataset Summary Audit:** Validate corpus-level EU AI Act Art. 53(1)(d) Training Content Summaries offline with `c2pa-verify --dataset-summary summary.json --public-key-hex <HEX>` against `schemas/dataset-licensing-summary.schema.json`.
+
+### 7. How do I generate EU-compliant `robots.txt` and W3C `/.well-known/tdmrep.json` files automatically?
+Because web crawlers check domain-level files while social/CDN reposts strip metadata, SuiteMark bridges both layers from one CLI:
+- **Opt-Out (`--do-not-train`):** Run `c2pa-mark export-web-tdm --out-dir ./public` to generate `/.well-known/tdmrep.json` (`tdm-reservation: 1`) and `robots.txt` rules for major AI crawlers (`GPTBot`, `ClaudeBot`, `CCBot`, `Google-Extended`, `Bytespider`, `Applebot-Extended`, `Meta-ExternalAgent`, `Amazonbot`).
+- **Affirmative License Policy:** Run `c2pa-mark export-web-tdm --out-dir ./public --allow-training --policy-url https://suitemark.org` to publish `tdm-reservation: 0`.
