@@ -85,5 +85,5 @@ You never have to re-export or re-commit older projects:
 - **Merkle Tree Batching (>95% Smaller):** For millions of legacy items, SuiteMark hashes items into a SHA-256 Merkle tree and signs **only the 32-byte Merkle root** with PQC—giving every legacy item quantum-safe proof with ~320 bytes of inclusion path instead of 7.8 KB per item.
 ### 6. How do creators or data teams attach affirmative training licenses (EU AI Act Art. 53(1)(d)) for free?
 In addition to --do-not-train (Art. 53(1)(c) opt-out), Layer 1 includes free affirmative licensing and dataset summary validation:
-- **Commit / Artifact Licensing:** Run c2pa-mark --license-id CC-BY-4.0 or c2pa-mark --license-id LicenseRef-Creator-SplitSheet to bind an SPDX or custom LicenseRef- identifier directly into refs/notes/c2pa.
+- **Commit / Artifact Licensing:** Run c2pa-mark --license-id MIT,CC-BY-4.0 or c2pa-mark --license-id LicenseRef-Creator-SplitSheet to bind an SPDX or custom LicenseRef- identifier directly into refs/notes/c2pa.
 - **Dataset Summary Audit:** Validate corpus-level EU AI Act Art. 53(1)(d) Training Content Summaries offline with c2pa-verify --dataset-summary summary.json against schemas/dataset-licensing-summary.schema.json.

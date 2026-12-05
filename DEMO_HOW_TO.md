@@ -49,5 +49,5 @@ Tried the demo and want to offer verifiable C2PA provenance, --do-not-train (EU 
 * Tag your GitHub repo or catalog with topic suitemark-provenance so buyers and developers can verify your manifests out of the box.
 ### Free Layer 1 Licensing & Dataset Summary Commands (EU AI Act Art. 53(1)(c) & 53(1)(d))
 - **TDM Opt-Out:** c2pa-mark --do-not-train (c2pa.training-mining: notAllowed)
-- **Affirmative License Grant:** c2pa-mark --license-id CC-BY-4.0 (or LicenseRef-Creator-SplitSheet)
+- **Affirmative License Grant:** c2pa-mark --license-id MIT,CC-BY-4.0 (or LicenseRef-Creator-SplitSheet)
 - **Dataset Licensing Audit:** c2pa-verify --dataset-summary dataset-summary.json (validates schemas/dataset-licensing-summary.schema.json)

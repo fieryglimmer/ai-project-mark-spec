@@ -95,5 +95,5 @@ Display verifiable C2PA & EU AI Act compliance on any repository using `c2pa-mar
 Explore the **[SuiteMark C2PA MCP Server listing on Glama](https://glama.ai/mcp/servers/fieryglimmer/ai-project-mark-spec)** to inspect tool definitions, check quality scores, or test the server online using [MCP Inspector](https://glama.ai/mcp/inspector) before installing locally via `cargo install c2pa-project-cli`.
 ### Free Layer 1 Licensing & Dataset Summary Commands (EU AI Act Art. 53(1)(c) & 53(1)(d))
 - **TDM Opt-Out:** c2pa-mark --do-not-train (c2pa.training-mining: notAllowed)
-- **Affirmative License Grant:** c2pa-mark --license-id CC-BY-4.0 (or LicenseRef-Creator-SplitSheet)
+- **Affirmative License Grant:** c2pa-mark --license-id MIT,CC-BY-4.0 (or LicenseRef-Creator-SplitSheet)
 - **Dataset Licensing Audit:** c2pa-verify --dataset-summary dataset-summary.json (validates schemas/dataset-licensing-summary.schema.json)
