@@ -205,3 +205,46 @@ To protect both human developers and AI model operators against metric manipulat
 
 * **`training_mining_policy` (`Optional<String>`):** When set to `"notAllowed"`, binds a machine-readable C2PA `c2pa.training-mining` & EU AI Act Article 53(1)(c) text-and-data-mining opt-out into canonical `claim_bytes()`.
 * **`revoked_at_unix` (`Optional<i64>`):** Verifiers supporting point-in-time key revocation MUST accept claims whose RFC-3339 UTC `timestamp_utc` precedes `revoked_at_unix` and MUST reject claims with `timestamp_utc >= revoked_at_unix`.
+---
+
+## Specification Authorship & Governance
+- **Maintainer:** `@fieryglimmer` (`standards@suitemark.org`)
+- **ORCID iD:** [`0009-0005-9482-5437`](https://orcid.org)
+- **License:** `MIT OR Apache-2.0`
+---
+
+## Post-Quantum Cryptography (PQC) Crypto-Agility Profile (NIST FIPS 204 & FIPS 205)
+To address accelerated post-quantum and AI-assisted cryptanalysis timelines against classical elliptic-curve signatures (`ES256` / NIST P-256), SuiteMark `org.suitemark.code.provenance` envelopes support crypto-agile signature algorithm identifiers:
+- **Baseline Classical (Mandatory v0.3.x):** `ES256` (ECDSA using P-256 and SHA-256) for universal browser WebCrypto interoperability.
+- **Post-Quantum Lattice Signature (Recommended v0.4+):** `ML-DSA-65` (NIST FIPS 204, ~3.3 KB signature) for high-throughput quantum-resistant commit and artifact signing.
+- **Post-Quantum Hash-Based Backstop (Optional Long-Lived Archival):** `SLH-DSA-SHA2-128s` (NIST FIPS 205, ~7.8 KB stateless hash-based signature) for conservative archival provenance independent of lattice assumptions.
+- **Hybrid Dual-Signature Mode:** Implementations MAY attach co-signatures (`ES256+ML-DSA-65`) inside the out-of-tree `refs/notes/c2pa` COSE header so verifiers achieve simultaneous backward compatibility and NIST PQC compliance without mutating source files or ASTs.
+### Legacy Artifact PQC Counter-Signing (`ES256` -> `ML-DSA-65` / `SLH-DSA`)
+Existing repositories, software releases, and creative catalogs previously signed with classical `ES256` (NIST P-256) MUST NOT be mutated or re-hashed to achieve post-quantum security. Instead, implementations MAY append a **PQC Counter-Signature Envelope** in `refs/notes/c2pa` that signs the canonical SHA-256 digest of the original `ES256` manifest (`counter_signed_manifest_sha256`) using `ML-DSA-65` (FIPS 204) or `SLH-DSA-SHA2-128s` (FIPS 205).
+- **Backward Compatibility:** Legacy verifiers continue validating the original `ES256` signature and ledger anchor hash without interruption.
+- **Forward Quantum Assurance:** PQC-aware verifiers validate both the original `ES256` chain and the wrapping `ML-DSA-65` / `SLH-DSA` counter-signature, proving the legacy mark existed prior to classical key compromise without altering source files, ASTs, or build hashes.
+### Compact 32-Byte Legacy Anchor Stubs & Merkle Batch PQC Counter-Signing
+To prevent 3,309-byte (`ML-DSA-65`) or 7,856-byte (`SLH-DSA-SHA2-128s`) signatures from overflowing fixed-width legacy database fields, file headers, or legacy C2PA/CI parsers expecting 64-byte `ES256` signatures:
+1. **32-Byte Detached Anchor Stub:** Legacy artifacts and records MAY store only a fixed 32-byte SHA-256 digest (`legacy_anchor_sha256`) or a standalone <1 KB `ES256` baseline envelope, while the multi-kilobyte PQC counter-signature envelope resides out-of-tree in `refs/notes/c2pa` or a detached `.c2pa` sidecar.
+2. **Merkle Batch PQC Counter-Signing:** For high-volume legacy repositories and media catalogs, implementations MAY aggregate $N$ legacy manifest digests into a canonical SHA-256 Merkle tree and sign only the 32-byte Merkle root with `ML-DSA-65` (FIPS 204) or `SLH-DSA-SHA2-128s` (FIPS 205), reducing per-item PQC overhead from ~7.8 KB to a ~320-byte inclusion proof while preserving 100% offline verifiability.
+3. **Strict Envelope Separation:** Multi-kilobyte PQC counter-signatures MUST NOT be injected inline into legacy `ES256` envelopes consumed by size-constrained parsers.
+### EU AI Act Art. 53(1)(d) Affirmative Training License & Summary Rollup
+In addition to --do-not-train rights reservations (c2pa.training-mining: notAllowed under Art. 53(1)(c)), implementations MAY attach affirmative licensing assertions (llowed or conditional paired with an SPDX license identifier, contributor DID, and consent digest) and aggregate corpus-level compliance into schemas/dataset-licensing-summary.schema.json to satisfy EU AI Act Article 53(1)(d) Training Content Summary reporting.
+#### Strict Licensing Validation Rules (dataset-licensing-summary.schema.json)
+1. **SPDX or LicenseRef- Identifier:** Every entry in license_grants MUST specify a valid SPDX identifier or a LicenseRef-<Provider-Agreement> token paired with a 64-character hex greement_sha256 digest of the signed license/consent terms.
+2. **Conditional Invariant:** When ffirmative_license_verified is 	rue, license_grants MUST contain at least one grant (minItems: 1) and contributor_consent_merkle_root MUST be present.
+3. **Item Reconciliation:** Verifiers MUST confirm 	raining_allowed_count + training_conditional_count + training_not_allowed_excluded_count == total_artifacts.
+---
+
+## EU Copyright (DSM Directive) & EU AI Act Regulatory Mapping
+SuiteMark provides technical compliance primitives mapped directly to the statutory text of **Directive (EU) 2019/790 (DSM Directive)** and **Regulation (EU) 2024/1689 (EU AI Act)**:
+
+| Statutory Provision | Legal Requirement | SuiteMark Technical Mechanism | Attestation Scope |
+| :--- | :--- | :--- | :--- |
+| **DSM Directive (EU) 2019/790, Art. 4(1)** | Text & Data Mining (TDM) permitted only on **lawfully accessed** works where rights are not reserved. | Tracks cquisition_channel, SPDX / LicenseRef- identifiers, and greement_sha256 digests in dataset-licensing-summary.schema.json. | Cryptographic claim & contract digest integrity |
+| **DSM Directive (EU) 2019/790, Art. 4(3)** | Rightholders may reserve TDM rights in an **appropriate, machine-readable manner**. | Signs c2pa.training-mining: notAllowed (--do-not-train) into out-of-tree efs/notes/c2pa manifests (and resilient 8x8 DCT-II watermark pointers). | Machine-readable rights reservation |
+| **EU AI Act Art. 50(2) & Art. 50(4)** | Synthetic output disclosure (50(2)) vs. human-reviewed editorial responsibility exemption (50(4)). | Enforces anti-rubber-stamp >=500 bps (5%) human-edit threshold and emits offline-verifiable eu-ai-act-certificate.schema.json proofs. | Technical threshold verification |
+| **EU AI Act Art. 53(1)(c)** | GPAI providers must maintain a policy to identify and respect **Art. 4(3) DSM Directive** rights reservations. | c2pa-verify enforces opt_out_screening_passed and accounts for 	raining_not_allowed_excluded_count across corpus rollups. | Automated opt-out exclusion audit |
+| **EU AI Act Art. 53(1)(d)** | GPAI providers must publish a **Training Content Summary** detailing data sources, licensing, and opt-outs. | dataset-licensing-summary.schema.json + c2pa-verify --dataset-summary verifies ES256 signatures, AND/OR license grants, and exact item-count reconciliation. | cryptographic_claim_integrity_only |
+### Web Crawler Projection (/.well-known/tdmrep.json & obots.txt)
+While web-layer mechanisms (obots.txt, HTTP TDM-Reservation headers, and W3C TDMRep) are domain-bound and evaporate once files leave an origin server, EU AI Act Art. 53(1)(c) crawlers still inspect them at crawl time. Implementations SHOULD use c2pa-mark export-web-tdm to project signed SuiteMark policies into synchronized /.well-known/tdmrep.json (	dm-reservation: 1 or   + 	dm-policy) and obots.txt AI crawler rules alongside persistent out-of-tree efs/notes/c2pa manifests.
