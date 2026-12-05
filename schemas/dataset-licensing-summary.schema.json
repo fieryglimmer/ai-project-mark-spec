@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suitemark.org/schemas/dataset-licensing-summary.schema.json",
+  "title": "SuiteMark Dataset Licensing & EU AI Act Art. 53(1)(d) Training Summary",
+  "type": "object",
+  "required": ["schema_version", "dataset_id", "generated_at_utc", "eu_ai_act_art53_1d", "items_summary", "signature"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.3.1" },
+    "dataset_id": { "type": "string", "minLength": 1 },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "eu_ai_act_art53_1d": {
+      "type": "object",
+      "required": ["acquisition_channel", "opt_out_screening_passed", "affirmative_license_verified"],
+      "properties": {
+        "acquisition_channel": { "type": "string", "enum": ["commissioned_human_expert", "licensed_commercial_catalog", "open_source_permissive", "synthetic_verified", "mixed_curated"] },
+        "opt_out_screening_passed": { "type": "boolean" },
+        "affirmative_license_verified": { "type": "boolean" },
+        "license_identifiers": { "type": "array", "items": { "type": "string" } },
+        "contributor_consent_merkle_root": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "items_summary": {
+      "type": "object",
+      "required": ["total_artifacts", "training_allowed_count", "training_conditional_count", "training_not_allowed_excluded_count"],
+      "properties": {
+        "total_artifacts": { "type": "integer", "minimum": 0 },
+        "training_allowed_count": { "type": "integer", "minimum": 0 },
+        "training_conditional_count": { "type": "integer", "minimum": 0 },
+        "training_not_allowed_excluded_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "signature": { "type": "object" }
+  }
+}
