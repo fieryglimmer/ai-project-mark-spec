@@ -1,0 +1,21 @@
+{
+  "claim_generator": "c2pa-mark/0.3.1",
+  "assertion": {
+    "project_id": "00000000-0000-0000-0000-000000000000",
+    "human_initiator_did": "did:web:suitemark.org",
+    "model_id": "gemini-3.1-pro",
+    "model_version": "latest",
+    "timestamp_utc": "2026-12-07T15:23:32.274553300+00:00",
+    "generation_seed": null,
+    "compute_cost_micros": 0,
+    "ai_generated_lines": 20,
+    "total_committed_lines": 100,
+    "commit_sha": "cead6ee9bf159f6e2b90422dfcf0bb18248b94a9",
+    "training_mining_policy": "notAllowed"
+  },
+  "signature": {
+    "alg": "ES256",
+    "key_id": "local-dev-es256-key",
+    "value": "HpfxtjT6hBtu0jp5eYl0R4SUeR7aWMJ/tko4im7HVwriy1nEMbjNDCHxclT23O5ogRk2pS5IzrMGLUTasMLZQA=="
+  }
+}
