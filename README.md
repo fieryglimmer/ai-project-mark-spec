@@ -98,3 +98,9 @@ Explore the **[SuiteMark C2PA MCP Server listing on Glama](https://glama.ai/mcp/
 - **Affirmative License Grant:** c2pa-mark --license-id MIT,CC-BY-4.0 (or LicenseRef-Creator-SplitSheet)
 - **Dataset Licensing Audit:** c2pa-verify --dataset-summary dataset-summary.json (validates schemas/dataset-licensing-summary.schema.json)
 - **Web Crawler TDM Export (W3C TDMRep + robots.txt):** `c2pa-mark export-web-tdm --out-dir .` (generates /.well-known/tdmrep.json + robots.txt synchronized with DSM Art. 4(3) & EU AI Act Art. 53(1)(c))
+
+## Ecosystem, Changelog & Citation
+- **Interoperability Index:** [ECOSYSTEM_INDEX.md](ECOSYSTEM_INDEX.md) — C2PA v2.x, EU AI Act Art. 50/53, NIST PQC, and supported MCP clients
+- **Release Changelog:** [CHANGELOG.md](CHANGELOG.md) — `v0.3.1` release notes and anti-gaming security updates
+- **Contributing & Code of Conduct:** [CONTRIBUTING.md](CONTRIBUTING.md) & [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Cite This Standard:** [CITATION.cff](CITATION.cff) (`DOI: 10.5281/zenodo.19044163`)
