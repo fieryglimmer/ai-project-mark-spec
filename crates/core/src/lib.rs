@@ -10,3 +10,4 @@ pub mod ledger;
 pub mod integrity;
 
 pub mod dataset_licensing;
+pub mod anti_gaming;
