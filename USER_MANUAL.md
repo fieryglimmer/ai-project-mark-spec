@@ -108,3 +108,10 @@ In addition to `--do-not-train` (Art. 53(1)(c) opt-out), Layer 1 includes free a
 Because web crawlers check domain-level files while social/CDN reposts strip metadata, SuiteMark bridges both layers from one CLI:
 - **Opt-Out (`--do-not-train`):** Run `c2pa-mark export-web-tdm --out-dir ./public` to generate `/.well-known/tdmrep.json` (`tdm-reservation: 1`) and `robots.txt` rules for major AI crawlers (`GPTBot`, `ClaudeBot`, `CCBot`, `Google-Extended`, `Bytespider`, `Applebot-Extended`, `Meta-ExternalAgent`, `Amazonbot`).
 - **Affirmative License Policy:** Run `c2pa-mark export-web-tdm --out-dir ./public --allow-training --policy-url https://suitemark.org` to publish `tdm-reservation: 0`.
+
+## Modifying Own Works (`--supersedes` & `--allow-train`)
+To update training permissions or amend a prior commit manifest without breaking key-continuity:
+```bash
+c2pa-mark --commit HEAD --human-did "did:web:creator.example" --allow-train --license-id CC-BY-4.0 --supersedes <prev-manifest-sha256>
+```
+`c2pa-verify` automatically enforces `verify_supersession_chain` (same signer key + monotonic sequence `seq`).
