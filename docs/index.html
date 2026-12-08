@@ -145,5 +145,48 @@ async function smVerify(tamper) {
       </div>
     </footer>
   </div>
+<section id="eu-ai-act-checker" style="max-width:860px;margin:2.5rem auto;padding:1.5rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
+  <h2 style="margin-top:0;font-size:1.35rem;">EU AI Act Art. 50 &amp; 53 Compliance Self-Assessment</h2>
+  <p style="color:#cbd5e1;font-size:0.95rem;margin-bottom:1rem;">Check whether your commit or artifact qualifies for <strong>Art. 50(4) Human Oversight</strong> (&ge;5% human edit threshold) or requires <strong>Art. 50(2) Machine-Generated</strong> disclosure, and generate your exact CLI command.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;margin-bottom:1rem;">
+    <label style="font-size:0.85rem;color:#94a3b8;">Total Changed Lines
+      <input id="sm-total-lines" type="number" min="1" value="100" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+    </label>
+    <label style="font-size:0.85rem;color:#94a3b8;">AI-Generated Lines
+      <input id="sm-ai-lines" type="number" min="0" value="25" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+    </label>
+    <label style="font-size:0.85rem;color:#94a3b8;">TDM / License Policy (Art. 53)
+      <select id="sm-policy" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+        <option value="--do-not-train">--do-not-train (Art. 53(1)(c))</option>
+        <option value="--license MIT">MIT (Art. 53(1)(d))</option>
+        <option value="--license CC-BY-4.0">CC-BY-4.0 (Art. 53(1)(d))</option>
+        <option value="--license LicenseRef-Creator-SplitSheet">Creator SplitSheet</option>
+      </select>
+    </label>
+  </div>
+  <div id="sm-assessment-out" style="padding:0.9rem;border-radius:8px;background:#1e293b;border-left:4px solid #38bdf8;font-size:0.9rem;line-height:1.5;"></div>
+  <script>
+    (function(){
+      function updateSmAssessment(){
+        var total = Math.max(1, parseInt(document.getElementById('sm-total-lines').value || '100', 10));
+        var ai = Math.min(total, Math.max(0, parseInt(document.getElementById('sm-ai-lines').value || '0', 10)));
+        var policy = document.getElementById('sm-policy').value;
+        var humanPct = (((total - ai) / total) * 100).toFixed(1);
+        var passes50_4 = parseFloat(humanPct) >= 5.0;
+        var badge = passes50_4
+          ? '<span style="color:#4ade80;font-weight:700;">PASS — EU AI Act Art. 50(4) Human-Reviewed Eligible (' + humanPct + '% human delta &ge; 5%)</span>'
+          : '<span style="color:#fbbf24;font-weight:700;">ART. 50(2) DISCLOSURE — Machine-Generated Output (' + humanPct + '% human delta &lt; 5% threshold)</span>';
+        var cmd = 'c2pa-mark --sign ' + policy + ' --ai-lines ' + ai + ' --total-lines ' + total;
+        document.getElementById('sm-assessment-out').innerHTML =
+          badge + '<br><code style="display:inline-block;margin-top:0.5rem;padding:0.35rem 0.6rem;background:#020617;border-radius:6px;color:#38bdf8;">' + cmd + '</code>';
+      }
+      ['sm-total-lines','sm-ai-lines','sm-policy'].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el){ el.addEventListener('input', updateSmAssessment); el.addEventListener('change', updateSmAssessment); }
+      });
+      updateSmAssessment();
+    })();
+  </script>
+</section>
 </body>
 </html>

@@ -16,3 +16,4 @@
 - Zenodo Archival DOI: https://doi.org/10.5281/zenodo.19044163
 - Ecosystem & Interoperability Index: https://suitemark.org
 - Ecosystem & Interoperability Index: https://suitemark.org
+- Ecosystem & Interoperability Index: https://suitemark.org
