@@ -2,12 +2,12 @@
 <urlset xmlns="http://sitemaps.org">
   <url><loc>https://suitemark.org/</loc><lastmod>2026-12-08</lastmod><priority>1.0</priority></url>
   <url><loc>https://suitemark.org/SPEC.md</loc><lastmod>2026-12-08</lastmod><priority>0.9</priority></url>
-  <url><loc>https://suitemark.org</loc><lastmod>2026-12-08</lastmod><priority>0.9</priority></url>
+  <url><loc>https://suitemark.org/EU_STANDARDS_SUBMISSION.md</loc><lastmod>2026-12-08</lastmod><priority>0.9</priority></url>
   <url><loc>https://suitemark.org/ECOSYSTEM_INDEX.md</loc><lastmod>2026-12-08</lastmod><priority>0.85</priority></url>
-  <url><loc>https://suitemark.org</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
-  <url><loc>https://suitemark.org</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
-  <url><loc>https://suitemark.org</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
-  <url><loc>https://suitemark.org</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://suitemark.org/USER_MANUAL.md</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://suitemark.org/MCP_SETUP.md</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://suitemark.org/PROCUREMENT_CLAUSE.md</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://suitemark.org/DEMO_HOW_TO.md</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://suitemark.org/SECURITY.md</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://suitemark.org/.well-known/security.txt</loc><lastmod>2026-12-08</lastmod><priority>0.6</priority></url>
 </urlset>
