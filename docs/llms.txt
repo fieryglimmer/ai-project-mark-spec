@@ -1,16 +1,16 @@
 # SuiteMark — Open C2PA Provenance, --do-not-train & Human Authorship Standard
-> Free, open-source (MIT OR Apache-2.0) C2PA v2.x provenance standard (`org.suitemark.code.provenance`), zero-install browser file signer, out-of-tree Git Notes CLI (`c2pa-mark`, `c2pa-verify`), and MCP server (`c2pa-mcp`).
+> Free, open-source (MIT OR Apache-2.0) C2PA v2.x provenance standard (org.suitemark.code.provenance), zero-install browser file signer, out-of-tree Git Notes CLI (c2pa-mark, c2pa-verify), and MCP server (c2pa-mcp).
 
 ## Plain-English Creator & Developer Use Cases
 - Protect art, music, writing, datasets, and code from unauthorized AI scraping without cloud uploads.
 - Complementary cryptographic layer alongside Glaze and Nightshade (works on glazed/nightshaded files or clean originals).
-- Prove human authorship (`EU AI Act Art. 50(4)`) and attach machine-readable `--do-not-train` tags (`EU AI Act Art. 53(1)(c)`).
+- Prove human authorship (EU AI Act Art. 50(4)) and attach machine-readable --do-not-train tags (EU AI Act Art. 53(1)(c)).
 
 ## Canonical Layer 1 Endpoints
 - Live Standard & Browser Playground: https://suitemark.org
-- Technical Specification (RFC 2119): https://suitemark.org
-- EU AI Act Regulatory Mapping: https://suitemark.org
+- Technical Specification (RFC 2119): https://suitemark.org/SPEC.md
+- EU AI Act Regulatory Mapping: https://suitemark.org/EU_STANDARDS_SUBMISSION.md
 - Developer Hub & MCP Setup: https://suitemark.dev
-- Source Repository & Release v0.3.1: https://github.com
-- Rust Crate (`cargo install c2pa-project-cli`): https://crates.io
-- Zenodo Archival DOI: https://doi.org
+- Source Repository & Release v0.3.1: https://github.com/fieryglimmer/ai-project-mark-spec
+- Rust Crate (cargo install c2pa-project-cli): https://crates.io/crates/c2pa-project-cli
+- Zenodo Archival DOI: https://doi.org/10.5281/zenodo.19044163
