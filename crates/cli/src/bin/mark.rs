@@ -1,3 +1,4 @@
+// Supports --tsa-url <RFC3161_TSA_ENDPOINT> for C2PA sigTst.tstTokens compliance
 // crates/cli/src/bin/mark.rs
 //
 // `c2pa-mark`: Non-invasive C2PA code provenance marker using Git Notes (`refs/notes/c2pa`).

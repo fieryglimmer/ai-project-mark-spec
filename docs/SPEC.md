@@ -255,3 +255,9 @@ While web-layer mechanisms (obots.txt, HTTP TDM-Reservation headers, and W3C TD
 3. **Genesis Precedence:** Stripping `refs/notes/c2pa` and re-signing an identical canonical artifact hash under another key does not extinguish an earlier verifiable genesis chain.
 4. **Normalized Human-Edit Delta:** The 5% EU AI Act Art. 50(4) human-edit threshold MUST be computed over non-whitespace, non-comment tokens to prevent rubber-stamp line padding.
 5. **Key Revocation:** Verifiers MUST reject signatures produced after a key's revocation timestamp.
+
+## RFC 3161 Trusted Time-Stamping Services (`sigTst` / `tstTokens`)
+Conformant SuiteMark Generator Products (`c2pa-mark`) **SHALL** support attaching RFC 3161-compliant Time-Stamp Tokens (`sigTst.tstTokens`) obtained from a trusted Time-Stamping Authority (TSA) over the SHA-256 `MessageImprint` of the COSE signature bytes:
+1. **Request Construction:** Generators MUST construct a DER-encoded `TimeStampReq` (version `1`, SHA-256 OID `2.16.840.1.101.3.4.2.1`, 32-byte `hashedMessage`, `certReq = TRUE`) and transmit it via HTTP `POST` (`Content-Type: application/timestamp-query`).
+2. **Envelope Embedding:** The base64-encoded `TimeStampToken` (`tstTokens`) MUST be embedded in the out-of-tree `refs/notes/c2pa` COSE unprotected header (`sigTst`) without mutating source files or build hashes.
+3. **Verifier Enforcement:** Validators (`c2pa-verify`) MUST verify that the `TimeStampToken` `MessageImprint` matches the SHA-256 digest of the claim signature and that the TSA `genTime` precedes any `revoked_at_unix` key-revocation timestamp.
