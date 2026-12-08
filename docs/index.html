@@ -209,5 +209,28 @@ async function smVerify(tamper) {
     window.runSmSim('hijack');
   </script>
 </section>
+<section id="pqc-profile-selector" style="max-width:860px;margin:2.5rem auto;padding:1.5rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;">
+  <h2 style="margin-top:0;font-size:1.35rem;">Post-Quantum &amp; Hybrid Crypto-Agility Selector</h2>
+  <p style="color:#cbd5e1;font-size:0.95rem;">Select a NIST cryptographic profile to inspect signature overhead, quantum resistance, and exact <code>c2pa-mark</code> CLI flags.</p>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+    <button type="button" onclick="setSmPqc('es256')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #38bdf8;background:#1e293b;color:#38bdf8;cursor:pointer;font-weight:600;">ES256 (NIST P-256)</button>
+    <button type="button" onclick="setSmPqc('mldsa')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #38bdf8;background:#1e293b;color:#38bdf8;cursor:pointer;font-weight:600;">ML-DSA-65 (FIPS 204)</button>
+    <button type="button" onclick="setSmPqc('slhdsa')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #38bdf8;background:#1e293b;color:#38bdf8;cursor:pointer;font-weight:600;">SLH-DSA-SHA2-128s (FIPS 205)</button>
+    <button type="button" onclick="setSmPqc('hybrid')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #4ade80;background:#1e293b;color:#4ade80;cursor:pointer;font-weight:600;">Hybrid ES256 + ML-DSA-65</button>
+  </div>
+  <pre id="sm-pqc-out" style="margin:0;padding:1rem;border-radius:8px;background:#020617;color:#e2e8f0;font-size:0.85rem;overflow-x:auto;border-left:4px solid #38bdf8;"></pre>
+  <script>
+    window.setSmPqc = function(p){
+      var m = {
+        es256: 'Algorithm: ES256 (ECDSA P-256 + SHA-256) | Sig Size: 64 bytes | WebCrypto Native\nCLI: c2pa-mark --commit HEAD --pqc-profile es256 --do-not-train',
+        mldsa: 'Algorithm: ML-DSA-65 (NIST FIPS 204 Lattice PQC) | Sig Size: ~3,309 bytes | Quantum-Resistant\nCLI: c2pa-mark --commit HEAD --pqc-profile ml-dsa-65 --do-not-train',
+        slhdsa: 'Algorithm: SLH-DSA-SHA2-128s (NIST FIPS 205 Hash-Based PQC) | Sig Size: ~7,856 bytes | Conservative Archival\nCLI: c2pa-mark --commit HEAD --pqc-profile slh-dsa-sha2-128s --do-not-train',
+        hybrid: 'Algorithm: hybrid-es256-mldsa65 (Dual Classical + FIPS 204 Co-Signature) | Backward-Compatible + Quantum-Safe\nCLI: c2pa-mark --commit HEAD --pqc-profile hybrid-es256-mldsa65 --do-not-train'
+      };
+      var el = document.getElementById('sm-pqc-out'); if(el) el.textContent = m[p];
+    };
+    window.setSmPqc('hybrid');
+  </script>
+</section>
 </body>
 </html>
