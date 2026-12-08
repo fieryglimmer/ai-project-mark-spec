@@ -1,6 +1,6 @@
 # SuiteMark (`ai-project-mark-spec`) — C2PA Provenance, `--do-not-train` & EU AI Act Compliance for Git & AI Agents
 
-[![crates.io](https://shields.io/crates/v/c2pa-project-cli?style=flat-square&color=f97316)](https://crates.io/crates/c2pa-project-cli)
+[![crates.io](https://shields.io/crates/v/c2pa-project-cli?style=flat-square&color=f97316)](https://crates.io/crates/c2pa-project-cli) [![GitHub Release](https://shields.io)](https://github.com/fieryglimmer/ai-project-mark-spec/releases/tag/v0.3.1)
 [![Live Standard](https://img.shields.io/badge/Standard-suitemark.org-0066cc?style=flat-square)](https://suitemark.org)
 [![Developer Hub](https://img.shields.io/badge/Docs-suitemark.dev-111827?style=flat-square)](https://suitemark.dev)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-16a34a?style=flat-square)](IPR_POLICY.md)
