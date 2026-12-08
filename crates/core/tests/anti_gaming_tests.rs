@@ -24,8 +24,13 @@ fn test_runtime_key_continuity_and_replay_protection() {
         seq: 1,
         ..valid_update.clone()
     };
+    let wrong_parent = ManifestRevision {
+        supersedes: Some("f".repeat(64)),
+        ..valid_update.clone()
+    };
 
     assert!(verify_supersession_chain(&genesis, &valid_update).is_ok());
     assert_eq!(verify_supersession_chain(&genesis, &attacker_flip), Err("ERR_KEY_CONTINUITY_VIOLATION"));
     assert_eq!(verify_supersession_chain(&genesis, &stale_replay), Err("ERR_STALE_SEQUENCE_REPLAY"));
+    assert_eq!(verify_supersession_chain(&genesis, &wrong_parent), Err("ERR_INVALID_SUPERSEDES_DIGEST"));
 }
