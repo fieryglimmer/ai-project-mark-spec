@@ -16,3 +16,4 @@
 - Zenodo Archival DOI: https://doi.org/10.5281/zenodo.19044163
 - Ecosystem & Interoperability Index: https://suitemark.org/ECOSYSTEM_INDEX.md
 - Security Policy & Responsible Disclosure: https://suitemark.org/SECURITY.md
+- Release Changelog (v0.3.1): https://suitemark.org/CHANGELOG.md
