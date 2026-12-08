@@ -7,4 +7,10 @@
   <url><loc>https://suitemark.org/MCP_SETUP.md</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
   <url><loc>https://suitemark.org/PROCUREMENT_CLAUSE.md</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
   <url><loc>https://suitemark.org/DEMO_HOW_TO.md</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url>
+    <loc>https://suitemark.org</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
