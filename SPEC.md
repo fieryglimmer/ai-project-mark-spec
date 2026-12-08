@@ -248,3 +248,10 @@ SuiteMark provides technical compliance primitives mapped directly to the statut
 | **EU AI Act Art. 53(1)(d)** | GPAI providers must publish a **Training Content Summary** detailing data sources, licensing, and opt-outs. | dataset-licensing-summary.schema.json + c2pa-verify --dataset-summary verifies ES256 signatures, AND/OR license grants, and exact item-count reconciliation. | cryptographic_claim_integrity_only |
 ### Web Crawler Projection (/.well-known/tdmrep.json & obots.txt)
 While web-layer mechanisms (obots.txt, HTTP TDM-Reservation headers, and W3C TDMRep) are domain-bound and evaporate once files leave an origin server, EU AI Act Art. 53(1)(c) crawlers still inspect them at crawl time. Implementations SHOULD use c2pa-mark export-web-tdm to project signed SuiteMark policies into synchronized /.well-known/tdmrep.json (	dm-reservation: 1 or   + 	dm-policy) and obots.txt AI crawler rules alongside persistent out-of-tree efs/notes/c2pa manifests.
+
+## Anti-Gaming & Key-Continuity Security Model (Normative)
+1. **Strict Key-Continuity (`supersedes`):** A manifest with `"supersedes": "<sha256>"` MUST be signed by the exact same public key (`kid` / `Human DID`) as the genesis manifest (or an authorized key-rotation delegation). Mismatched keys MUST fail with `ERR_KEY_CONTINUITY_VIOLATION` and MUST NOT alter genesis `--do-not-train` or licensing policies.
+2. **Monotonic Sequence (`seq`):** Genesis manifests MUST set `"seq": 1`. Valid updates MUST increment `seq` (`N + 1`); verifiers MUST reject stale sequences (`ERR_STALE_SEQUENCE_REPLAY`).
+3. **Genesis Precedence:** Stripping `refs/notes/c2pa` and re-signing an identical canonical artifact hash under another key does not extinguish an earlier verifiable genesis chain.
+4. **Normalized Human-Edit Delta:** The 5% EU AI Act Art. 50(4) human-edit threshold MUST be computed over non-whitespace, non-comment tokens to prevent rubber-stamp line padding.
+5. **Key Revocation:** Verifiers MUST reject signatures produced after a key's revocation timestamp.

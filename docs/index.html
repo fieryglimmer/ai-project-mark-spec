@@ -188,5 +188,26 @@ async function smVerify(tamper) {
     })();
   </script>
 </section>
+<section id="anti-gaming-simulator" style="max-width:860px;margin:2.5rem auto;padding:1.5rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;">
+  <h2 style="margin-top:0;font-size:1.35rem;">Anti-Gaming &amp; Key-Continuity Verifier Demo</h2>
+  <p style="color:#cbd5e1;font-size:0.95rem;">Simulate how <code>c2pa-verify</code> handles legitimate author updates versus third-party hijacks and replay attacks.</p>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+    <button type="button" onclick="runSmSim('legit')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #4ade80;background:#1e293b;color:#4ade80;cursor:pointer;font-weight:600;">1. Author Supersede (Same Key, seq: 2)</button>
+    <button type="button" onclick="runSmSim('hijack')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #f87171;background:#1e293b;color:#f87171;cursor:pointer;font-weight:600;">2. False-Creator Policy Flip (Different Key)</button>
+    <button type="button" onclick="runSmSim('replay')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #fbbf24;background:#1e293b;color:#fbbf24;cursor:pointer;font-weight:600;">3. Stale Replay (seq: 1 &lt; seq: 2)</button>
+  </div>
+  <pre id="sm-sim-out" style="margin:0;padding:1rem;border-radius:8px;background:#020617;color:#e2e8f0;font-size:0.85rem;overflow-x:auto;border-left:4px solid #38bdf8;"></pre>
+  <script>
+    window.runSmSim = function(m){
+      var d = {
+        legit: '[PASS] AUTHOR SUPERSESSION VERIFIED\nKey: did:web:creator.example (MATCH) | seq: 1 -> 2 | Policy: --do-not-train -> --allow-train (CC-BY-4.0)',
+        hijack: '[REJECTED] ERR_KEY_CONTINUITY_VIOLATION\nGenesis Key: did:web:creator.example != Attacker Key: did:web:scraper.example\nThird-party --allow-train override discarded; genesis --do-not-train remains binding.',
+        replay: '[REJECTED] ERR_STALE_SEQUENCE_REPLAY\nPresented seq: 1 (--allow-train) < Latest Valid Head seq: 2 (--do-not-train).'
+      };
+      var el = document.getElementById('sm-sim-out'); if(el) el.textContent = d[m];
+    };
+    window.runSmSim('hijack');
+  </script>
+</section>
 </body>
 </html>
