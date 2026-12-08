@@ -14,3 +14,5 @@
 - Source Repository & Release v0.3.1: https://github.com/fieryglimmer/ai-project-mark-spec
 - Rust Crate (cargo install c2pa-project-cli): https://crates.io/crates/c2pa-project-cli
 - Zenodo Archival DOI: https://doi.org/10.5281/zenodo.19044163
+- Ecosystem & Interoperability Index: https://suitemark.org/ECOSYSTEM_INDEX.md
+- Security Policy & Responsible Disclosure: https://suitemark.org/SECURITY.md
