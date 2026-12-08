@@ -1,7 +1,7 @@
 // crates/core/src/c2pa.rs
 //
 // Production C2PA ES256 (ECDSA P-256) manifest types and cryptographic verification.
-// Shared across `c2pa-project-cli` and `c2pa-clearinghouse` so local and server verification
+// Shared across `c2pa-project-cli` and `downstream verification services` so local and server verification
 // enforce the exact same cryptographic trust rules.
 
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};

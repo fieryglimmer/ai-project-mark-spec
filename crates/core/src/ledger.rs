@@ -43,7 +43,7 @@ pub struct ProjectLedgerState {
     #[serde(default)]
     pub active_revision: u32,
     #[serde(default)]
-    pub clearinghouse_rework_fees_micros: u64,
+    pub revision_rework_fees_micros: u64,
     pub settled_claim_hashes: HashSet<String>,
     pub settled_royalty_periods: HashSet<String>,
     pub cumulative_upfront_ai_paid_micros: u64,
@@ -83,8 +83,8 @@ impl SettlementLedger {
             if current_sha != &agreement.canonical_terms_sha256 {
                 match &agreement.supersedes_terms_sha256 {
                     Some(prev) if prev == current_sha && agreement.revision > state.active_revision => {
-                        state.clearinghouse_rework_fees_micros = state
-                            .clearinghouse_rework_fees_micros
+                        state.revision_rework_fees_micros = state
+                            .revision_rework_fees_micros
                             .saturating_add(rework_fee_micros);
                     }
                     _ => {
@@ -99,7 +99,7 @@ impl SettlementLedger {
 
         state.active_terms_sha256 = Some(agreement.canonical_terms_sha256.clone());
         state.active_revision = agreement.revision;
-        Ok(state.clearinghouse_rework_fees_micros)
+        Ok(state.revision_rework_fees_micros)
     }
 
     /// Settle an upfront deliverable commit against a bilaterally co-signed `ProjectAgreement`.
@@ -354,7 +354,7 @@ mod tests {
         v2.sign_party(PartyRole::HumanCreator, "did:web:creator.example", "2026-11-28T21:00:00Z", &creator_sk).unwrap();
         v2.sign_party(PartyRole::AiOperator, "did:web:ai.example", "2026-11-28T21:01:00Z", &ai_sk).unwrap();
 
-        // Registering Rev 2 assesses $5.00 (5,000,000 micros) clearinghouse rework fee
+        // Registering Rev 2 assesses $5.00 (5,000,000 micros) protocol revision rework fee
         assert_eq!(ledger.register_agreement_revision(&v2, 5_000_000).unwrap(), 5_000_000);
 
         // Attempting to settle against stale Rev 1 is blocked!

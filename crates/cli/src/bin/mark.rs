@@ -69,7 +69,7 @@ struct Cli {
     #[arg(long, value_delimiter = ',')]
     license_id: Vec<String>,
 
-    /// Signing Key ID registered in Clearinghouse KeyService
+    /// Signing Key ID registered in External Key Registry / KMS
     #[arg(long, default_value = "local-dev-es256-key")]
     key_id: String,
 
