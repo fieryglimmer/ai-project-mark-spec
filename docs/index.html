@@ -232,5 +232,26 @@ async function smVerify(tamper) {
     window.setSmPqc('hybrid');
   </script>
 </section>
+<section id="rfc3161-tsa-demo" style="max-width:860px;margin:2.5rem auto;padding:1.5rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;">
+  <h2 style="margin-top:0;font-size:1.35rem;">RFC 3161 Trusted Time-Stamping Services (<code>sigTst.tstTokens</code>)</h2>
+  <p style="color:#cbd5e1;font-size:0.95rem;">Inspect the C2PA Generator-conformant DER <code>TimeStampReq</code> (SHA-256 OID <code>2.16.840.1.101.3.4.2.1</code>) and <code>sigTst</code> COSE unprotected header embedded in <code>refs/notes/c2pa</code>.</p>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+    <button type="button" onclick="setSmTsa('req')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #38bdf8;background:#1e293b;color:#38bdf8;cursor:pointer;font-weight:600;">1. DER TimeStampReq (ASN.1)</button>
+    <button type="button" onclick="setSmTsa('cose')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #4ade80;background:#1e293b;color:#4ade80;cursor:pointer;font-weight:600;">2. COSE sigTst.tstTokens Envelope</button>
+    <button type="button" onclick="setSmTsa('cli')" style="padding:0.4rem 0.8rem;border-radius:6px;border:1px solid #fbbf24;background:#1e293b;color:#fbbf24;cursor:pointer;font-weight:600;">3. Generator CLI (--tsa-url)</button>
+  </div>
+  <pre id="sm-tsa-out" style="margin:0;padding:1rem;border-radius:8px;background:#020617;color:#e2e8f0;font-size:0.85rem;overflow-x:auto;border-left:4px solid #38bdf8;"></pre>
+  <script>
+    window.setSmTsa = function(m){
+      var d = {
+        req: 'ASN.1 DER TimeStampReq (56 bytes):\n30 36 02 01 01 30 31 30 0d 06 09 60 86 48 01 65 03 04 02 01 05 00 04 20 <32-byte-sha256-imprint> 01 01 ff\nContent-Type: application/timestamp-query | certReq: TRUE',
+        cose: '{\n  "sigTst": {\n    "tsa_url": "https://digicert.com",\n    "imprint_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",\n    "tst_tokens_b64": ["MIIH...<RFC3161_DER_TST_TOKEN>..."]\n  }\n}',
+        cli: 'c2pa-mark --commit HEAD --human-did "did:web:creator.example" --tsa-url "https://digicert.com" --do-not-train'
+      };
+      var el = document.getElementById('sm-tsa-out'); if(el) el.textContent = d[m];
+    };
+    window.setSmTsa('cose');
+  </script>
+</section>
 </body>
 </html>
