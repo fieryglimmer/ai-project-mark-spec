@@ -261,3 +261,8 @@ Conformant SuiteMark Generator Products (`c2pa-mark`) **SHALL** support attachin
 1. **Request Construction:** Generators MUST construct a DER-encoded `TimeStampReq` (version `1`, SHA-256 OID `2.16.840.1.101.3.4.2.1`, 32-byte `hashedMessage`, `certReq = TRUE`) and transmit it via HTTP `POST` (`Content-Type: application/timestamp-query`).
 2. **Envelope Embedding:** The base64-encoded `TimeStampToken` (`tstTokens`) MUST be embedded in the out-of-tree `refs/notes/c2pa` COSE unprotected header (`sigTst`) without mutating source files or build hashes.
 3. **Verifier Enforcement:** Validators (`c2pa-verify`) MUST verify that the `TimeStampToken` `MessageImprint` matches the SHA-256 digest of the claim signature and that the TSA `genTime` precedes any `revoked_at_unix` key-revocation timestamp.
+
+## Pre-Write Existing Provenance Inspection & Immutability Lock
+Before writing any provenance assertion to `refs/notes/c2pa` or a detached manifest, conformant Generator Products (`c2pa-mark`) **SHALL**:
+1. **Inspect & Report:** Scan the target commit or artifact for any existing `org.suitemark.code.provenance` or C2PA manifest and report the existing signer identity (`human_did`, `signer_kid`), sequence number (`seq`), timestamp (`sigTst`), and rights/training policy (`--do-not-train` / SPDX license).
+2. **Enforce Immutability:** An existing mark **SHALL NEVER** be silently overwritten or stripped. Modifications or policy updates (`seq + 1`) are valid **ONLY** when signed by the original `signer_kid` (owner key continuity) or accompanied by unanimous 10,000 bps stakeholder split-sheet co-signatures (`ERR_MARK_IMMUTABLE_EXISTING_OWNER`). Downstream third-party work MUST reference the prior mark as a `c2pa.ingredient`.
