@@ -34,3 +34,40 @@ fn test_runtime_key_continuity_and_replay_protection() {
     assert_eq!(verify_supersession_chain(&genesis, &stale_replay), Err("ERR_STALE_SEQUENCE_REPLAY"));
     assert_eq!(verify_supersession_chain(&genesis, &wrong_parent), Err("ERR_INVALID_SUPERSEDES_DIGEST"));
 }
+
+#[test]
+fn test_three_state_provenance_and_drm_non_conferral() {
+    use c2pa_project_core::anti_gaming::{evaluate_three_state_write, WriteAuthorization};
+
+    let open_upstream = ManifestRevision {
+        sha256: "1".repeat(64),
+        signer_kid: "did:web:upstream.example#key-1".into(),
+        seq: 1,
+        supersedes: None,
+        training_policy: "allow-train".into(),
+    };
+    let restricted_upstream = ManifestRevision {
+        training_policy: "do-not-train".into(),
+        ..open_upstream.clone()
+    };
+    let downstream = ManifestRevision {
+        sha256: "2".repeat(64),
+        signer_kid: "did:web:studio.example#key-1".into(),
+        seq: 1,
+        supersedes: None,
+        training_policy: "do-not-train".into(),
+    };
+
+    assert_eq!(
+        evaluate_three_state_write(None, &downstream, false, false),
+        Ok(WriteAuthorization::GenesisUnmarkedWithNonConferralNotice)
+    );
+    assert_eq!(
+        evaluate_three_state_write(Some(&open_upstream), &downstream, true, false),
+        Ok(WriteAuthorization::DownstreamIngredientPreservingOriginal)
+    );
+    assert_eq!(
+        evaluate_three_state_write(Some(&restricted_upstream), &downstream, false, false),
+        Err("ERR_MARK_IMMUTABLE_EXISTING_OWNER")
+    );
+}

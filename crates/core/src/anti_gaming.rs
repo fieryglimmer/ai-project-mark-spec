@@ -36,3 +36,31 @@ pub fn inspect_and_authorize_write(existing: Option<&ManifestRevision>, candidat
         }
     }
 }
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WriteAuthorization {
+    GenesisUnmarkedWithNonConferralNotice,
+    DownstreamIngredientPreservingOriginal,
+    OwnerOrStakeholderSupersede,
+}
+
+pub fn evaluate_three_state_write(
+    existing: Option<&ManifestRevision>,
+    candidate: &ManifestRevision,
+    existing_allows_derivatives: bool,
+    unanimous_stakeholder_cosigned: bool,
+) -> Result<WriteAuthorization, &'static str> {
+    match existing {
+        None => Ok(WriteAuthorization::GenesisUnmarkedWithNonConferralNotice),
+        Some(prev) => {
+            if prev.signer_kid == candidate.signer_kid || unanimous_stakeholder_cosigned {
+                verify_supersession_chain(prev, candidate)?;
+                Ok(WriteAuthorization::OwnerOrStakeholderSupersede)
+            } else if existing_allows_derivatives && prev.training_policy != "do-not-train" {
+                Ok(WriteAuthorization::DownstreamIngredientPreservingOriginal)
+            } else {
+                Err("ERR_MARK_IMMUTABLE_EXISTING_OWNER")
+            }
+        }
+    }
+}
