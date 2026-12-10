@@ -68,10 +68,22 @@
     <button onclick="smSign()" style="padding:0.55rem 1rem;border:none;border-radius:6px;background:#10b981;color:#052e16;font-weight:700;cursor:pointer;"><div id="sm-prewrite-guard" style="margin:1rem 0;padding:0.9rem 1rem;border-radius:8px;border:1px solid #f59e0b;background:#1e1b18;color:#fef3c7;font-size:0.88rem;">
   <strong>Pre-Write Provenance Gate (Active):</strong> Before writing a mark, SuiteMark inspects the target commit/artifact for existing C2PA manifests, reports the existing owner (<code>human_did</code>, <code>signer_kid</code>, <code>seq</code>, policy), and <strong>blocks overwrites</strong> unless signed by the original owner or unanimous stakeholder split-sheet co-signers.
   <div style="margin-top:0.5rem;">
-    <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #fbbf24;background:#292524;color:#fde68a;cursor:pointer;font-weight:600;">Inspect Target for Existing Mark</button>
+    <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #fbbf24;background:#292524;color:#fde68a;cursor:pointer;font-weight:600;">Inspect Target for Existing Mark</button> <input type="file" id="sm-load-prior-manifest" accept=".json" onchange="window.loadPriorSmManifest(this)" style="margin-left:0.5rem;font-size:0.8rem;color:#fde68a;" />
   </div>
   <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#0c0a09;color:#e7e5e4;font-size:0.8rem;overflow-x:auto;"></pre>
   <script>
+        window.loadPriorSmManifest = function(inp){
+      if(!inp.files || !inp.files[0]) return;
+      var r = new FileReader();
+      r.onload = function(e){
+        try {
+          var parsed = JSON.parse(e.target.result);
+          window.smLoadedManifest = parsed.manifest || parsed;
+          window.inspectExistingSmMark(false);
+        } catch(err) { alert('Invalid JSON manifest'); }
+      };
+      r.readAsText(inp.files[0]);
+    };
     window.inspectExistingSmMark = function(silent){
       var out = document.getElementById('sm-prewrite-out');
       var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
@@ -123,10 +135,22 @@
   <pre id="pg-out" style="margin:0;padding:1rem;border-radius:8px;background:#020617;color:#e2e8f0;font-size:0.82rem;overflow-x:auto;white-space:pre-wrap;">Click "<div id="sm-prewrite-guard" style="margin:1rem 0;padding:0.9rem 1rem;border-radius:8px;border:1px solid #f59e0b;background:#1e1b18;color:#fef3c7;font-size:0.88rem;">
   <strong>Pre-Write Provenance Gate (Active):</strong> Before writing a mark, SuiteMark inspects the target commit/artifact for existing C2PA manifests, reports the existing owner (<code>human_did</code>, <code>signer_kid</code>, <code>seq</code>, policy), and <strong>blocks overwrites</strong> unless signed by the original owner or unanimous stakeholder split-sheet co-signers.
   <div style="margin-top:0.5rem;">
-    <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #fbbf24;background:#292524;color:#fde68a;cursor:pointer;font-weight:600;">Inspect Target for Existing Mark</button>
+    <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #fbbf24;background:#292524;color:#fde68a;cursor:pointer;font-weight:600;">Inspect Target for Existing Mark</button> <input type="file" id="sm-load-prior-manifest" accept=".json" onchange="window.loadPriorSmManifest(this)" style="margin-left:0.5rem;font-size:0.8rem;color:#fde68a;" />
   </div>
   <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#0c0a09;color:#e7e5e4;font-size:0.8rem;overflow-x:auto;"></pre>
   <script>
+        window.loadPriorSmManifest = function(inp){
+      if(!inp.files || !inp.files[0]) return;
+      var r = new FileReader();
+      r.onload = function(e){
+        try {
+          var parsed = JSON.parse(e.target.result);
+          window.smLoadedManifest = parsed.manifest || parsed;
+          window.inspectExistingSmMark(false);
+        } catch(err) { alert('Invalid JSON manifest'); }
+      };
+      r.readAsText(inp.files[0]);
+    };
     window.inspectExistingSmMark = function(silent){
       var out = document.getElementById('sm-prewrite-out');
       var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
@@ -189,10 +213,22 @@ function smDownload() {
   if (!smState || !smState.exportBundle) { alert("Click '<div id="sm-prewrite-guard" style="margin:1rem 0;padding:0.9rem 1rem;border-radius:8px;border:1px solid #f59e0b;background:#1e1b18;color:#fef3c7;font-size:0.88rem;">
   <strong>Pre-Write Provenance Gate (Active):</strong> Before writing a mark, SuiteMark inspects the target commit/artifact for existing C2PA manifests, reports the existing owner (<code>human_did</code>, <code>signer_kid</code>, <code>seq</code>, policy), and <strong>blocks overwrites</strong> unless signed by the original owner or unanimous stakeholder split-sheet co-signers.
   <div style="margin-top:0.5rem;">
-    <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #fbbf24;background:#292524;color:#fde68a;cursor:pointer;font-weight:600;">Inspect Target for Existing Mark</button>
+    <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #fbbf24;background:#292524;color:#fde68a;cursor:pointer;font-weight:600;">Inspect Target for Existing Mark</button> <input type="file" id="sm-load-prior-manifest" accept=".json" onchange="window.loadPriorSmManifest(this)" style="margin-left:0.5rem;font-size:0.8rem;color:#fde68a;" />
   </div>
   <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#0c0a09;color:#e7e5e4;font-size:0.8rem;overflow-x:auto;"></pre>
   <script>
+        window.loadPriorSmManifest = function(inp){
+      if(!inp.files || !inp.files[0]) return;
+      var r = new FileReader();
+      r.onload = function(e){
+        try {
+          var parsed = JSON.parse(e.target.result);
+          window.smLoadedManifest = parsed.manifest || parsed;
+          window.inspectExistingSmMark(false);
+        } catch(err) { alert('Invalid JSON manifest'); }
+      };
+      r.readAsText(inp.files[0]);
+    };
     window.inspectExistingSmMark = function(silent){
       var out = document.getElementById('sm-prewrite-out');
       var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
