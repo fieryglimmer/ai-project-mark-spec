@@ -11,11 +11,11 @@
 - Technical Specification (RFC 2119): https://suitemark.org/SPEC.md
 - EU AI Act Regulatory Mapping: https://suitemark.org/EU_STANDARDS_SUBMISSION.md
 - Developer Hub & MCP Setup: https://suitemark.dev
-- Source Repository & Release v0.3.1: https://github.com/fieryglimmer/ai-project-mark-spec
+- Source Repository & Release v0.3.2: https://github.com/fieryglimmer/ai-project-mark-spec
 - Rust Crate (cargo install c2pa-project-cli): https://crates.io/crates/c2pa-project-cli
 - Zenodo Archival DOI: https://doi.org/10.5281/zenodo.19044163
 - Ecosystem & Interoperability Index: https://suitemark.org/ECOSYSTEM_INDEX.md
 - Security Policy & Responsible Disclosure: https://suitemark.org/SECURITY.md
-- Release Changelog (v0.3.1): https://suitemark.org/CHANGELOG.md
+- Release Changelog (v0.3.2): https://suitemark.org/CHANGELOG.md
 - Academic & Standards Citation (CITATION.cff): https://suitemark.org/CITATION.cff
 - Contribution Guidelines: https://suitemark.org/CONTRIBUTING.md

@@ -1,4 +1,4 @@
-# SuiteMark Open Provenance SDK — User Manual (`v0.3.1`)
+# SuiteMark Open Provenance SDK — User Manual (`v0.3.2`)
 
 **Live Standard:** https://suitemark.org | **Developer Hub:** https://suitemark.dev | **License:** MIT OR Apache-2.0
 

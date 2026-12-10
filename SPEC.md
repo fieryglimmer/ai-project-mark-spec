@@ -2,7 +2,7 @@ markdown
 # System Specification: Verifiable Human-AI Revenue Distribution & Provenance Protocol
 
 
-**Version:** 0.3.1  
+**Version:** 0.3.2  
 **Status:** Canonical Architecture / Pre-Filing Baseline  
 **Repository Architecture:** Unified Rust Cargo Workspace (`c2pa-project-core`, `c2pa-project-cli`, `c2pa-clearinghouse`)
 
@@ -201,7 +201,7 @@ To protect both human developers and AI model operators against metric manipulat
 * **Chain & Tree Integrity Fields:** Assertions **MAY** include parent_claim_sha256 (hash-linking sequential commits in efs/notes/c2pa) and 	ree_sha256 (canonical SHA-256 directory tree hash for offline artifact verification).
 ---
 
-## Normative Addendum: Training/Mining Policy & Point-in-Time Key Revocation (`v0.3.1`)
+## Normative Addendum: Training/Mining Policy & Point-in-Time Key Revocation (`v0.3.2`)
 
 * **`training_mining_policy` (`Optional<String>`):** When set to `"notAllowed"`, binds a machine-readable C2PA `c2pa.training-mining` & EU AI Act Article 53(1)(c) text-and-data-mining opt-out into canonical `claim_bytes()`.
 * **`revoked_at_unix` (`Optional<i64>`):** Verifiers supporting point-in-time key revocation MUST accept claims whose RFC-3339 UTC `timestamp_utc` precedes `revoked_at_unix` and MUST reject claims with `timestamp_utc >= revoked_at_unix`.

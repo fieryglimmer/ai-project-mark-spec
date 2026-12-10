@@ -18,7 +18,7 @@
       </div>
     </nav>
 
-    <span class="pill">Open Standard &bull; Apache-2.0 / MIT &bull; C2PA v2.x Spec-Conformant (v0.3.1)</span>
+    <span class="pill">Open Standard &bull; Apache-2.0 / MIT &bull; C2PA v2.x Spec-Conformant (v0.3.2)</span>
     <h1>Cryptographic AI Provenance Without Mutating Code</h1>
     <p class="lead">Out-of-tree C2PA provenance (<code>org.suitemark.code.provenance</code> via <code>refs/notes/c2pa</code>), hash-chained commit auditing, and offline-verifiable <strong>EU AI Act Article 50(2) &amp; 50(4)</strong> compliance certificates.</p>
 
@@ -160,7 +160,7 @@ async function smSign() { var gate = window.inspectExistingSmMark(true); if (!ga
   const ai = parseInt(document.getElementById("pg-ai").value || "25", 10);
   const tot = Math.max(1, parseInt(document.getElementById("pg-tot").value || "100", 10));
   const payload = {
-    standard: "org.suitemark.code.provenance/v0.3.1",
+    standard: "org.suitemark.code.provenance/v0.3.2",
     git_ref: "refs/notes/c2pa",
     human_initiator_did: document.getElementById("pg-did").value,
     model_id: document.getElementById("pg-model").value,

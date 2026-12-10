@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you reference the SuiteMark Open Provenance & EU AI Act Compliance Standard, please cite it using these metadata."
 title: "SuiteMark: Out-of-Tree C2PA Code Provenance & EU AI Act Compliance Standard"
-version: 0.3.1
+version: 0.3.2
 date-released: 2026-12-08
 doi: 10.5281/zenodo.19044163
 url: "https://suitemark.org"

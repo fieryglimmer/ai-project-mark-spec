@@ -1,4 +1,4 @@
-# SuiteMark Open Provenance SDK — User Manual (`v0.3.1`)
+# SuiteMark Open Provenance SDK — User Manual (`v0.3.2`)
 
 **Live Standard:** https://suitemark.org | **Developer Hub:** https://suitemark.dev | **License:** MIT OR Apache-2.0
 
@@ -116,6 +116,6 @@ c2pa-mark --commit HEAD --human-did "did:web:creator.example" --allow-train --li
 ```
 `c2pa-verify` automatically enforces `verify_supersession_chain` (same signer key + monotonic sequence `seq`).
 
-## Pre-Write Existing-Mark Inspection & RFC 3161 Time-Stamping (`v0.3.1+`)
+## Pre-Write Existing-Mark Inspection & RFC 3161 Time-Stamping (`v0.3.2+`)
 - **Automatic Pre-Write Check:** Before attaching a manifest to `refs/notes/c2pa`, `c2pa-mark` inspects the target commit for existing provenance marks and enforces the 3-state rule (Unmarked + external DRM/EULA non-conferral notice, Permissive `c2pa.ingredient` lineage, or Restricted `--do-not-train` owner/stakeholder lock).
 - **RFC 3161 Trusted Time-Stamping (`--tsa-url`):** Pass `--tsa-url <RFC3161_TSA_ENDPOINT>` to attach a DER-encoded RFC 3161 `TimeStampToken` (`sigTst.tstTokens`, SHA-256 OID `2.16.840.1.101.3.4.2.1`) to the out-of-tree signature envelope.

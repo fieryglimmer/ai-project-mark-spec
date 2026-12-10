@@ -1,4 +1,4 @@
-# Normative Technical Specification & Conformance Submission: `org.suitemark.code.provenance` & Out-of-Tree AI Transparency (`v0.3.1`)
+# Normative Technical Specification & Conformance Submission: `org.suitemark.code.provenance` & Out-of-Tree AI Transparency (`v0.3.2`)
 
 **Prepared For:** CEN-CENELEC JTC 21 (Artificial Intelligence), ETSI TC SAI (Securing Artificial Intelligence), & Coalition for Content Provenance and Authenticity (C2PA / ISO 22144)  
 **Intellectual Property Notice:** Patent Pending (USPTO Provisional Application Filed Nov. 26, 2026). Layer 1 Open Technical Standard (`SPEC.md`, `EU_STANDARDS_SUBMISSION.md`, JSON Schemas, `c2pa-project-core`, `c2pa-project-cli`) licensed under **MIT OR Apache-2.0** for royalty-free standard implementation.  

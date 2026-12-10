@@ -1,4 +1,4 @@
-# Intellectual Property Rights (IPR) & Standards Licensing Policy (`v0.3.1`)
+# Intellectual Property Rights (IPR) & Standards Licensing Policy (`v0.3.2`)
 
 **Patent Application Notice:** Patent Pending — USPTO Provisional Utility Patent Application Filed **November 26, 2026**.  
 **Specification & Reference SDK Repository:** <https://github.com>

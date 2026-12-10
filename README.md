@@ -1,6 +1,6 @@
 # SuiteMark (`ai-project-mark-spec`) — C2PA Provenance, `--do-not-train` & EU AI Act Compliance for Git & AI Agents
 
-[![crates.io](https://shields.io/crates/v/c2pa-project-cli?style=flat-square&color=f97316)](https://crates.io/crates/c2pa-project-cli) [![GitHub Release](https://shields.io/badge/Release-v0.3.1-0ea5e9?style=flat-square)](https://github.com/fieryglimmer/ai-project-mark-spec/releases/tag/v0.3.1)
+[![crates.io](https://shields.io/crates/v/c2pa-project-cli?style=flat-square&color=f97316)](https://crates.io/crates/c2pa-project-cli) [![GitHub Release](https://shields.io/badge/Release-v0.3.2-0ea5e9?style=flat-square)](https://github.com/fieryglimmer/ai-project-mark-spec/releases/tag/v0.3.2)
 [![Live Standard](https://img.shields.io/badge/Standard-suitemark.org-0066cc?style=flat-square)](https://suitemark.org)
 [![Developer Hub](https://img.shields.io/badge/Docs-suitemark.dev-111827?style=flat-square)](https://suitemark.dev)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-16a34a?style=flat-square)](IPR_POLICY.md)
@@ -22,7 +22,7 @@
 
 ## Why Standard Approaches Break (Before vs. After)
 
-| Problem | Naive Approach | SuiteMark (`v0.3.1`) |
+| Problem | Naive Approach | SuiteMark (`v0.3.2`) |
 | :--- | :--- | :--- |
 | **Proving AI vs. Human Code** | Adding header comments inside `.rs`/`.ts`/`.py` files | **Out-of-tree `refs/notes/c2pa`** — source files & build hashes stay 100% untouched |
 | **EU AI Act Art. 50(4) Audits** | Manual spreadsheets or self-reported commit messages | **Cryptographic `ES256` certificates** (`c2pa-verify`) with `>= 5%` effective human-diff verification |
@@ -45,7 +45,7 @@ c2pa-verify --range HEAD --public-key-hex "$C2PA_PUBLIC_KEY_HEX"
 #### Example Output (`c2pa-verify`)
 ```json
 {
-  "standard": "org.suitemark.code.provenance/v0.3.1",
+  "standard": "org.suitemark.code.provenance/v0.3.2",
   "commit_range": "HEAD~1..HEAD",
   "verified_commits": 1,
   "human_oversight_ratio_bps": 7500,
@@ -101,6 +101,6 @@ Explore the **[SuiteMark C2PA MCP Server listing on Glama](https://glama.ai/mcp/
 
 ## Ecosystem, Changelog & Citation
 - **Interoperability Index:** [ECOSYSTEM_INDEX.md](ECOSYSTEM_INDEX.md) — C2PA v2.x, EU AI Act Art. 50/53, NIST PQC, and supported MCP clients
-- **Release Changelog:** [CHANGELOG.md](CHANGELOG.md) — `v0.3.1` release notes and anti-gaming security updates
+- **Release Changelog:** [CHANGELOG.md](CHANGELOG.md) — `v0.3.2` release notes and anti-gaming security updates
 - **Contributing & Code of Conduct:** [CONTRIBUTING.md](CONTRIBUTING.md) & [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **Cite This Standard:** [CITATION.cff](CITATION.cff) (`DOI: 10.5281/zenodo.19044163`)
