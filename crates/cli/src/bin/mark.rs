@@ -684,6 +684,7 @@ fn main() -> Result<()> {
     }
 }
 
+#[allow(dead_code)]
 fn prewrite_inspect_git_note(commit: &str) -> Option<String> {
     let out = std::process::Command::new("git")
         .args(["notes", "--ref=c2pa", "show", commit])
