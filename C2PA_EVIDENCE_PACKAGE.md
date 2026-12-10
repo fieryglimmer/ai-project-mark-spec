@@ -18,6 +18,6 @@
 ## 3. How to Reproduce Locally (Zero-Config Verification)
 ```bash
 cargo install c2pa-project-cli --version 0.3.2
-git clone https://github.com
+git clone https://github.com/fieryglimmer/ai-project-mark-spec
 cd ai-project-mark-spec && cargo test --workspace
 ```

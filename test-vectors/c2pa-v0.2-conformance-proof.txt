@@ -1,0 +1,76 @@
+SuiteMark v0.3.2 — C2PA Conformance Program v0.2 Reproducible Test Proof
+Generated UTC: 2026-12-10T22:11:12Z
+
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src\bin\mark.rs (target\debug\build\c2pa-project-cli/b7a19fde30c9e42c\out\c2pa_mark-b7a19fde30c9e42c.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\mcp.rs (target\debug\build\c2pa-project-cli/4aff653dbb0c450e\out\c2pa_mcp-4aff653dbb0c450e.exe)
+
+running 1 test
+test tests::test_mcp_initialize_and_tools_list ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\verify.rs (target\debug\build\c2pa-project-cli/df63130020cf7e78\out\c2pa_verify-df63130020cf7e78.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\cli_e2e.rs (target\debug\build\c2pa-project-cli/f8c872d539c820dd\out\cli_e2e-f8c872d539c820dd.exe)
+
+running 1 test
+test e2e_cli_propose_and_bilateral_sign_agreement ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\conformance_vectors.rs (target\debug\build\c2pa-project-cli/f2a7238321c70ef1\out\conformance_vectors-f2a7238321c70ef1.exe)
+
+running 1 test
+test conformance_vectors_validate_positive_and_reject_negative ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\build\c2pa-project-core/490b7d51ea9c86ca\out\c2pa_project_core-490b7d51ea9c86ca.exe)
+
+running 20 tests
+test c2pa::training_policy_tests::test_do_not_train_policy_roundtrips_and_binds_to_claim_bytes ... ok
+test integrity::tests::test_effective_line_counter_blocks_comment_and_whitespace_padding ... ok
+test integrity::tests::test_zero_marginal_payout_for_token_bloat_above_cap ... ok
+test rfc3161::tests::test_rfc3161_req_der_and_imprint_validation ... ok
+test c2pa::c2pa_conformance_tests::test_c2pa_v2_conformant_envelope_roundtrip_and_tamper_detection ... ok
+test settlement::tests::test_royalty_decay_and_10x_termination_cap ... ok
+test settlement::tests::test_upfront_settlement_unbounded_and_capped ... ok
+test integrity::tests::test_bilateral_integrity_blocks_sabotage_and_unilateral_stripping ... ok
+test c2pa::revocation_tests::test_point_in_time_key_revocation_preserves_prior_commits_and_blocks_stolen_key_commits ... ok
+test dataset_licensing::tests::verifies_signed_spdx_expr_and_rejects_bad_data ... ok
+test agreement::tests::test_bilateral_cosigned_agreement_settles_and_detects_tampering ... ok
+test c2pa::tests::test_real_es256_sign_and_verify ... ok
+test ledger::tests::attack_blocks_cross_project_agreement_replay ... ok
+test ledger::tests::attack_blocks_duplicate_settlement_replay ... ok
+test c2pa::layer1_hardening_tests::test_chain_verification_tree_hash_and_art50_oversight_gate ... ok
+test catalog::mashup_and_dispute_tests::edge_case_disputed_hold_and_stacked_mashup_cap ... ok
+test ledger::tests::attack_blocks_split_commit_cap_evasion ... ok
+test catalog::tests::edge_case_multi_holder_requires_unanimous_consent_and_subsplits_exact_micros ... ok
+test ledger::tests::attack_blocks_duplicate_royalty_period_and_enforces_10x_cap ... ok
+test ledger::tests::attack_blocks_stale_revision_after_renegotiation_and_tracks_rework_fee ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\anti_gaming_tests.rs (target\debug\build\c2pa-project-core/c51add9a87f6edcf\out\anti_gaming_tests-c51add9a87f6edcf.exe)
+
+running 2 tests
+test test_three_state_provenance_and_drm_non_conferral ... ok
+test test_runtime_key_continuity_and_replay_protection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests c2pa_project_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
