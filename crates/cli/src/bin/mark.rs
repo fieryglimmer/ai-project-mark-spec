@@ -683,3 +683,18 @@ fn main() -> Result<()> {
         }
     }
 }
+
+fn prewrite_inspect_git_note(commit: &str) -> Option<String> {
+    let out = std::process::Command::new("git")
+        .args(["notes", "--ref=c2pa", "show", commit])
+        .output()
+        .ok()?;
+    if out.status.success() {
+        let existing = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        if !existing.is_empty() {
+            eprintln!("[c2pa-mark] PRE-WRITE INSPECTION: Existing mark found on {}:\n{}", commit, existing);
+            return Some(existing);
+        }
+    }
+    None
+}

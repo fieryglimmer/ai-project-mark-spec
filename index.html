@@ -72,14 +72,46 @@
   </div>
   <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#0c0a09;color:#e7e5e4;font-size:0.8rem;overflow-x:auto;"></pre>
   <script>
-    window.inspectExistingSmMark = function(){
-      var did = (document.querySelector('#playground input[type="text"]') || {}).value || 'did:web:creator.example';
+    window.inspectExistingSmMark = function(silent){
       var out = document.getElementById('sm-prewrite-out');
-      if(out){
-        out.textContent = '[PRE-WRITE SCAN] Checking target commit/file for existing org.suitemark.code.provenance manifest...\n' +
-          'Status: NO CONFLICTING THIRD-PARTY MARK FOUND (or Owner Match: ' + did + ').\n' +
-          'Unmarked Note: Marking an unmarked asset attests only to your claim and does not override external DRM/EULAs (e.g., PACE / iLok); declare licensed ingredients via c2pa.ingredient.\n          Policy Rule: Existing marks are immutable; updates require owner key continuity (seq + 1) or unanimous 10,000 bps clearinghouse co-signature.';
+      var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
+      var existing = window.smLoadedManifest || (window.smState && window.smState.payload) || null;
+      if (!existing) {
+        if (out) {
+          out.style.borderLeft = '4px solid #38bdf8';
+          out.textContent = '[PRE-WRITE SCAN: UNMARKED TARGET]\n' +
+            'Result: No existing C2PA / org.suitemark.code.provenance manifest detected.\n' +
+            'Notice: Attaching genesis seq 1 attests solely to your claim and does NOT override external DRM/EULAs (e.g., PACE / iLok).';
+        }
+        return { allowed: true, state: 'UNMARKED' };
       }
+      var ownerMatch = (existing.human_initiator_did === did);
+      var policy = existing.training_mining_policy || 'unknown';
+      var seq = existing.seq || 1;
+      if (!ownerMatch && policy === '--do-not-train') {
+        if (out) {
+          out.style.borderLeft = '4px solid #ef4444';
+          out.textContent = '[PRE-WRITE BLOCKED: ERR_MARK_IMMUTABLE_EXISTING_OWNER]\n' +
+            'Existing Owner: ' + existing.human_initiator_did + ' | seq: ' + seq + ' | Policy: ' + policy + '\n' +
+            'Action Blocked: Existing restricted mark cannot be overwritten without original owner key or unanimous 10,000 bps stakeholder co-signature.';
+        }
+        return { allowed: false, state: 'RESTRICTED_LOCKED' };
+      }
+      if (!ownerMatch) {
+        if (out) {
+          out.style.borderLeft = '4px solid #f59e0b';
+          out.textContent = '[PRE-WRITE LINEAGE: PERMISSIVE c2pa.ingredient]\n' +
+            'Existing Owner: ' + existing.human_initiator_did + ' | seq: ' + seq + ' | Policy: ' + policy + '\n' +
+            'Action Authorized: Original mark preserved untouched; new downstream manifest will cite upstream mark as c2pa.ingredient.';
+        }
+        return { allowed: true, state: 'INGREDIENT_LINEAGE', upstream: existing };
+      }
+      if (out) {
+        out.style.borderLeft = '4px solid #10b981';
+        out.textContent = '[PRE-WRITE AUTHORIZED: OWNER KEY CONTINUITY]\n' +
+          'Owner Verified: ' + existing.human_initiator_did + ' | Chaining seq ' + seq + ' -> ' + (seq + 1);
+      }
+      return { allowed: true, state: 'OWNER_SUPERSEDE', nextSeq: seq + 1 };
     };
   </script>
 </div>
@@ -95,14 +127,46 @@
   </div>
   <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#0c0a09;color:#e7e5e4;font-size:0.8rem;overflow-x:auto;"></pre>
   <script>
-    window.inspectExistingSmMark = function(){
-      var did = (document.querySelector('#playground input[type="text"]') || {}).value || 'did:web:creator.example';
+    window.inspectExistingSmMark = function(silent){
       var out = document.getElementById('sm-prewrite-out');
-      if(out){
-        out.textContent = '[PRE-WRITE SCAN] Checking target commit/file for existing org.suitemark.code.provenance manifest...\n' +
-          'Status: NO CONFLICTING THIRD-PARTY MARK FOUND (or Owner Match: ' + did + ').\n' +
-          'Unmarked Note: Marking an unmarked asset attests only to your claim and does not override external DRM/EULAs (e.g., PACE / iLok); declare licensed ingredients via c2pa.ingredient.\n          Policy Rule: Existing marks are immutable; updates require owner key continuity (seq + 1) or unanimous 10,000 bps clearinghouse co-signature.';
+      var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
+      var existing = window.smLoadedManifest || (window.smState && window.smState.payload) || null;
+      if (!existing) {
+        if (out) {
+          out.style.borderLeft = '4px solid #38bdf8';
+          out.textContent = '[PRE-WRITE SCAN: UNMARKED TARGET]\n' +
+            'Result: No existing C2PA / org.suitemark.code.provenance manifest detected.\n' +
+            'Notice: Attaching genesis seq 1 attests solely to your claim and does NOT override external DRM/EULAs (e.g., PACE / iLok).';
+        }
+        return { allowed: true, state: 'UNMARKED' };
       }
+      var ownerMatch = (existing.human_initiator_did === did);
+      var policy = existing.training_mining_policy || 'unknown';
+      var seq = existing.seq || 1;
+      if (!ownerMatch && policy === '--do-not-train') {
+        if (out) {
+          out.style.borderLeft = '4px solid #ef4444';
+          out.textContent = '[PRE-WRITE BLOCKED: ERR_MARK_IMMUTABLE_EXISTING_OWNER]\n' +
+            'Existing Owner: ' + existing.human_initiator_did + ' | seq: ' + seq + ' | Policy: ' + policy + '\n' +
+            'Action Blocked: Existing restricted mark cannot be overwritten without original owner key or unanimous 10,000 bps stakeholder co-signature.';
+        }
+        return { allowed: false, state: 'RESTRICTED_LOCKED' };
+      }
+      if (!ownerMatch) {
+        if (out) {
+          out.style.borderLeft = '4px solid #f59e0b';
+          out.textContent = '[PRE-WRITE LINEAGE: PERMISSIVE c2pa.ingredient]\n' +
+            'Existing Owner: ' + existing.human_initiator_did + ' | seq: ' + seq + ' | Policy: ' + policy + '\n' +
+            'Action Authorized: Original mark preserved untouched; new downstream manifest will cite upstream mark as c2pa.ingredient.';
+        }
+        return { allowed: true, state: 'INGREDIENT_LINEAGE', upstream: existing };
+      }
+      if (out) {
+        out.style.borderLeft = '4px solid #10b981';
+        out.textContent = '[PRE-WRITE AUTHORIZED: OWNER KEY CONTINUITY]\n' +
+          'Owner Verified: ' + existing.human_initiator_did + ' | Chaining seq ' + seq + ' -> ' + (seq + 1);
+      }
+      return { allowed: true, state: 'OWNER_SUPERSEDE', nextSeq: seq + 1 };
     };
   </script>
 </div>
@@ -129,14 +193,46 @@ function smDownload() {
   </div>
   <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#0c0a09;color:#e7e5e4;font-size:0.8rem;overflow-x:auto;"></pre>
   <script>
-    window.inspectExistingSmMark = function(){
-      var did = (document.querySelector('#playground input[type="text"]') || {}).value || 'did:web:creator.example';
+    window.inspectExistingSmMark = function(silent){
       var out = document.getElementById('sm-prewrite-out');
-      if(out){
-        out.textContent = '[PRE-WRITE SCAN] Checking target commit/file for existing org.suitemark.code.provenance manifest...\n' +
-          'Status: NO CONFLICTING THIRD-PARTY MARK FOUND (or Owner Match: ' + did + ').\n' +
-          'Unmarked Note: Marking an unmarked asset attests only to your claim and does not override external DRM/EULAs (e.g., PACE / iLok); declare licensed ingredients via c2pa.ingredient.\n          Policy Rule: Existing marks are immutable; updates require owner key continuity (seq + 1) or unanimous 10,000 bps clearinghouse co-signature.';
+      var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
+      var existing = window.smLoadedManifest || (window.smState && window.smState.payload) || null;
+      if (!existing) {
+        if (out) {
+          out.style.borderLeft = '4px solid #38bdf8';
+          out.textContent = '[PRE-WRITE SCAN: UNMARKED TARGET]\n' +
+            'Result: No existing C2PA / org.suitemark.code.provenance manifest detected.\n' +
+            'Notice: Attaching genesis seq 1 attests solely to your claim and does NOT override external DRM/EULAs (e.g., PACE / iLok).';
+        }
+        return { allowed: true, state: 'UNMARKED' };
       }
+      var ownerMatch = (existing.human_initiator_did === did);
+      var policy = existing.training_mining_policy || 'unknown';
+      var seq = existing.seq || 1;
+      if (!ownerMatch && policy === '--do-not-train') {
+        if (out) {
+          out.style.borderLeft = '4px solid #ef4444';
+          out.textContent = '[PRE-WRITE BLOCKED: ERR_MARK_IMMUTABLE_EXISTING_OWNER]\n' +
+            'Existing Owner: ' + existing.human_initiator_did + ' | seq: ' + seq + ' | Policy: ' + policy + '\n' +
+            'Action Blocked: Existing restricted mark cannot be overwritten without original owner key or unanimous 10,000 bps stakeholder co-signature.';
+        }
+        return { allowed: false, state: 'RESTRICTED_LOCKED' };
+      }
+      if (!ownerMatch) {
+        if (out) {
+          out.style.borderLeft = '4px solid #f59e0b';
+          out.textContent = '[PRE-WRITE LINEAGE: PERMISSIVE c2pa.ingredient]\n' +
+            'Existing Owner: ' + existing.human_initiator_did + ' | seq: ' + seq + ' | Policy: ' + policy + '\n' +
+            'Action Authorized: Original mark preserved untouched; new downstream manifest will cite upstream mark as c2pa.ingredient.';
+        }
+        return { allowed: true, state: 'INGREDIENT_LINEAGE', upstream: existing };
+      }
+      if (out) {
+        out.style.borderLeft = '4px solid #10b981';
+        out.textContent = '[PRE-WRITE AUTHORIZED: OWNER KEY CONTINUITY]\n' +
+          'Owner Verified: ' + existing.human_initiator_did + ' | Chaining seq ' + seq + ' -> ' + (seq + 1);
+      }
+      return { allowed: true, state: 'OWNER_SUPERSEDE', nextSeq: seq + 1 };
     };
   </script>
 </div>
@@ -147,7 +243,7 @@ function smDownload() {
   a.download = (smFileMeta ? smFileMeta.filename : "suitemark-artifact") + ".c2pa-manifest.json";
   a.click();
 }
-async function smSign() {
+async function smSign() { var gate = window.inspectExistingSmMark(true); if (!gate.allowed) { alert('Blocked: Existing restricted mark belongs to another owner.'); return; }
   const kp = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"}, true, ["sign","verify"]);
   const ai = parseInt(document.getElementById("pg-ai").value || "25", 10);
   const tot = Math.max(1, parseInt(document.getElementById("pg-tot").value || "100", 10));
