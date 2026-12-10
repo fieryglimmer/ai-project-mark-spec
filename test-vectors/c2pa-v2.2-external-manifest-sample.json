@@ -1,0 +1,31 @@
+{
+  "claim_generator": "SuiteMark_Generator_c2pa-mark/0.3.2",
+  "spec_version": "2.2",
+  "manifest_delivery": "external_detached",
+  "assertions": [
+    {
+      "label": "org.suitemark.code.provenance",
+      "data": {
+        "standard_version": "0.3.2",
+        "human_initiator_did": "did:web:suitemark.org",
+        "ai_model": "claude-sonnet-4-6",
+        "ai_lines": 25,
+        "total_lines": 100,
+        "human_oversight_ratio_bps": 7500,
+        "eu_ai_act_classification": "Article 50(4) Human-Reviewed Editorial Work",
+        "training_mining_policy": "notAllowed",
+        "seq": 1
+      }
+    },
+    {
+      "label": "c2pa.training-mining",
+      "data": {
+        "entries": {
+          "c2pa.ai_generative_training": { "use": "notAllowed" },
+          "c2pa.ai_inference": { "use": "notAllowed" },
+          "c2pa.data_mining": { "use": "notAllowed" }
+        }
+      }
+    }
+  ]
+}
