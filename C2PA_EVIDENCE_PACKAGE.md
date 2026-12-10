@@ -1,0 +1,23 @@
+# C2PA Conformance Program v0.2 — Generator & Validator Evidence Package
+**Applicant Organization:** SuiteMark Enterprises, LLC (`US`)  
+**Conformance Contact:** `standards@suitemark.org`  
+**Specification & Release:** C2PA Content Credentials v2.2 • SuiteMark `v0.3.2`  
+**Submitted Products:**
+1. **Generator Product:** `SuiteMark Generator (c2pa-mark)` (Min Version `0.3.1`, Current `0.3.2`, External Manifests)
+2. **Validator Product:** `SuiteMark Validator (c2pa-verify)` (Min Version `0.3.1`, Current `0.3.2`, External Manifests)
+
+## 1. Conformance Architecture Summary
+- **External Manifest Delivery:** Detached C2PA manifests stored in Git Object Notes (`refs/notes/c2pa`) and `.c2pa-manifest.json` sidecar files without mutating host files or embedded containers.
+- **Generator Self-Validation (Generator Agreement § 2.3.2):** `c2pa-mark` invokes pre-write provenance inspection (`evaluate_three_state_write`) and validates claim/signature integrity using the same core verification engine (`c2pa-project-core::c2pa`) as `c2pa-verify`.
+- **Cryptographic Algorithms & Time-Stamping:** ECDSA P-256 (`ES256`), NIST FIPS 204 (`ML-DSA-65`), NIST FIPS 205 (`SLH-DSA-SHA2-128s`), hybrid counter-signatures, and DER-encoded RFC 3161 `TimeStampReq` / `sigTst.tstTokens` (`SHA-256` OID `2.16.840.1.101.3.4.2.1`).
+
+## 2. Reproducible Test Vectors & Proof Artifacts (`test-vectors/`)
+- `test-vectors/c2pa-v2.2-external-manifest-sample.json` — External C2PA v2.2 manifest containing `org.suitemark.code.provenance` and `c2pa.training-mining` (`notAllowed`).
+- `test-vectors/c2pa-v0.2-conformance-proof.txt` — Automated `cargo test` verification log covering positive round-trip signing, tamper detection, replay rejection, key revocation, and RFC 3161 validation.
+
+## 3. How to Reproduce Locally (Zero-Config Verification)
+```bash
+cargo install c2pa-project-cli --version 0.3.2
+git clone https://github.com
+cd ai-project-mark-spec && cargo test --workspace
+```
