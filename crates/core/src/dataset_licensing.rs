@@ -68,7 +68,7 @@ pub fn is_valid_spdx_or_licenseref(expr: &str) -> bool {
         if b == b' ' { if prev_sp { return false; } prev_sp = true; } else { prev_sp = false; }
     }
     if depth != 0 { return false; }
-    for tok in t.split(|c: char| c == ' ' || c == '(' || c == ')') {
+    for tok in t.split([' ', '(', ')']) {
         if tok.is_empty() || matches!(tok, "AND" | "OR" | "WITH") { continue; }
         if let Some(rest) = tok.strip_prefix("LicenseRef-") { if rest.is_empty() { return false; } } else if tok.len() < 2 { return false; }
     }

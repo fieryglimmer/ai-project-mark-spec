@@ -36,6 +36,14 @@ pub fn validate_rfc3161_resp_contains_imprint(der_resp: &[u8], expected_imprint:
     Ok(())
 }
 
+pub fn format_sigtst_json(tsa_url: &str, imprint_hex: &str, tst_token_b64: &str) -> String {
+    format!(
+        r#"{{"sigTst":{{"tsa_url":"{}","imprint_sha256":"{}","tst_tokens_b64":["{}"]}}}}"#,
+        tsa_url, imprint_hex, tst_token_b64
+    )
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -49,11 +57,4 @@ mod tests {
         assert!(validate_rfc3161_resp_contains_imprint(&req, &digest).is_ok());
         assert_eq!(validate_rfc3161_resp_contains_imprint(&req, &[0x99u8; 32]), Err("ERR_RFC3161_IMPRINT_MISMATCH"));
     }
-}
-
-pub fn format_sigtst_json(tsa_url: &str, imprint_hex: &str, tst_token_b64: &str) -> String {
-    format!(
-        r#"{{"sigTst":{{"tsa_url":"{}","imprint_sha256":"{}","tst_tokens_b64":["{}"]}}}}"#,
-        tsa_url, imprint_hex, tst_token_b64
-    )
 }

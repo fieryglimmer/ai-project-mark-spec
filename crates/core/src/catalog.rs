@@ -1,4 +1,4 @@
-﻿// crates/core/src/catalog.rs
+// crates/core/src/catalog.rs
 //
 // Content-agnostic voluntary IP catalog registration supporting solo creators
 // and unanimous multi-owner 10,000 bps split sheets with deterministic sub-splits.
@@ -120,6 +120,7 @@ impl CatalogEntry {
     }
 
     /// Propose a single-owner or multi-owner catalog registration; rejects split sheets != 10,000 bps.
+    #[allow(clippy::too_many_arguments)]
     pub fn propose_split_sheet(
         catalog_id: impl Into<String>,
         title: impl Into<String>,
@@ -222,7 +223,6 @@ impl CatalogEntry {
     }
 
     /// Verify 10,000 bps conservation and unanimous cryptographic signatures across all co-owners.
-
     pub fn sign_co_owner_hex(
         &mut self,
         holder_did: &str,

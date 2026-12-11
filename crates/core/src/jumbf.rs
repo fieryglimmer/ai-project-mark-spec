@@ -62,7 +62,9 @@ fn jumbf_superbox(uuid: &[u8; 16], label: &str, kids: &[Vec<u8>]) -> Vec<u8> {
     let mut d = uuid.to_vec(); d.push(0x03); d.extend_from_slice(label.as_bytes()); d.push(0x00);
     let mut b = jumbf_box(b"jumd", &d); for k in kids { b.extend_from_slice(k); } jumbf_box(b"jumb", &b)
 }
-fn parse_boxes(mut d: &[u8]) -> Result<Vec<([u8; 4], Vec<u8>)>, String> {
+type JumbfBox = ([u8; 4], Vec<u8>);
+type JumbfSuperbox = ([u8; 16], String, Vec<JumbfBox>);
+fn parse_boxes(mut d: &[u8]) -> Result<Vec<JumbfBox>, String> {
     let mut o = Vec::new();
     while !d.is_empty() {
         if d.len() < 8 { return Err("truncated JUMBF header".into()); }
@@ -73,7 +75,7 @@ fn parse_boxes(mut d: &[u8]) -> Result<Vec<([u8; 4], Vec<u8>)>, String> {
     }
     Ok(o)
 }
-fn parse_superbox(p: &[u8]) -> Result<([u8; 16], String, Vec<([u8; 4], Vec<u8>)>), String> {
+fn parse_superbox(p: &[u8]) -> Result<JumbfSuperbox, String> {
     let k = parse_boxes(p)?;
     let (ft, fp) = k.first().ok_or("empty superbox")?;
     if ft != b"jumd" || fp.len() < 18 { return Err("missing jumd".into()); }
