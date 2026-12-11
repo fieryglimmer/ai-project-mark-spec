@@ -62,6 +62,10 @@ struct Cli {
     #[arg(long)]
     seed: Option<u64>,
 
+    /// Attest that you are the original creator or authorized rights holder of this work (required to sign)
+    #[arg(long, env = "C2PA_ATTEST_AUTHORSHIP", default_value_t = false)]
+    attest_authorship: bool,
+
     /// Attach machine-readable C2PA `c2pa.training-mining: notAllowed` & EU AI Act Art. 53(1)(c) TDM opt-out
     #[arg(long, default_value_t = false)]
     do_not_train: bool,
@@ -453,6 +457,13 @@ fn run_auto_commit() -> Result<()> {
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
+
+    if cli.command.is_none() {
+        anyhow::ensure!(
+            cli.attest_authorship,
+            "ERR_AUTHORSHIP_ATTESTATION_REQUIRED: You must pass --attest-authorship (or set C2PA_ATTEST_AUTHORSHIP=true) attesting that you are the original creator or authorized rights holder of this work."
+        );
+    }
 
     match cli.command {
         Some(Commands::InstallHooks {
