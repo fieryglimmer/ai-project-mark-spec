@@ -112,7 +112,7 @@
     </script>
   </div>
 <label id="sm-attest-box" style="display:flex;align-items:flex-start;gap:0.6rem;margin:0.85rem 0;padding:0.8rem 1rem;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,0.1);font-size:0.86rem;cursor:pointer;">
-    <input id="pg-attest" type="checkbox" style="margin-top:0.2rem;transform:scale(1.15);cursor:pointer;">
+    <input id="pg-attest" type="checkbox" onchange="window.onAttestToggle(this)" style="margin-top:0.2rem;transform:scale(1.15);cursor:pointer;">
     <span><strong>Authorship &amp; Rights Attestation (Required):</strong> I attest that I am the original creator or authorized rights holder of this work (or hold valid licenses for any upstream <code>c2pa.ingredient</code> inputs), and I acknowledge this attestation is cryptographically signed under my key.</span>
   </label>
   <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:1rem;">
