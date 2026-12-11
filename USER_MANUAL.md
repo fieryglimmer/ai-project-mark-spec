@@ -119,3 +119,15 @@ c2pa-mark --attest-authorship --commit HEAD --human-did "did:web:creator.example
 ## Pre-Write Existing-Mark Inspection & RFC 3161 Time-Stamping (`v0.3.3+`)
 - **Automatic Pre-Write Check:** Before attaching a manifest to `refs/notes/c2pa`, `c2pa-mark` inspects the target commit for existing provenance marks and enforces the 3-state rule (Unmarked + external DRM/EULA non-conferral notice, Permissive `c2pa.ingredient` lineage, or Restricted `--do-not-train` owner/stakeholder lock).
 - **RFC 3161 Trusted Time-Stamping (`--tsa-url`):** Pass `--tsa-url <RFC3161_TSA_ENDPOINT>` to attach a DER-encoded RFC 3161 `TimeStampToken` (`sigTst.tstTokens`, SHA-256 OID `2.16.840.1.101.3.4.2.1`) to the out-of-tree signature envelope.
+## Structured JSON Telemetry & C2PA Error Codes (`SUITEMARK_LOG=json`)
+
+Set `SUITEMARK_LOG=json` to emit machine-readable JSON diagnostic events on `stderr` across `c2pa-mark`, `c2pa-verify`, and `c2pa-mcp` without polluting `stdout` (safe for JSON-RPC 2.0 stdio pipes and CI/CD parsers):
+
+| C2PA Status Code | Trigger Condition |
+| :--- | :--- |
+| `claimSignature.validated` | Valid C2PA v2.2 JUMBF manifest, assertion hashes, and `ES256` signature |
+| `manifest.inaccessible` | Truncated/corrupt JUMBF box, missing `c2pa.claim.v2`, or empty `c2pa.assertions` |
+| `assertion.hashedURI.mismatch` | Embedded assertion SHA-256 digest does not match `c2pa.claim.v2` |
+| `assertion.dataHash.mismatch` | Target `--asset` SHA-256 digest does not match `c2pa.hash.data` |
+| `signingCredential.untrusted` | Certificate public key does not match pinned `--public-key-hex` trust anchor |
+| `claimSignature.mismatch` | `COSE_Sign1` `ES256` signature verification failed |

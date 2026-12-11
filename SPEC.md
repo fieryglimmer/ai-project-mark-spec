@@ -275,3 +275,15 @@ Before writing any provenance assertion to `refs/notes/c2pa` or a detached manif
 ## Mandatory Authorship & Rights Attestation (`--attest-authorship`)
 1. **Explicit Creator / Rights-Holder Attestation:** Conformant Generator Products (`c2pa-mark` and web signers) **SHALL** require the signer to explicitly affirm authorship or authorized rights-holder status (`--attest-authorship` or browser attestation gate) before issuing a provenance manifest (`ERR_AUTHORSHIP_ATTESTATION_REQUIRED`).
 2. **Cryptographic Accountability:** The attestation statement **SHALL** be bound inside the signed assertion payload under the signer's key (`human_did` / `signer_kid`) so false ownership claims remain cryptographically attributable and auditable alongside RFC 3161 timestamps (`sigTst`) and genesis precedence.
+## Structured JSON Telemetry & C2PA Error Codes (`SUITEMARK_LOG=json`)
+
+Set `SUITEMARK_LOG=json` to emit machine-readable JSON diagnostic events on `stderr` across `c2pa-mark`, `c2pa-verify`, and `c2pa-mcp` without polluting `stdout` (safe for JSON-RPC 2.0 stdio pipes and CI/CD parsers):
+
+| C2PA Status Code | Trigger Condition |
+| :--- | :--- |
+| `claimSignature.validated` | Valid C2PA v2.2 JUMBF manifest, assertion hashes, and `ES256` signature |
+| `manifest.inaccessible` | Truncated/corrupt JUMBF box, missing `c2pa.claim.v2`, or empty `c2pa.assertions` |
+| `assertion.hashedURI.mismatch` | Embedded assertion SHA-256 digest does not match `c2pa.claim.v2` |
+| `assertion.dataHash.mismatch` | Target `--asset` SHA-256 digest does not match `c2pa.hash.data` |
+| `signingCredential.untrusted` | Certificate public key does not match pinned `--public-key-hex` trust anchor |
+| `claimSignature.mismatch` | `COSE_Sign1` `ES256` signature verification failed |
