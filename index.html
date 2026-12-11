@@ -111,8 +111,12 @@
       };
     </script>
   </div>
-<div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:1rem;">
-  <button type="button" onclick="smSign()" style="padding:0.55rem 1rem;border:none;border-radius:6px;background:#10b981;color:#052e16;font-weight:700;cursor:pointer;">1. Sign Commit / Artifact</button>
+<label id="sm-attest-box" style="display:flex;align-items:flex-start;gap:0.6rem;margin:0.85rem 0;padding:0.8rem 1rem;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,0.1);font-size:0.86rem;cursor:pointer;">
+    <input id="pg-attest" type="checkbox" style="margin-top:0.2rem;transform:scale(1.15);cursor:pointer;">
+    <span><strong>Authorship &amp; Rights Attestation (Required):</strong> I attest that I am the original creator or authorized rights holder of this work (or hold valid licenses for any upstream <code>c2pa.ingredient</code> inputs), and I acknowledge this attestation is cryptographically signed under my key.</span>
+  </label>
+  <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:1rem;">
+    <button type="button" onclick="smSign()" style="padding:0.55rem 1rem;border:none;border-radius:6px;background:#10b981;color:#052e16;font-weight:700;cursor:pointer;">1. Sign Commit / Artifact</button>
     <button onclick="smVerify(false)" style="padding:0.55rem 1rem;border:none;border-radius:6px;background:#38bdf8;color:#082f49;font-weight:700;cursor:pointer;">2. Verify Art. 50 Certificate</button>
     <button onclick="smVerify(true)" style="padding:0.55rem 1rem;border:1px solid #f87171;border-radius:6px;background:transparent;color:#fca5a5;font-weight:600;cursor:pointer;">3. Simulate Tamper Attack</button>
     <button onclick="smDownload()" style="padding:0.55rem 1rem;border:1px solid #6ee7b7;border-radius:6px;background:transparent;color:#6ee7b7;font-weight:600;cursor:pointer;">4. Download Signed Manifest (.json)</button>
@@ -148,6 +152,12 @@ function smDownload() {
   a.click();
 }
 async function smSign() {
+  const attestEl = document.getElementById("pg-attest");
+  if (attestEl && !attestEl.checked) {
+    const out = document.getElementById("pg-out");
+    if (out) { out.style.border = "2px solid #f59e0b"; out.textContent = "[ATTESTATION REQUIRED]\nPlease check the Authorship & Rights Attestation box above before signing."; }
+    return;
+  }
   const lin = window.inspectExistingSmMark();
   const kp = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"}, true, ["sign","verify"]);
   const ai = parseInt(document.getElementById("pg-ai").value || "25", 10);
@@ -162,6 +172,7 @@ async function smSign() {
     ai_generated_lines: ai,
     total_committed_lines: tot,
     training_mining_policy: document.getElementById("pg-policy").value,
+    authorship_attestation: { attested: true, statement: "Original creator or authorized rights holder", signer_did: document.getElementById("pg-did").value },
     ...(lin.upstream ? { c2pa_ingredients: [{ relationship: lin.mode === "OWNER_SUPERSEDE" ? "parentOf" : "componentOf", upstream_generator: lin.generator, upstream_seq: lin.upstream.seq || 1 }] } : {}),
     ...(window.smFileMeta ? { artifact_bindings: window.smFileMeta } : {}),
     timestamp_utc: new Date().toISOString()
