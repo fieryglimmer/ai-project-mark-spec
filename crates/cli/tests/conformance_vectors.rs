@@ -1,4 +1,4 @@
-use c2pa_project_core::catalog::{CatalogEntry, DistributionScope};
+use c2pa_project_core::catalog::{CatalogEntry, DistributionScope, SplitSheetProposal};
 use serde_json::Value;
 
 #[test]
@@ -14,39 +14,39 @@ fn conformance_vectors_validate_positive_and_reject_negative() {
         "../../../test-vectors/valid_multi_holder_split_sheet.json"
     ))
     .unwrap();
-    let ok_entry = CatalogEntry::propose_split_sheet(
-        valid_cat["catalog_id"].as_str().unwrap(),
-        valid_cat["title"].as_str().unwrap(),
-        None,
-        valid_cat["content_sha256"].as_str().unwrap(),
-        None,
-        None,
-        DistributionScope::GlobalIncludingEu,
-        vec![
+    let ok_entry = CatalogEntry::propose_split_sheet(SplitSheetProposal {
+        catalog_id: valid_cat["catalog_id"].as_str().unwrap().into(),
+        title: valid_cat["title"].as_str().unwrap().into(),
+        copyright_or_patent_ref: None,
+        content_sha256: valid_cat["content_sha256"].as_str().unwrap().into(),
+        perceptual_hash_hex: None,
+        dct_claim_prefix_hex: None,
+        distribution_scope: DistributionScope::GlobalIncludingEu,
+        splits: vec![
             ("did:web:songwriter.example".into(), 6000),
             ("did:web:producer.example".into(), 4000),
         ],
-        None,
-    );
+        standing_offer: None,
+    });
     assert!(ok_entry.is_ok());
 
     let bad_cat: Value = serde_json::from_str(include_str!(
         "../../../test-vectors/invalid_split_sum_9000.json"
     ))
     .unwrap();
-    let bad_entry = CatalogEntry::propose_split_sheet(
-        bad_cat["catalog_id"].as_str().unwrap(),
-        bad_cat["title"].as_str().unwrap(),
-        None,
-        bad_cat["content_sha256"].as_str().unwrap(),
-        None,
-        None,
-        DistributionScope::UsNonEuOnly,
-        vec![
+    let bad_entry = CatalogEntry::propose_split_sheet(SplitSheetProposal {
+        catalog_id: bad_cat["catalog_id"].as_str().unwrap().into(),
+        title: bad_cat["title"].as_str().unwrap().into(),
+        copyright_or_patent_ref: None,
+        content_sha256: bad_cat["content_sha256"].as_str().unwrap().into(),
+        perceptual_hash_hex: None,
+        dct_claim_prefix_hex: None,
+        distribution_scope: DistributionScope::UsNonEuOnly,
+        splits: vec![
             ("did:web:songwriter.example".into(), 5000),
             ("did:web:producer.example".into(), 4000),
         ],
-        None,
-    );
+        standing_offer: None,
+    });
     assert!(bad_entry.is_err());
 }

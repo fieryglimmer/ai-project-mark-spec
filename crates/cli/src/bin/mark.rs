@@ -324,7 +324,7 @@ fn sign_and_attach_mark(
     key_id: String,
     signing_key_hex: &str,
 ) -> Result<()> {
-    let _ = prewrite_inspect_git_note(commit_rev);
+    let _ = prewrite_inspect_git_note("HEAD");
     let key_bytes = hex::decode(signing_key_hex.trim()).context("signing key must be valid hex")?;
     let signing_key = SigningKey::from_slice(&key_bytes)
         .map_err(|e| anyhow::anyhow!("invalid P-256 private key: {e}"))?;
@@ -596,7 +596,7 @@ fn run_mark() -> Result<()> {
                 ),
             };
 
-            let _ = prewrite_inspect_git_note(commit_rev);
+            let _ = prewrite_inspect_git_note("HEAD");
             let key_bytes =
                 hex::decode(signing_key_hex.trim()).context("signing key must be valid hex")?;
             let sk = SigningKey::from_slice(&key_bytes)
