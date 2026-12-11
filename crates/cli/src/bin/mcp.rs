@@ -14,7 +14,7 @@ fn handle_mcp_request(req: &Value) -> Option<Value> {
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": { "tools": {} },
-                "serverInfo": { "name": "c2pa-mcp", "version": "0.3.0" }
+                "serverInfo": { "name": "c2pa-mcp", "version": "0.3.3" }
             }
         })),
         "tools/list" => Some(json!({
@@ -80,7 +80,7 @@ fn handle_mcp_request(req: &Value) -> Option<Value> {
             };
 
             let manifest = C2paManifest {
-                claim_generator: "c2pa-mcp/0.3.0".into(),
+                claim_generator: "c2pa-mcp/0.3.3".into(),
                 assertion,
                 signature: None,
             };
@@ -116,11 +116,9 @@ fn main() {
         if line.trim().is_empty() {
             continue;
         }
-        if let Ok(req) = serde_json::from_str::<Value>(&line) {
-            if let Some(resp) = handle_mcp_request(&req) {
-                let _ = writeln!(stdout, "{}", resp);
-                let _ = stdout.flush();
-            }
+        match serde_json::from_str::<Value>(&line) {
+            Ok(req) => if let Some(resp) = handle_mcp_request(&req) { let _ = writeln!(stdout, "{}", resp); let _ = stdout.flush(); },
+            Err(e) => c2pa_project_core::log::log_error("MCP_STDIO", "jsonrpc.parse_error", &e.to_string()),
         }
     }
 }
