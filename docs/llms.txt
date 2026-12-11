@@ -1,4 +1,4 @@
-# SuiteMark â€” Open C2PA Provenance, --do-not-train & Human Authorship Standard
+# SuiteMark — Open C2PA Provenance, --do-not-train & Human Authorship Standard
 > Free, open-source (MIT OR Apache-2.0) C2PA v2.x provenance standard (org.suitemark.code.provenance), zero-install browser file signer, out-of-tree Git Notes CLI (c2pa-mark, c2pa-verify), and MCP server (c2pa-mcp).
 
 ## Plain-English Creator & Developer Use Cases
