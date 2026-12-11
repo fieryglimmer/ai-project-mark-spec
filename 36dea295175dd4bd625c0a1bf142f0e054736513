@@ -2,20 +2,20 @@
   "claim_generator": "c2pa-mark/0.3.2",
   "assertion": {
     "project_id": "00000000-0000-0000-0000-000000000000",
-    "human_initiator_did": "did:web:suitemark.org",
-    "model_id": "gemini-3.1-pro",
+    "human_initiator_did": "did:web:creator.local",
+    "model_id": "human-authored",
     "model_version": "latest",
-    "timestamp_utc": "2026-12-11T01:21:45.533431800+00:00",
+    "timestamp_utc": "2026-12-11T01:50:49.754251+00:00",
     "generation_seed": null,
     "compute_cost_micros": 0,
-    "ai_generated_lines": 20,
-    "total_committed_lines": 100,
+    "ai_generated_lines": 0,
+    "total_committed_lines": 1,
     "commit_sha": "36dea295175dd4bd625c0a1bf142f0e054736513",
     "training_mining_policy": "notAllowed"
   },
   "signature": {
     "alg": "ES256",
     "key_id": "local-dev-es256-key",
-    "value": "fjTLR5QwmV02xkDKU2MoGCtsSCQmp0Gtj+WWRQLQ+K00E8ILKR6IfwsgbTDacTSstCHatYzpDqm6Kj1t9+ezUQ=="
+    "value": "tygnyszMxLie5n4vEW56ogeGv+yFUmRk6srS8pr8XPvdw7HpiEdkRaJyy5oLkKHEZ5iNTSDwIVymRafNH9GFsg=="
   }
 }
