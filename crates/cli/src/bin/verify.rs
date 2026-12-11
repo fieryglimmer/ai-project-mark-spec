@@ -35,7 +35,8 @@ fn read_git_note(sha: &str) -> Option<String> {
     if out.status.success() { String::from_utf8(out.stdout).ok() } else { None }
 }
 
-fn main() -> Result<()> {
+fn main() -> Result<()> { if let Err(e) = run_verify() { c2pa_project_core::log::log_error("CLI_VERIFY", "general.error", &format!("{e:#}")); return Err(e); } Ok(()) }
+fn run_verify() -> Result<()> {
     let args = VerifyArgs::parse();
     let pk_opt = match &args.public_key_hex { Some(h) => Some(hex::decode(h.trim()).context("C2PA_PUBLIC_KEY_HEX must be valid hex")?), None => None };
     if let Some(p) = &args.dataset_summary {

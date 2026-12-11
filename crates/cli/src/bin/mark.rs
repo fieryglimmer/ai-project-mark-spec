@@ -475,7 +475,8 @@ fn run_auto_commit() -> Result<()> {
     Ok(())
 }
 
-fn main() -> Result<()> {
+fn main() -> Result<()> { if let Err(e) = run_mark() { c2pa_project_core::log::log_error("CLI_MARK", "general.error", &format!("{e:#}")); return Err(e); } Ok(()) }
+fn run_mark() -> Result<()> {
     let cli = Cli::parse();
 
     if cli.command.is_none() {
