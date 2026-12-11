@@ -47,7 +47,10 @@ pub fn build_self_signed_p256_x509_der(sk: &SigningKey) -> Vec<u8> {
     let val = der_tlv(0x30, &[der_tlv(0x17, b"260101000000Z"), der_tlv(0x17, b"360101000000Z")].concat());
     let spki_alg = der_tlv(0x30, &[0x06,0x07,0x2a,0x86,0x48,0xce,0x3d,0x02,0x01, 0x06,0x08,0x2a,0x86,0x48,0xce,0x3d,0x03,0x01,0x07]);
     let spki = der_tlv(0x30, &[spki_alg, der_tlv(0x03, &[&[0x00][..], pub_pts.as_bytes()].concat())].concat());
-    let tbs = der_tlv(0x30, &[ver, ser, alg.clone(), name.clone(), val, name, spki].concat());
+    let bc_ext = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x13, 0x01,0x01,0xff, 0x04,0x02,0x30,0x00][..]].concat());
+    let ku_ext = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x0f, 0x01,0x01,0xff, 0x04,0x04,0x03,0x02,0x07,0x80][..]].concat());
+    let exts = der_tlv(0xa3, &der_tlv(0x30, &[bc_ext, ku_ext].concat()));
+    let tbs = der_tlv(0x30, &[ver, ser, alg.clone(), name.clone(), val, name, spki, exts].concat());
     let sig: Signature = sk.sign(&tbs); let raw = sig.to_bytes();
     let dsig = der_tlv(0x30, &[der_int(&raw[..32]), der_int(&raw[32..])].concat());
     der_tlv(0x30, &[tbs, alg, der_tlv(0x03, &[&[0x00][..], &dsig[..]].concat())].concat())
@@ -85,31 +88,40 @@ fn extract_x509_p256(der: &[u8]) -> Option<VerifyingKey> {
 }
 fn build_cose_sign1(sk: &SigningKey, claim: &[u8], x5c: &[u8]) -> Vec<u8> {
     let mut prot = Vec::new(); cbor_uint(5, 1, &mut prot); cbor_nint(1, &mut prot); cbor_nint(-7, &mut prot);
-    let mut unprot = Vec::new(); cbor_uint(5, 1, &mut unprot); cbor_uint(0, 33, &mut unprot); cbor_bytes(x5c, &mut unprot);
+    let mut unprot = Vec::new(); cbor_uint(5, 1, &mut unprot); cbor_uint(0, 33, &mut unprot); cbor_uint(4, 1, &mut unprot); cbor_bytes(x5c, &mut unprot);
     let mut ss = Vec::new(); cbor_uint(4, 4, &mut ss); cbor_text("Signature1", &mut ss); cbor_bytes(&prot, &mut ss); cbor_bytes(&[], &mut ss); cbor_bytes(claim, &mut ss);
     let sig: Signature = sk.sign(&ss);
     let mut c = vec![0xd2, 0x84]; cbor_bytes(&prot, &mut c); c.extend_from_slice(&unprot); cbor_bytes(claim, &mut c); cbor_bytes(&sig.to_bytes(), &mut c); c
 }
 pub fn encode_c2pa_v2_jumbf(m: &C2paManifest, sk: &SigningKey, asset: Option<&[u8]>) -> Vec<u8> {
+    let mut a_act = Vec::new(); cbor_uint(5, 1, &mut a_act); cbor_text("actions", &mut a_act); cbor_uint(4, 1, &mut a_act); cbor_uint(5, 1, &mut a_act); cbor_text("action", &mut a_act); cbor_text("c2pa.created", &mut a_act);
+    let b_act = jumbf_superbox(&UUID_CBOR_CONTENT, "c2pa.actions.v2", &[jumbf_box(b"cbor", &a_act)]);
+    let ash = asset.map(|b| Sha256::digest(b).to_vec()).unwrap_or_else(|| vec![0u8; 32]);
+    let mut a_hd = Vec::new(); cbor_uint(5, 4, &mut a_hd); cbor_text("alg", &mut a_hd); cbor_text("sha256", &mut a_hd); cbor_text("exclusions", &mut a_hd); cbor_uint(4, 0, &mut a_hd); cbor_text("hash", &mut a_hd); cbor_bytes(&ash, &mut a_hd); cbor_text("name", &mut a_hd); cbor_text("jumbf manifest", &mut a_hd);
+    let b_hd = jumbf_superbox(&UUID_CBOR_CONTENT, "c2pa.hash.data", &[jumbf_box(b"cbor", &a_hd)]);
     let aj = serde_json::to_vec(&m.assertion).unwrap_or_default();
-    let ah = Sha256::digest(&aj);
-    let ash = asset.map(|b| Sha256::digest(b).to_vec());
-    let mut a1c = Vec::new(); cbor_bytes(&aj, &mut a1c);
-    let a1b = jumbf_superbox(&UUID_CBOR_CONTENT, "org.suitemark.code.provenance", &[jumbf_box(b"cbor", &a1c)]);
-    let astore = jumbf_superbox(&UUID_C2PA_ASSERTION_STORE, "c2pa.assertions", &[a1b]);
+    let mut a_sm = Vec::new(); cbor_bytes(&aj, &mut a_sm);
+    let b_sm = jumbf_superbox(&UUID_CBOR_CONTENT, "org.suitemark.code.provenance", &[jumbf_box(b"cbor", &a_sm)]);
+    let mut a_tdm = Vec::new(); cbor_uint(5, 1, &mut a_tdm); cbor_text("entries", &mut a_tdm); cbor_uint(5, 1, &mut a_tdm); cbor_text("c2pa.ai_generative_training", &mut a_tdm); cbor_uint(5, 1, &mut a_tdm); cbor_text("use", &mut a_tdm); cbor_text("notAllowed", &mut a_tdm);
+    let b_tdm = jumbf_superbox(&UUID_CBOR_CONTENT, "c2pa.training-mining", &[jumbf_box(b"cbor", &a_tdm)]);
+    let astore = jumbf_superbox(&UUID_C2PA_ASSERTION_STORE, "c2pa.assertions", &[b_act, b_hd, b_sm, b_tdm]);
+    let m_urn = "urn:c2pa:550e8400-e29b-41d4-a716-446655440000";
     let mut cl = Vec::new();
-    cbor_uint(5, if ash.is_some() { 5 } else { 4 }, &mut cl);
-    cbor_text("claim_generator_info", &mut cl); cbor_text(&m.claim_generator, &mut cl);
-    cbor_text("spec_version", &mut cl); cbor_text("2.2", &mut cl);
+    cbor_uint(5, 7, &mut cl);
     cbor_text("alg", &mut cl); cbor_text("sha256", &mut cl);
-    cbor_text("created_assertions", &mut cl); cbor_uint(4, 1, &mut cl); cbor_uint(5, 2, &mut cl);
-    cbor_text("url", &mut cl); cbor_text("self#jumbf=c2pa.assertions/org.suitemark.code.provenance", &mut cl);
-    cbor_text("hash", &mut cl); cbor_bytes(&ah, &mut cl);
-    if let Some(ref h) = ash { cbor_text("data_hash", &mut cl); cbor_bytes(h, &mut cl); }
+    cbor_text("claim_generator_info", &mut cl); cbor_uint(5, 2, &mut cl); cbor_text("name", &mut cl); cbor_text("SuiteMark_Generator_c2pa-mark", &mut cl); cbor_text("version", &mut cl); cbor_text("0.3.2", &mut cl);
+    cbor_text("claim_version", &mut cl); cbor_uint(0, 2, &mut cl);
+    cbor_text("created_assertions", &mut cl); cbor_uint(4, 3, &mut cl);
+    for (lbl, raw) in [("c2pa.actions.v2", &a_act), ("c2pa.hash.data", &a_hd), ("org.suitemark.code.provenance", &a_sm)] {
+        cbor_uint(5, 2, &mut cl); cbor_text("hash", &mut cl); cbor_bytes(&Sha256::digest(raw), &mut cl); cbor_text("url", &mut cl); cbor_text(&format!("self#jumbf=c2pa.assertions/{lbl}"), &mut cl);
+    }
+    cbor_text("gathered_assertions", &mut cl); cbor_uint(4, 1, &mut cl); cbor_uint(5, 2, &mut cl); cbor_text("hash", &mut cl); cbor_bytes(&Sha256::digest(&a_tdm), &mut cl); cbor_text("url", &mut cl); cbor_text("self#jumbf=c2pa.assertions/c2pa.training-mining", &mut cl);
+    cbor_text("instanceID", &mut cl); cbor_text("xmp.iid:550e8400-e29b-41d4-a716-446655440000", &mut cl);
+    cbor_text("signature", &mut cl); cbor_text(&format!("self#jumbf=/c2pa/{m_urn}/c2pa.signature"), &mut cl);
     let cbox = jumbf_superbox(&UUID_C2PA_CLAIM, "c2pa.claim.v2", &[jumbf_box(b"cbor", &cl)]);
     let cose = build_cose_sign1(sk, &cl, &build_self_signed_p256_x509_der(sk));
     let sbox = jumbf_superbox(&UUID_C2PA_SIGNATURE, "c2pa.signature", &[jumbf_box(b"cose", &cose)]);
-    let mbox = jumbf_superbox(&UUID_C2PA_STORE, "urn:uuid:suitemark-c2pa-v2.2", &[astore, cbox, sbox]);
+    let mbox = jumbf_superbox(&UUID_C2PA_STORE, m_urn, &[astore, cbox, sbox]);
     jumbf_superbox(&UUID_C2PA_STORE, "c2pa", &[mbox])
 }
 pub fn verify_c2pa_v2_jumbf(jb: &[u8], exp_pk: Option<&[u8]>, asset: Option<&[u8]>) -> Result<VerifiedJumbfManifest, String> {
@@ -119,22 +131,19 @@ pub fn verify_c2pa_v2_jumbf(jb: &[u8], exp_pk: Option<&[u8]>, asset: Option<&[u8
     let (_, mp) = skids.first().ok_or("no manifest")?;
     let (mu, _, mkids) = parse_superbox(mp)?;
     if mu != UUID_C2PA_STORE { return Err("invalid manifest uuid".into()); }
-    let (mut claim, mut cose, mut abytes) = (None, None, None);
+    let (mut claim, mut cose, mut sm_raw) = (None, None, None);
     for (bt, bp) in &mkids {
         if bt != b"jumb" { continue; }
         let (cu, cl, ck) = parse_superbox(bp)?;
         if cu == UUID_C2PA_ASSERTION_STORE && cl == "c2pa.assertions" {
-            if let Some((_, ap)) = ck.first() { let (_, _, ak) = parse_superbox(ap)?; if let Some((_, rc)) = ak.first() {
-                let s = if rc.first().copied().unwrap_or(0) & 0x1f < 24 { 1 } else if rc[0] & 0x1f == 24 { 2 } else if rc[0] & 0x1f == 25 { 3 } else { 5 };
-                if rc.len() > s { abytes = Some(rc[s..].to_vec()); }
-            } }
+            for (_, ap) in &ck { let (_, al, ak) = parse_superbox(ap)?; if al == "org.suitemark.code.provenance" { if let Some((_, rc)) = ak.first() { sm_raw = Some(rc.clone()); } } }
         } else if cu == UUID_C2PA_CLAIM && cl == "c2pa.claim.v2" { if let Some((_, cp)) = ck.first() { claim = Some(cp.clone()); } }
         else if cu == UUID_C2PA_SIGNATURE && cl == "c2pa.signature" { if let Some((_, sp)) = ck.first() { cose = Some(sp.clone()); } }
     }
-    let claim = claim.ok_or("missing claim")?; let cose = cose.ok_or("missing cose")?; let ab = abytes.ok_or("missing assertion")?;
+    let claim = claim.ok_or("missing claim")?; let cose = cose.ok_or("missing cose")?; let ab = sm_raw.ok_or("missing assertion")?;
     let ah = Sha256::digest(&ab);
     if !claim.windows(32).any(|w| w == &ah[..]) { return Err("assertion hash mismatch".into()); }
-    if let Some(a) = asset { let act = Sha256::digest(a); if !claim.windows(32).any(|w| w == &act[..]) { return Err("asset hash mismatch".into()); } }
+    if let Some(a) = asset { let act = Sha256::digest(a); if !jb.windows(32).any(|w| w == &act[..]) { return Err("asset hash mismatch".into()); } }
     if cose.len() < 80 || cose[0] != 0xd2 || cose[1] != 0x84 { return Err("invalid COSE_Sign1".into()); }
     let sig = Signature::from_slice(&cose[cose.len() - 64..]).map_err(|_| "bad sig")?;
     let vk = if let Some(pk) = exp_pk { VerifyingKey::from_sec1_bytes(pk).map_err(|_| "bad pk")? } else { extract_x509_p256(&cose).ok_or("missing x5c key")? };
