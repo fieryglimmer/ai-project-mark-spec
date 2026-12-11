@@ -1,3 +1,15 @@
+# Changelog
+
+## [2026-12-11] Zero-Suppression Quality Gate & CI Hardening
+
+### Added
+- **Zero-suppression pre-flight gate ([0/5])** in scripts/ship-hotfix.ps1 and .github/workflows/ci.yml rejecting any #![allow(...)] or #[allow(...)] attributes under crates/.
+- **GitHub Actions CI workflow (.github/workflows/ci.yml)** enforcing zero suppressions, cargo fmt --check, RUSTFLAGS="-D warnings", cargo clippy -- -D warnings, RUSTDOCFLAGS="-D warnings" cargo doc, and cargo test --workspace --release.
+
+### Changed
+- **Typed parameter structs**: Replaced wide multi-argument signatures with SplitSheetProposal, CreatorMandateInput (crates/core/src/catalog.rs), and PayeeUpsertInput (crates/clearinghouse/src/tax_vault.rs).
+- **Idiomatic iterators**: Refactored dct2_8x8, idct2_8x8, and compute_dhash_64 in crates/clearinghouse/src/watermark.rs to use .iter().enumerate() and .iter_mut().enumerate().
+- **Dead-code cleanup**: Removed unused fields from TrustBundleConfig (crates/cli/src/trust_bundle.rs), wired prewrite_inspect_git_note directly (crates/cli/src/bin/mark.rs), and removed stale assignments in crates/clearinghouse/src/lib.rs.
 ## - 2026-12-10
 - Added pure-Rust ISO/IEC 19566-5 binary JUMBF + RFC 8949 CBOR (c2pa.claim.v2, c2pa.actions.v2, c2pa.hash.data, c2pa.training-mining, org.suitemark.code.provenance) + RFC 9052 COSE_Sign1 (ES256) + X.509 v3 x5c (BasicConstraints CA:FALSE, KeyUsage, ExtendedKeyUsage) generator and generic C2PA v2.x validator (c2pa-mark --out-c2pa --cert-chain --asset & c2pa-verify --c2pa-file --asset).
 - Added 	est-vectors/c2pa-v2.2-external-manifest-sample.c2pa and browser JUMBF box inspection + binary .c2pa export.

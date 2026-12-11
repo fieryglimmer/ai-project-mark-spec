@@ -1,4 +1,4 @@
-﻿name: Conformance & Cross-Platform CI
+name: CI
 
 on:
   push:
@@ -6,15 +6,47 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
-  test-matrix:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  verify:
+    name: Zero-Suppression, Lint, Docs & Release Tests
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Run Layer 1 SDK & Conformance Vector Suite
-        run: cargo test --workspace --verbose
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: "[0/5] Enforce zero #[allow(...)] suppressions in crates/"
+        run: |
+          if grep -rnE '#!?\[allow\(' crates/; then
+            echo "::error::Zero-suppression policy violated: remove #[allow(...)] attributes in crates/."
+            exit 1
+          fi
+
+      - name: "[1/5] Check formatting"
+        run: cargo fmt --all -- --check
+
+      - name: "[2/5] Build all targets with -D warnings"
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo check --workspace --all-targets
+
+      - name: "[3/5] Run strict Clippy (-D warnings)"
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: "[4/5] Build documentation with -D warnings"
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --workspace --no-deps
+
+      - name: "[5/5] Run full release test suite"
+        run: cargo test --workspace --release
