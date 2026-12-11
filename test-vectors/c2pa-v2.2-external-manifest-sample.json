@@ -1,12 +1,12 @@
 {
-  "claim_generator": "SuiteMark_Generator_c2pa-mark/0.3.2",
+  "claim_generator": "SuiteMark_Generator_c2pa-mark/0.3.3",
   "spec_version": "2.2",
   "manifest_delivery": "external_detached",
   "assertions": [
     {
       "label": "org.suitemark.code.provenance",
       "data": {
-        "standard_version": "0.3.2",
+        "standard_version": "0.3.3",
         "human_initiator_did": "did:web:suitemark.org",
         "ai_model": "claude-sonnet-4-6",
         "ai_lines": 25,

@@ -108,7 +108,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
 name = "c2pa-project-cli"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "anyhow",
  "base64",
@@ -123,7 +123,7 @@ dependencies = [
 
 [[package]]
 name = "c2pa-project-core"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "base64",
  "hex",

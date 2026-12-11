@@ -1,10 +1,10 @@
 # C2PA Conformance Program v0.2 — Generator & Validator Evidence Package
 **Applicant Organization:** SuiteMark Enterprises, LLC (`US`)  
 **Conformance Contact:** `standards@suitemark.org`  
-**Specification & Release:** C2PA Content Credentials v2.2 • SuiteMark `v0.3.2`  
+**Specification & Release:** C2PA Content Credentials v2.2 • SuiteMark `v0.3.3`  
 **Submitted Products:**
-1. **Generator Product:** `SuiteMark Generator (c2pa-mark)` (Min Version `0.3.1`, Current `0.3.2`, External Manifests)
-2. **Validator Product:** `SuiteMark Validator (c2pa-verify)` (Min Version `0.3.1`, Current `0.3.2`, External Manifests)
+1. **Generator Product:** `SuiteMark Generator (c2pa-mark)` (Min Version `0.3.1`, Current `0.3.3`, External Manifests)
+2. **Validator Product:** `SuiteMark Validator (c2pa-verify)` (Min Version `0.3.1`, Current `0.3.3`, External Manifests)
 
 ## 1. Conformance Architecture Summary
 - **External Manifest Delivery:** Detached C2PA manifests stored in Git Object Notes (`refs/notes/c2pa`) and `.c2pa-manifest.json` sidecar files without mutating host files or embedded containers.
@@ -17,7 +17,7 @@
 
 ## 3. How to Reproduce Locally (Zero-Config Verification)
 ```bash
-cargo install c2pa-project-cli --version 0.3.2
+cargo install c2pa-project-cli --version 0.3.3
 git clone https://github.com/fieryglimmer/ai-project-mark-spec
 cd ai-project-mark-spec && cargo test --workspace
 ```

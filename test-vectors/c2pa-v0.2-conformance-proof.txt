@@ -1,4 +1,4 @@
-SuiteMark v0.3.2 — C2PA Conformance Program v0.2 Reproducible Test Proof
+SuiteMark v0.3.3 — C2PA Conformance Program v0.2 Reproducible Test Proof
 Generated UTC: 2026-12-10T22:11:12Z
 
 Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s

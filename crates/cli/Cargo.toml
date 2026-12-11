@@ -19,7 +19,7 @@ name = "c2pa-verify"
 path = "src/bin/verify.rs"
 
 [dependencies]
-c2pa-project-core = { version = "0.3.2", path = "../core" }
+c2pa-project-core = { version = "0.3.3", path = "../core" }
 clap = { version = "4.5", features = ["derive", "env"] }
 serde.workspace = true
 serde_json.workspace = true

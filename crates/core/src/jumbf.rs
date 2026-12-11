@@ -110,7 +110,7 @@ pub fn encode_c2pa_v2_jumbf_with_cert(m: &C2paManifest, sk: &SigningKey, asset: 
     let mut cl = Vec::new();
     cbor_uint(5, 7, &mut cl);
     cbor_text("alg", &mut cl); cbor_text("sha256", &mut cl);
-    cbor_text("claim_generator_info", &mut cl); cbor_uint(5, 2, &mut cl); cbor_text("name", &mut cl); cbor_text("SuiteMark_Generator_c2pa-mark", &mut cl); cbor_text("version", &mut cl); cbor_text("0.3.2", &mut cl);
+    cbor_text("claim_generator_info", &mut cl); cbor_uint(5, 2, &mut cl); cbor_text("name", &mut cl); cbor_text("SuiteMark_Generator_c2pa-mark", &mut cl); cbor_text("version", &mut cl); cbor_text("0.3.3", &mut cl);
     cbor_text("claim_version", &mut cl); cbor_uint(0, 2, &mut cl);
     cbor_text("created_assertions", &mut cl); cbor_uint(4, 3, &mut cl);
     for (lbl, raw) in [("c2pa.actions.v2", &a_act), ("c2pa.hash.data", &a_hd), ("org.suitemark.code.provenance", &a_sm)] {
@@ -156,7 +156,7 @@ pub fn verify_c2pa_v2_jumbf(jb: &[u8], exp_pk: Option<&[u8]>, asset: Option<&[u8
     let mut prot = Vec::new(); cbor_uint(5, 1, &mut prot); cbor_nint(1, &mut prot); cbor_nint(-7, &mut prot);
     let mut ss = Vec::new(); cbor_uint(4, 4, &mut ss); cbor_text("Signature1", &mut ss); cbor_bytes(&prot, &mut ss); cbor_bytes(&[], &mut ss); cbor_bytes(&claim, &mut ss);
     vk.verify(&ss, &sig).map_err(|_| "ES256 verify failed")?;
-    let gen = if String::from_utf8_lossy(&claim).contains("SuiteMark") { "SuiteMark_Generator_c2pa-mark/0.3.2" } else { "Generic C2PA v2.x Signer" };
+    let gen = if String::from_utf8_lossy(&claim).contains("SuiteMark") { "SuiteMark_Generator_c2pa-mark/0.3.3" } else { "Generic C2PA v2.x Signer" };
     Ok(VerifiedJumbfManifest { claim_generator: gen.into(), spec_version: "2.2".into(), assertions_verified: assertions.len(), asset_hash_hex: asset.map(|b| hex::encode(Sha256::digest(b))), signature_valid: true, trust_anchor_matched: exp_pk.is_some() })
 }
 #[cfg(test)]
@@ -165,7 +165,7 @@ mod tests {
     #[test]
     fn test_generic_and_suitemark_c2pa_v2_jumbf() {
         let sk = SigningKey::from_slice(&[7u8; 32]).unwrap();
-        let m = C2paManifest { claim_generator: "SuiteMark_Generator_c2pa-mark/0.3.2".into(), assertion: crate::c2pa::CodeProvenanceAssertion { project_id: "550e8400-e29b-41d4-a716-446655440000".into(), human_initiator_did: "did:web:suitemark.org".into(), model_id: "claude-sonnet-4-6".into(), model_version: "latest".into(), timestamp_utc: "2026-12-10T00:00:00Z".into(), generation_seed: None, compute_cost_micros: 0, ai_generated_lines: 25, total_committed_lines: 100, commit_sha: "abc123".into(), parent_claim_sha256: None, tree_sha256: None, training_mining_policy: Some("notAllowed".into()) }, signature: None };
+        let m = C2paManifest { claim_generator: "SuiteMark_Generator_c2pa-mark/0.3.3".into(), assertion: crate::c2pa::CodeProvenanceAssertion { project_id: "550e8400-e29b-41d4-a716-446655440000".into(), human_initiator_did: "did:web:suitemark.org".into(), model_id: "claude-sonnet-4-6".into(), model_version: "latest".into(), timestamp_utc: "2026-12-10T00:00:00Z".into(), generation_seed: None, compute_cost_micros: 0, ai_generated_lines: 25, total_committed_lines: 100, commit_sha: "abc123".into(), parent_claim_sha256: None, tree_sha256: None, training_mining_policy: Some("notAllowed".into()) }, signature: None };
         let jb = encode_c2pa_v2_jumbf(&m, &sk, Some(b"asset-bytes"));
         let v = verify_c2pa_v2_jumbf(&jb, None, Some(b"asset-bytes")).unwrap();
         assert!(v.signature_valid && v.assertions_verified == 4);

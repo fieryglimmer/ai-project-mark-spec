@@ -1,3 +1,7 @@
+## - 2026-12-10
+- Added pure-Rust ISO/IEC 19566-5 binary JUMBF + RFC 8949 CBOR (c2pa.claim.v2, c2pa.actions.v2, c2pa.hash.data, c2pa.training-mining, org.suitemark.code.provenance) + RFC 9052 COSE_Sign1 (ES256) + X.509 v3 x5c (BasicConstraints CA:FALSE, KeyUsage, ExtendedKeyUsage) generator and generic C2PA v2.x validator (c2pa-mark --out-c2pa --cert-chain --asset & c2pa-verify --c2pa-file --asset).
+- Added 	est-vectors/c2pa-v2.2-external-manifest-sample.c2pa and browser JUMBF box inspection + binary .c2pa export.
+
 # Changelog
 
 ## — 2026-12-08

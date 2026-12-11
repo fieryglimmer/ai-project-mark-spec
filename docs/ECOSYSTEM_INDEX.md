@@ -1,4 +1,4 @@
-# SuiteMark Ecosystem & Interoperability Index (v0.3.2)
+# SuiteMark Ecosystem & Interoperability Index (v0.3.3)
 
 **Open Standard:** [suitemark.org](https://suitemark.org) | **Developer Hub:** [suitemark.dev](https://suitemark.dev) | **License:** MIT OR Apache-2.0
 
