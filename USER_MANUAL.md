@@ -112,7 +112,7 @@ Because web crawlers check domain-level files while social/CDN reposts strip met
 ## Modifying Own Works (`--supersedes` & `--allow-train`)
 To update training permissions or amend a prior commit manifest without breaking key-continuity:
 ```bash
-c2pa-mark --commit HEAD --human-did "did:web:creator.example" --allow-train --license-id CC-BY-4.0 --supersedes <prev-manifest-sha256>
+c2pa-mark --attest-authorship --commit HEAD --human-did "did:web:creator.example" --allow-train --license-id CC-BY-4.0 --supersedes <prev-manifest-sha256>
 ```
 `c2pa-verify` automatically enforces `verify_supersession_chain` (same signer key + monotonic sequence `seq`).
 
