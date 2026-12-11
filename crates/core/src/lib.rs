@@ -12,3 +12,4 @@ pub mod integrity;
 pub mod dataset_licensing;
 pub mod anti_gaming;
 pub mod rfc3161;
+pub mod jumbf;

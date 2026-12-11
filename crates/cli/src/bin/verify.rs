@@ -15,6 +15,10 @@ struct VerifyArgs {
     public_key_hex: Option<String>,
     #[arg(long)]
     dataset_summary: Option<PathBuf>,
+    #[arg(long)]
+    c2pa_file: Option<PathBuf>,
+    #[arg(long)]
+    asset: Option<PathBuf>,
     #[arg(long, default_value_t = false)]
     allow_unsigned_draft: bool,
 }
@@ -42,6 +46,17 @@ fn main() -> Result<()> {
         println!("  Dataset ID:             {}", s.dataset_id);
         println!("  Signature Verified:     {}", s.signature.is_some() && pk_opt.is_some());
         println!("  Total Artifacts:        {}", s.items_summary.total_artifacts);
+        return Ok(());
+    }
+    if let Some(cf) = &args.c2pa_file {
+        let jb = std::fs::read(cf).with_context(|| format!("failed to read '{}'", cf.display()))?;
+        let ab = match &args.asset { Some(ap) => Some(std::fs::read(ap).with_context(|| format!("failed to read asset '{}'", ap.display()))?), None => None };
+        let v = c2pa_project_core::jumbf::verify_c2pa_v2_jumbf(&jb, pk_opt.as_deref(), ab.as_deref()).map_err(|e| anyhow::anyhow!("C2PA JUMBF verification failed: {e}"))?;
+        println!("=== C2PA v2.2 Binary JUMBF External Manifest Verified ===
+  Claim Generator:  {}
+  Spec Version:     {}
+  Assertion SHA256: {}
+  Signature Valid:  {}", v.claim_generator, v.spec_version, v.assertion_hash_hex, v.signature_valid);
         return Ok(());
     }
     let pk = pk_opt.context("--public-key-hex is required when verifying Git commits")?;

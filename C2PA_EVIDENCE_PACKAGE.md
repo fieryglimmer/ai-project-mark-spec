@@ -12,7 +12,7 @@
 - **Cryptographic Algorithms & Time-Stamping:** ECDSA P-256 (`ES256`), NIST FIPS 204 (`ML-DSA-65`), NIST FIPS 205 (`SLH-DSA-SHA2-128s`), hybrid counter-signatures, and DER-encoded RFC 3161 `TimeStampReq` / `sigTst.tstTokens` (`SHA-256` OID `2.16.840.1.101.3.4.2.1`).
 
 ## 2. Reproducible Test Vectors & Proof Artifacts (`test-vectors/`)
-- `test-vectors/c2pa-v2.2-external-manifest-sample.json` — External C2PA v2.2 manifest containing `org.suitemark.code.provenance` and `c2pa.training-mining` (`notAllowed`).
+- `test-vectors/c2pa-v2.2-external-manifest-sample.c2pa` (ISO/IEC 19566-5 binary JUMBF + CBOR `c2pa.claim.v2` + RFC 9052 `COSE_Sign1` `ES256` + DER X.509 `x5c`) & `test-vectors/c2pa-v2.2-external-manifest-sample.json` — External C2PA v2.2 manifest containing `org.suitemark.code.provenance` and `c2pa.training-mining` (`notAllowed`).
 - `test-vectors/c2pa-v0.2-conformance-proof.txt` — Automated `cargo test` verification log covering positive round-trip signing, tamper detection, replay rejection, key revocation, and RFC 3161 validation.
 
 ## 3. How to Reproduce Locally (Zero-Config Verification)

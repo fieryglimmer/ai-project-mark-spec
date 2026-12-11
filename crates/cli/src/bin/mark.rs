@@ -58,6 +58,14 @@ struct Cli {
     #[arg(long, default_value = "0")]
     total_lines: u32,
 
+    /// Optional output path to write a binary C2PA v2.2 JUMBF (.c2pa) external manifest
+    #[arg(long)]
+    out_c2pa: Option<PathBuf>,
+
+    /// Optional asset file path whose SHA-256 hash is hard-bound into c2pa.claim.v2
+    #[arg(long)]
+    asset: Option<PathBuf>,
+
     /// Optional generation seed
     #[arg(long)]
     seed: Option<u64>,
@@ -196,7 +204,15 @@ enum Commands {
         #[arg(long, default_value = "5000")]
         ai_ratio_bps: u32,
 
-        /// Optional generation seed
+        /// Optional output path to write a binary C2PA v2.2 JUMBF (.c2pa) external manifest
+    #[arg(long)]
+    out_c2pa: Option<PathBuf>,
+
+    /// Optional asset file path whose SHA-256 hash is hard-bound into c2pa.claim.v2
+    #[arg(long)]
+    asset: Option<PathBuf>,
+
+    /// Optional generation seed
         #[arg(long)]
         seed: Option<u64>,
     },
@@ -690,6 +706,15 @@ fn main() -> Result<()> {
                 },
             };
 
+            if let Some(ref c2pa_out) = cli.out_c2pa {
+                let sk_bytes = hex::decode(key_hex.trim()).context("invalid signing key hex")?;
+                let sk = SigningKey::from_slice(&sk_bytes).map_err(|e| anyhow::anyhow!("invalid P-256 key: {e}"))?;
+                let asset_bytes = match &cli.asset { Some(ap) => Some(fs::read(ap).with_context(|| format!("failed to read asset '{}'", ap.display()))?), None => None };
+                let stub = C2paManifest { claim_generator: "SuiteMark_Generator_c2pa-mark/0.3.2".into(), assertion: assertion.clone(), signature: None };
+                let jumbf = c2pa_project_core::jumbf::encode_c2pa_v2_jumbf(&stub, &sk, asset_bytes.as_deref());
+                fs::write(c2pa_out, &jumbf).with_context(|| format!("failed to write .c2pa JUMBF to '{}'", c2pa_out.display()))?;
+                println!("[c2pa-mark] Binary C2PA v2.2 JUMBF manifest written to {} ({} bytes)", c2pa_out.display(), jumbf.len());
+            }
             sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex)
         }
     }
