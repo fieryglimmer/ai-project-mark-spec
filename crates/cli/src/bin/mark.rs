@@ -655,9 +655,12 @@ fn run_mark() -> Result<()> {
             Ok(())
         }
         Some(Commands::ShowPubkey) => {
-            let root = git_root()?;
-            let cfg: RepoC2paConfig = serde_json::from_str(&fs::read_to_string(root.join(".c2pa").join("config.json"))?)?;
-            let sk = SigningKey::from_slice(&hex::decode(cfg.signing_key_hex.trim())?).map_err(|e| anyhow::anyhow!("{e}"))?;
+            let key_hex = if let Some(k) = cli.signing_key_hex { k } else {
+                let root = git_root()?;
+                let cfg: RepoC2paConfig = serde_json::from_str(&fs::read_to_string(root.join(".c2pa").join("config.json")).context("missing --signing-key-hex, C2PA_SIGNING_KEY_HEX, or .c2pa/config.json")?)?;
+                cfg.signing_key_hex
+            };
+            let sk = SigningKey::from_slice(&hex::decode(key_hex.trim())?).map_err(|e| anyhow::anyhow!("{e}"))?;
             println!("{}", hex::encode(sk.verifying_key().to_encoded_point(true).as_bytes()));
             Ok(())
         }
