@@ -55,8 +55,8 @@ fn main() -> Result<()> {
         println!("=== C2PA v2.2 Binary JUMBF External Manifest Verified ===
   Claim Generator:  {}
   Spec Version:     {}
-  Assertion SHA256: {}
-  Signature Valid:  {}", v.claim_generator, v.spec_version, v.assertion_hash_hex, v.signature_valid);
+  Assertions Verified: {}
+  Signature Valid:  {}", v.claim_generator, v.spec_version, v.assertions_verified, v.signature_valid);
         return Ok(());
     }
     let pk = pk_opt.context("--public-key-hex is required when verifying Git commits")?;
