@@ -28,3 +28,18 @@ pre{background:#020617;border:1px solid #1e293b;color:#e2e8f0;padding:14px 16px;
 code{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent2);font-size:.9em}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--muted)}
 footer a{color:var(--muted);text-decoration:none}
+:root{--bg-grad:#172554;--card-bg:rgba(17,24,39,.85);--input-bg:#1e293b;--code-bg:#020617;--lineage-bg:#0c1929;--lineage-text:#e0f2fe;--badge-bg:#064e3b;--badge-text:#6ee7b7}
+@media (prefers-color-scheme: light){
+  :root{--bg:#f8fafc;--surface:#ffffff;--surface2:#f1f5f9;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--accent:#0284c7;--accent2:#059669;--bg-grad:#e0f2fe;--card-bg:#ffffff;--input-bg:#ffffff;--code-bg:#f1f5f9;--lineage-bg:#f0f9ff;--lineage-text:#0c4a6e;--badge-bg:#d1fae5;--badge-text:#065f46}
+  body{background:radial-gradient(circle at top center,var(--bg-grad) 0%,var(--bg) 52%)}
+  .card,.list-box{background:var(--card-bg)}
+  pre{background:var(--code-bg);border-color:var(--border);color:var(--text)}
+}
+#playground,#eu-ai-act-checker{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+#playground p,#eu-ai-act-checker p,#playground label,#eu-ai-act-checker label,#playground span{color:var(--muted)!important}
+#playground h2,#eu-ai-act-checker h2{color:var(--accent)!important}
+#playground input,#playground select,#eu-ai-act-checker input,#eu-ai-act-checker select{background:var(--input-bg)!important;color:var(--text)!important;border-color:var(--border)!important}
+#playground #pg-out,#playground #sm-prewrite-out,#eu-ai-act-checker #sm-assessment-out{background:var(--code-bg)!important;color:var(--text)!important;border-color:var(--border)!important}
+#playground #sm-prewrite-guard{background:var(--lineage-bg)!important;color:var(--lineage-text)!important;border-color:var(--accent)!important}
+#playground .pg-file-box{background:var(--surface2)!important;border-color:var(--accent)!important}
+#playground .pg-pill{background:var(--badge-bg)!important;color:var(--badge-text)!important}
