@@ -1,4 +1,4 @@
-﻿use std::fs;
+use std::fs;
 use std::process::Command;
 
 #[test]
@@ -36,7 +36,11 @@ fn e2e_cli_propose_and_bilateral_sign_agreement() {
         ])
         .output()
         .expect("failed to execute c2pa-mark propose-terms");
-    assert!(out1.status.success(), "propose-terms failed: {}", String::from_utf8_lossy(&out1.stderr));
+    assert!(
+        out1.status.success(),
+        "propose-terms failed: {}",
+        String::from_utf8_lossy(&out1.stderr)
+    );
 
     // 2. Human creator signs via CLI
     let out2 = Command::new(mark_bin)

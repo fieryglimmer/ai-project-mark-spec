@@ -9,8 +9,8 @@ pub mod ledger;
 
 pub mod integrity;
 
-pub mod dataset_licensing;
 pub mod anti_gaming;
-pub mod rfc3161;
+pub mod dataset_licensing;
 pub mod jumbf;
 pub mod log;
+pub mod rfc3161;

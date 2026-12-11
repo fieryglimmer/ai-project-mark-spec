@@ -7,7 +7,10 @@ pub struct ManifestRevision {
     pub training_policy: String,
 }
 
-pub fn verify_supersession_chain(genesis: &ManifestRevision, update: &ManifestRevision) -> Result<(), &'static str> {
+pub fn verify_supersession_chain(
+    genesis: &ManifestRevision,
+    update: &ManifestRevision,
+) -> Result<(), &'static str> {
     if genesis.signer_kid != update.signer_kid {
         return Err("ERR_KEY_CONTINUITY_VIOLATION");
     }
@@ -20,7 +23,11 @@ pub fn verify_supersession_chain(genesis: &ManifestRevision, update: &ManifestRe
     }
 }
 
-pub fn inspect_and_authorize_write(existing: Option<&ManifestRevision>, candidate: &ManifestRevision, unanimous_stakeholder_cosigned: bool) -> Result<String, &'static str> {
+pub fn inspect_and_authorize_write(
+    existing: Option<&ManifestRevision>,
+    candidate: &ManifestRevision,
+    unanimous_stakeholder_cosigned: bool,
+) -> Result<String, &'static str> {
     match existing {
         None => Ok("NO_EXISTING_MARK: Authorized to write genesis seq 1".into()),
         Some(prev) => {

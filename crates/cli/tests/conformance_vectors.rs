@@ -1,13 +1,19 @@
-﻿use c2pa_project_core::catalog::{CatalogEntry, DistributionScope};
+use c2pa_project_core::catalog::{CatalogEntry, DistributionScope};
 use serde_json::Value;
 
 #[test]
 fn conformance_vectors_validate_positive_and_reject_negative() {
-    let prov: Value = serde_json::from_str(include_str!("../../../test-vectors/valid_code_provenance.json")).unwrap();
+    let prov: Value = serde_json::from_str(include_str!(
+        "../../../test-vectors/valid_code_provenance.json"
+    ))
+    .unwrap();
     assert_eq!(prov["claim_version"], "0.3.0");
     assert_eq!(prov["eu_ai_act_article_50_4_human_reviewed"], true);
 
-    let valid_cat: Value = serde_json::from_str(include_str!("../../../test-vectors/valid_multi_holder_split_sheet.json")).unwrap();
+    let valid_cat: Value = serde_json::from_str(include_str!(
+        "../../../test-vectors/valid_multi_holder_split_sheet.json"
+    ))
+    .unwrap();
     let ok_entry = CatalogEntry::propose_split_sheet(
         valid_cat["catalog_id"].as_str().unwrap(),
         valid_cat["title"].as_str().unwrap(),
@@ -24,7 +30,10 @@ fn conformance_vectors_validate_positive_and_reject_negative() {
     );
     assert!(ok_entry.is_ok());
 
-    let bad_cat: Value = serde_json::from_str(include_str!("../../../test-vectors/invalid_split_sum_9000.json")).unwrap();
+    let bad_cat: Value = serde_json::from_str(include_str!(
+        "../../../test-vectors/invalid_split_sum_9000.json"
+    ))
+    .unwrap();
     let bad_entry = CatalogEntry::propose_split_sheet(
         bad_cat["catalog_id"].as_str().unwrap(),
         bad_cat["title"].as_str().unwrap(),

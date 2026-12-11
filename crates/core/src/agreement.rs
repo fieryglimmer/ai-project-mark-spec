@@ -1,4 +1,4 @@
-﻿// crates/core/src/agreement.rs
+// crates/core/src/agreement.rs
 //
 // Multi-party cryptographically co-signed ProjectAgreement matching
 // `schemas/project-agreement.schema.json` (v0.3.0).
@@ -65,12 +65,15 @@ pub struct ProjectAgreement {
     pub signatures: AgreementSignatures,
 }
 
-fn default_revision() -> u32 { 1 }
+fn default_revision() -> u32 {
+    1
+}
 
 impl ProjectAgreement {
     /// Compute deterministic canonical SHA-256 hex digest over `ProjectTerms`.
     pub fn compute_terms_sha256(terms: &ProjectTerms) -> String {
-        let canonical = serde_json::to_vec(terms).expect("ProjectTerms serialization is infallible");
+        let canonical =
+            serde_json::to_vec(terms).expect("ProjectTerms serialization is infallible");
         let digest = Sha256::digest(&canonical);
         hex::encode(digest)
     }
@@ -141,7 +144,6 @@ impl ProjectAgreement {
         Ok(())
     }
 
-
     /// Convenience helper accepting a hex-encoded 32-byte P-256 private scalar.
     pub fn sign_party_hex(
         &mut self,
@@ -150,14 +152,16 @@ impl ProjectAgreement {
         signed_at_utc: impl Into<String>,
         signing_key_hex: &str,
     ) -> Result<(), AgreementError> {
-        let key_bytes = hex::decode(signing_key_hex.trim()).map_err(|e| AgreementError::InvalidSignature {
-            party: "signer",
-            reason: format!("invalid hex key: {e}"),
-        })?;
-        let sk = SigningKey::from_slice(&key_bytes).map_err(|e| AgreementError::InvalidSignature {
-            party: "signer",
-            reason: format!("invalid P-256 scalar: {e}"),
-        })?;
+        let key_bytes =
+            hex::decode(signing_key_hex.trim()).map_err(|e| AgreementError::InvalidSignature {
+                party: "signer",
+                reason: format!("invalid hex key: {e}"),
+            })?;
+        let sk =
+            SigningKey::from_slice(&key_bytes).map_err(|e| AgreementError::InvalidSignature {
+                party: "signer",
+                reason: format!("invalid P-256 scalar: {e}"),
+            })?;
         self.sign_party(role, signer_did, signed_at_utc, &sk)
     }
 
@@ -190,12 +194,11 @@ impl ProjectAgreement {
                 reason: format!("invalid base64: {e}"),
             }
         })?;
-        let sig = Signature::from_slice(&sig_bytes).map_err(|e| {
-            AgreementError::InvalidSignature {
+        let sig =
+            Signature::from_slice(&sig_bytes).map_err(|e| AgreementError::InvalidSignature {
                 party,
                 reason: format!("malformed 64-byte ES256 sig: {e}"),
-            }
-        })?;
+            })?;
         verifying_key
             .verify(canonical_bytes, &sig)
             .map_err(|e| AgreementError::InvalidSignature {
@@ -286,10 +289,20 @@ mod tests {
         ));
 
         agreement
-            .sign_party(PartyRole::HumanCreator, "did:web:creator.example", "2026-11-28T16:00:00Z", &creator_sk)
+            .sign_party(
+                PartyRole::HumanCreator,
+                "did:web:creator.example",
+                "2026-11-28T16:00:00Z",
+                &creator_sk,
+            )
             .unwrap();
         agreement
-            .sign_party(PartyRole::AiOperator, "did:web:ai-operator.example", "2026-11-28T16:01:00Z", &ai_sk)
+            .sign_party(
+                PartyRole::AiOperator,
+                "did:web:ai-operator.example",
+                "2026-11-28T16:01:00Z",
+                &ai_sk,
+            )
             .unwrap();
 
         // Both signed: $100 compute * 3.0x = $300 AI, $700 Human residual

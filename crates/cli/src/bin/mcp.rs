@@ -55,27 +55,55 @@ fn handle_mcp_request(req: &Value) -> Option<Value> {
                 }));
             }
 
-            let commit_sha = args.get("commit_sha").and_then(|v| v.as_str()).map(|s| s.to_string()).unwrap_or_else(|| {
-                Command::new("git").args(["rev-parse", "HEAD"]).output()
-                    .ok()
-                    .and_then(|o| String::from_utf8(o.stdout).ok())
-                    .map(|s| s.trim().to_string())
-                    .unwrap_or_else(|| "HEAD".into())
-            });
+            let commit_sha = args
+                .get("commit_sha")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| {
+                    Command::new("git")
+                        .args(["rev-parse", "HEAD"])
+                        .output()
+                        .ok()
+                        .and_then(|o| String::from_utf8(o.stdout).ok())
+                        .map(|s| s.trim().to_string())
+                        .unwrap_or_else(|| "HEAD".into())
+                });
 
             let assertion = CodeProvenanceAssertion {
-                project_id: args.get("project_id").and_then(|v| v.as_str()).unwrap_or("mcp-project").into(),
-                human_initiator_did: args.get("human_initiator_did").and_then(|v| v.as_str()).unwrap_or("did:web:creator.example").into(),
-                model_id: args.get("model_id").and_then(|v| v.as_str()).unwrap_or("ai-assistant").into(),
-                model_version: args.get("model_version").and_then(|v| v.as_str()).unwrap_or("2026-11").into(),
+                project_id: args
+                    .get("project_id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("mcp-project")
+                    .into(),
+                human_initiator_did: args
+                    .get("human_initiator_did")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("did:web:creator.example")
+                    .into(),
+                model_id: args
+                    .get("model_id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("ai-assistant")
+                    .into(),
+                model_version: args
+                    .get("model_version")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("2026-11")
+                    .into(),
                 timestamp_utc: chrono::Utc::now().to_rfc3339(),
                 commit_sha: commit_sha.clone(),
                 parent_claim_sha256: None,
                 tree_sha256: None,
                 training_mining_policy: None,
                 generation_seed: None,
-                ai_generated_lines: args.get("ai_generated_lines").and_then(|v| v.as_u64()).unwrap_or(1) as u32,
-                total_committed_lines: args.get("total_committed_lines").and_then(|v| v.as_u64()).unwrap_or(1) as u32,
+                ai_generated_lines: args
+                    .get("ai_generated_lines")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(1) as u32,
+                total_committed_lines: args
+                    .get("total_committed_lines")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(1) as u32,
                 compute_cost_micros: 0,
             };
 
@@ -87,7 +115,15 @@ fn handle_mcp_request(req: &Value) -> Option<Value> {
             let manifest_json = serde_json::to_string_pretty(&manifest).unwrap_or_default();
 
             let _ = Command::new("git")
-                .args(["notes", "--ref=c2pa", "add", "-f", "-m", &manifest_json, &commit_sha])
+                .args([
+                    "notes",
+                    "--ref=c2pa",
+                    "add",
+                    "-f",
+                    "-m",
+                    &manifest_json,
+                    &commit_sha,
+                ])
                 .output();
 
             Some(json!({
@@ -117,8 +153,17 @@ fn main() {
             continue;
         }
         match serde_json::from_str::<Value>(&line) {
-            Ok(req) => if let Some(resp) = handle_mcp_request(&req) { let _ = writeln!(stdout, "{}", resp); let _ = stdout.flush(); },
-            Err(e) => c2pa_project_core::log::log_error("MCP_STDIO", "jsonrpc.parse_error", &e.to_string()),
+            Ok(req) => {
+                if let Some(resp) = handle_mcp_request(&req) {
+                    let _ = writeln!(stdout, "{}", resp);
+                    let _ = stdout.flush();
+                }
+            }
+            Err(e) => c2pa_project_core::log::log_error(
+                "MCP_STDIO",
+                "jsonrpc.parse_error",
+                &e.to_string(),
+            ),
         }
     }
 }
@@ -129,10 +174,12 @@ mod tests {
 
     #[test]
     fn test_mcp_initialize_and_tools_list() {
-        let init = handle_mcp_request(&json!({"jsonrpc":"2.0","id":1,"method":"initialize"})).unwrap();
+        let init =
+            handle_mcp_request(&json!({"jsonrpc":"2.0","id":1,"method":"initialize"})).unwrap();
         assert_eq!(init["result"]["serverInfo"]["name"], "c2pa-mcp");
 
-        let tools = handle_mcp_request(&json!({"jsonrpc":"2.0","id":2,"method":"tools/list"})).unwrap();
+        let tools =
+            handle_mcp_request(&json!({"jsonrpc":"2.0","id":2,"method":"tools/list"})).unwrap();
         assert_eq!(tools["result"]["tools"][0]["name"], "c2pa_mark_commit");
     }
 }

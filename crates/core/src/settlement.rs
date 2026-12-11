@@ -172,8 +172,7 @@ pub fn settle_royalty(
         .royalty_schedule
         .iter()
         .find(|tier| {
-            elapsed_years >= tier.start_year
-                && tier.end_year.is_none_or(|end| elapsed_years < end)
+            elapsed_years >= tier.start_year && tier.end_year.is_none_or(|end| elapsed_years < end)
         })
         .map(|t| t.ai_share_bps)
         .unwrap_or(0);

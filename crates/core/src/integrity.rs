@@ -115,7 +115,8 @@ mod tests {
         let mut att = IntegrityAttestation {
             project_id: "proj-integrity-01".into(),
             commit_sha: "abc123def456".into(),
-            git_tree_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855".into(),
+            git_tree_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                .into(),
             human_reviewer_did: "did:web:alice.example".into(),
             ai_operator_did: "did:web:ai.example".into(),
             effective_ai_lines: 3,
@@ -151,7 +152,7 @@ mod tests {
             royalty_termination_cap_bps: Some(100_000),
             eu_ai_act_compliance_mode: true,
         };
-        let normal = settle_upfront(&terms, 150_000_000, false).unwrap();  // $150 compute -> $400 capped
+        let normal = settle_upfront(&terms, 150_000_000, false).unwrap(); // $150 compute -> $400 capped
         let bloated = settle_upfront(&terms, 900_000_000, false).unwrap(); // 6x token bloat -> still $400 capped!
         assert_eq!(normal.ai_share_micros, bloated.ai_share_micros);
         assert_eq!(normal.human_residual_micros, bloated.human_residual_micros);

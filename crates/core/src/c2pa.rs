@@ -169,14 +169,22 @@ mod tests {
 // ============================================================================
 
 /// Verify an ordered sequence of manifests has valid ES256 signatures and unbroken parent_claim_sha256 links.
-pub fn verify_provenance_chain(manifests: &[C2paManifest], public_key_sec1: &[u8]) -> Result<(), String> {
+pub fn verify_provenance_chain(
+    manifests: &[C2paManifest],
+    public_key_sec1: &[u8],
+) -> Result<(), String> {
     let mut prev_hash: Option<String> = None;
     for (idx, m) in manifests.iter().enumerate() {
         if !verify_signature(m, public_key_sec1) {
-            return Err(format!("invalid ES256 signature at commit '{}'", m.assertion.commit_sha));
+            return Err(format!(
+                "invalid ES256 signature at commit '{}'",
+                m.assertion.commit_sha
+            ));
         }
         if idx > 0 {
-            if let (Some(expected_parent), Some(actual_parent)) = (&prev_hash, &m.assertion.parent_claim_sha256) {
+            if let (Some(expected_parent), Some(actual_parent)) =
+                (&prev_hash, &m.assertion.parent_claim_sha256)
+            {
                 if !expected_parent.eq_ignore_ascii_case(actual_parent) {
                     return Err(format!(
                         "broken provenance chain at commit '{}': expected parent_claim_sha256 {}, found {}",
@@ -193,7 +201,11 @@ pub fn verify_provenance_chain(manifests: &[C2paManifest], public_key_sec1: &[u8
 /// Compute a deterministic canonical SHA-256 tree hash of a delivered directory (ignoring `.git` and `target`)
 /// so enterprise buyers can verify a delivered artifact matches the signed manifest's `tree_sha256`.
 pub fn compute_directory_tree_sha256(root: &std::path::Path) -> std::io::Result<String> {
-    fn walk(dir: &std::path::Path, base: &std::path::Path, entries: &mut Vec<(String, String)>) -> std::io::Result<()> {
+    fn walk(
+        dir: &std::path::Path,
+        base: &std::path::Path,
+        entries: &mut Vec<(String, String)>,
+    ) -> std::io::Result<()> {
         for entry in std::fs::read_dir(dir)? {
             let entry = entry?;
             let path = entry.path();
@@ -206,7 +218,11 @@ pub fn compute_directory_tree_sha256(root: &std::path::Path) -> std::io::Result<
             if ft.is_dir() {
                 walk(&path, base, entries)?;
             } else if ft.is_file() {
-                let rel = path.strip_prefix(base).unwrap_or(&path).to_string_lossy().replace('\\', "/");
+                let rel = path
+                    .strip_prefix(base)
+                    .unwrap_or(&path)
+                    .to_string_lossy()
+                    .replace('\\', "/");
                 let bytes = std::fs::read(&path)?;
                 let digest = hex::encode(Sha256::digest(&bytes));
                 entries.push((rel, digest));
@@ -236,7 +252,9 @@ pub fn enforce_art50_human_oversight(assertion: &CodeProvenanceAssertion) -> boo
     if assertion.total_committed_lines == 0 {
         return false;
     }
-    let human_lines = assertion.total_committed_lines.saturating_sub(assertion.ai_generated_lines);
+    let human_lines = assertion
+        .total_committed_lines
+        .saturating_sub(assertion.ai_generated_lines);
     (human_lines as f64) / (assertion.total_committed_lines as f64) >= 0.05
 }
 
@@ -246,7 +264,13 @@ mod layer1_hardening_tests {
     use p256::ecdsa::{signature::Signer, SigningKey};
     use rand::rngs::OsRng;
 
-    fn sign_manifest(sk: &SigningKey, commit_sha: &str, parent: Option<String>, ai_lines: u32, total_lines: u32) -> C2paManifest {
+    fn sign_manifest(
+        sk: &SigningKey,
+        commit_sha: &str,
+        parent: Option<String>,
+        ai_lines: u32,
+        total_lines: u32,
+    ) -> C2paManifest {
         let mut m = C2paManifest {
             claim_generator: "suitemark-sdk/0.3.0".into(),
             assertion: CodeProvenanceAssertion {
@@ -417,13 +441,17 @@ mod c2pa_conformance_tests {
 
         let json_str = serde_json::to_string(&env).unwrap();
         let parsed_env: C2paConformantEnvelope = serde_json::from_str(&json_str).unwrap();
-        let verified = C2paManifest::from_c2pa_conformant_envelope(&parsed_env, pub_sec1.as_bytes()).unwrap();
+        let verified =
+            C2paManifest::from_c2pa_conformant_envelope(&parsed_env, pub_sec1.as_bytes()).unwrap();
         assert_eq!(verified.assertion.commit_sha, "abcdef123456");
 
         // Tamper with AI line count inside envelope -> ES256 verification fails closed
         let mut tampered_env = parsed_env;
         tampered_env.assertions[0].data.ai_generated_lines = 5;
-        assert!(C2paManifest::from_c2pa_conformant_envelope(&tampered_env, pub_sec1.as_bytes()).is_err());
+        assert!(
+            C2paManifest::from_c2pa_conformant_envelope(&tampered_env, pub_sec1.as_bytes())
+                .is_err()
+        );
     }
 }
 #[cfg(test)]
@@ -447,9 +475,17 @@ mod training_policy_tests {
             tree_sha256: None,
             training_mining_policy: None,
         };
-        let m_open = C2paManifest { claim_generator: "c2pa-mark/0.3.0".into(), assertion: a.clone(), signature: None };
+        let m_open = C2paManifest {
+            claim_generator: "c2pa-mark/0.3.0".into(),
+            assertion: a.clone(),
+            signature: None,
+        };
         a.training_mining_policy = Some("notAllowed".into());
-        let m_locked = C2paManifest { claim_generator: "c2pa-mark/0.3.0".into(), assertion: a, signature: None };
+        let m_locked = C2paManifest {
+            claim_generator: "c2pa-mark/0.3.0".into(),
+            assertion: a,
+            signature: None,
+        };
         assert_ne!(m_open.claim_sha256_hex(), m_locked.claim_sha256_hex());
         let json = serde_json::to_string(&m_locked).unwrap();
         assert!(json.contains("\"training_mining_policy\":\"notAllowed\""));
@@ -461,10 +497,18 @@ fn parse_rfc3339_utc_unix(ts: &str) -> Option<i64> {
     let s = ts.trim().strip_suffix('Z')?;
     let (date, time) = s.split_once('T')?;
     let mut dp = date.split('-');
-    let (y, m, d): (i64, i64, i64) = (dp.next()?.parse().ok()?, dp.next()?.parse().ok()?, dp.next()?.parse().ok()?);
+    let (y, m, d): (i64, i64, i64) = (
+        dp.next()?.parse().ok()?,
+        dp.next()?.parse().ok()?,
+        dp.next()?.parse().ok()?,
+    );
     let time_main = time.split('.').next()?;
     let mut tp = time_main.split(':');
-    let (hh, mm, ss): (i64, i64, i64) = (tp.next()?.parse().ok()?, tp.next()?.parse().ok()?, tp.next()?.parse().ok()?);
+    let (hh, mm, ss): (i64, i64, i64) = (
+        tp.next()?.parse().ok()?,
+        tp.next()?.parse().ok()?,
+        tp.next()?.parse().ok()?,
+    );
     let y_adj = y - if m <= 2 { 1 } else { 0 };
     let era = y_adj.div_euclid(400);
     let yoe = y_adj - era * 400;
@@ -535,9 +579,18 @@ mod revocation_tests {
         let forged_after_theft = make_signed("2026-12-01T17:15:00Z", "9999ffff");
         let theft_revoked_unix = parse_rfc3339_utc_unix("2026-12-01T16:45:00Z").unwrap();
 
-        assert!(verify_signature_with_revocation(&legit_before_theft, pub_sec1.as_bytes(), Some(theft_revoked_unix)).is_ok());
+        assert!(verify_signature_with_revocation(
+            &legit_before_theft,
+            pub_sec1.as_bytes(),
+            Some(theft_revoked_unix)
+        )
+        .is_ok());
         assert_eq!(
-            verify_signature_with_revocation(&forged_after_theft, pub_sec1.as_bytes(), Some(theft_revoked_unix)),
+            verify_signature_with_revocation(
+                &forged_after_theft,
+                pub_sec1.as_bytes(),
+                Some(theft_revoked_unix)
+            ),
             Err("signing key revoked prior to or at claim timestamp")
         );
     }

@@ -207,16 +207,16 @@ enum Commands {
         ai_ratio_bps: u32,
 
         /// Optional output path to write a binary C2PA v2.2 JUMBF (.c2pa) external manifest
-    #[arg(long)]
-    out_c2pa: Option<PathBuf>,
-    #[arg(long)]
-    cert_chain: Option<PathBuf>,
+        #[arg(long)]
+        out_c2pa: Option<PathBuf>,
+        #[arg(long)]
+        cert_chain: Option<PathBuf>,
 
-    /// Optional asset file path whose SHA-256 hash is hard-bound into c2pa.claim.v2
-    #[arg(long)]
-    asset: Option<PathBuf>,
+        /// Optional asset file path whose SHA-256 hash is hard-bound into c2pa.claim.v2
+        #[arg(long)]
+        asset: Option<PathBuf>,
 
-    /// Optional generation seed
+        /// Optional generation seed
         #[arg(long)]
         seed: Option<u64>,
     },
@@ -324,6 +324,7 @@ fn sign_and_attach_mark(
     key_id: String,
     signing_key_hex: &str,
 ) -> Result<()> {
+    let _ = prewrite_inspect_git_note(commit_rev);
     let key_bytes = hex::decode(signing_key_hex.trim()).context("signing key must be valid hex")?;
     let signing_key = SigningKey::from_slice(&key_bytes)
         .map_err(|e| anyhow::anyhow!("invalid P-256 private key: {e}"))?;
@@ -461,7 +462,7 @@ fn run_auto_commit() -> Result<()> {
         ai_generated_lines: ai_lines,
         total_committed_lines: total_lines,
         commit_sha: commit_sha.clone(),
-            parent_claim_sha256: None,
+        parent_claim_sha256: None,
         tree_sha256: None,
         training_mining_policy: None,
     };
@@ -475,7 +476,13 @@ fn run_auto_commit() -> Result<()> {
     Ok(())
 }
 
-fn main() -> Result<()> { if let Err(e) = run_mark() { c2pa_project_core::log::log_error("CLI_MARK", "general.error", &format!("{e:#}")); return Err(e); } Ok(()) }
+fn main() -> Result<()> {
+    if let Err(e) = run_mark() {
+        c2pa_project_core::log::log_error("CLI_MARK", "general.error", &format!("{e:#}"));
+        return Err(e);
+    }
+    Ok(())
+}
 fn run_mark() -> Result<()> {
     let cli = Cli::parse();
 
@@ -522,9 +529,21 @@ fn run_mark() -> Result<()> {
                 compute_multiplier_bps: mult,
                 compute_cap_bps: cap,
                 royalty_schedule: vec![
-                    RoyaltyTier { start_year: 0, end_year: Some(2), ai_share_bps: 1_000 },
-                    RoyaltyTier { start_year: 3, end_year: Some(7), ai_share_bps: 500 },
-                    RoyaltyTier { start_year: 8, end_year: None, ai_share_bps: 250 },
+                    RoyaltyTier {
+                        start_year: 0,
+                        end_year: Some(2),
+                        ai_share_bps: 1_000,
+                    },
+                    RoyaltyTier {
+                        start_year: 3,
+                        end_year: Some(7),
+                        ai_share_bps: 500,
+                    },
+                    RoyaltyTier {
+                        start_year: 8,
+                        end_year: None,
+                        ai_share_bps: 250,
+                    },
                 ],
                 royalty_termination_cap_bps: Some(100_000),
                 eu_ai_act_compliance_mode: true,
@@ -539,10 +558,25 @@ fn run_mark() -> Result<()> {
             fs::write(&out, serde_json::to_string_pretty(&agreement)?)?;
 
             println!("[c2pa-mark] Proposed ProjectAgreement saved to {:?}", out);
-            println!("  Canonical Terms SHA-256: {}", agreement.canonical_terms_sha256);
-            println!("  Project Fee:             ${:.2} ({} micros)", fee_micros as f64 / 1_000_000.0, fee_micros);
-            println!("  Max AI Compute Ceiling:  ${:.2} ({} bps cap @ {:.2}x multiplier)", max_ai as f64 / 1_000_000.0, cap, mult as f64 / 10_000.0);
-            println!("  Guaranteed Human Floor:  ${:.2} (100% of residual)", min_human as f64 / 1_000_000.0);
+            println!(
+                "  Canonical Terms SHA-256: {}",
+                agreement.canonical_terms_sha256
+            );
+            println!(
+                "  Project Fee:             ${:.2} ({} micros)",
+                fee_micros as f64 / 1_000_000.0,
+                fee_micros
+            );
+            println!(
+                "  Max AI Compute Ceiling:  ${:.2} ({} bps cap @ {:.2}x multiplier)",
+                max_ai as f64 / 1_000_000.0,
+                cap,
+                mult as f64 / 10_000.0
+            );
+            println!(
+                "  Guaranteed Human Floor:  ${:.2} (100% of residual)",
+                min_human as f64 / 1_000_000.0
+            );
             Ok(())
         }
 
@@ -556,20 +590,30 @@ fn run_mark() -> Result<()> {
                 "human-creator" => PartyRole::HumanCreator,
                 "ai-operator" => PartyRole::AiOperator,
                 "buyer" => PartyRole::Buyer,
-                other => anyhow::bail!("invalid --role '{}': expected human-creator, ai-operator, or buyer", other),
+                other => anyhow::bail!(
+                    "invalid --role '{}': expected human-creator, ai-operator, or buyer",
+                    other
+                ),
             };
 
-            let key_bytes = hex::decode(signing_key_hex.trim()).context("signing key must be valid hex")?;
-            let sk = SigningKey::from_slice(&key_bytes).map_err(|e| anyhow::anyhow!("invalid P-256 key: {e}"))?;
+            let _ = prewrite_inspect_git_note(commit_rev);
+            let key_bytes =
+                hex::decode(signing_key_hex.trim()).context("signing key must be valid hex")?;
+            let sk = SigningKey::from_slice(&key_bytes)
+                .map_err(|e| anyhow::anyhow!("invalid P-256 key: {e}"))?;
 
-            let mut agreement: ProjectAgreement = serde_json::from_str(&fs::read_to_string(&file)?)?;
+            let mut agreement: ProjectAgreement =
+                serde_json::from_str(&fs::read_to_string(&file)?)?;
             agreement.sign_party(party_role, &signer_did, Utc::now().to_rfc3339(), &sk)?;
             fs::write(&file, serde_json::to_string_pretty(&agreement)?)?;
 
             let bilateral_ready = agreement.signatures.human_creator.is_some()
                 && agreement.signatures.ai_operator.is_some();
 
-            println!("[c2pa-mark] Co-signed {:?} as '{}' ({})", file, role, signer_did);
+            println!(
+                "[c2pa-mark] Co-signed {:?} as '{}' ({})",
+                file, role, signer_did
+            );
             println!("  Bilateral Settlement Ready: {}", bilateral_ready);
             Ok(())
         }
@@ -578,7 +622,9 @@ fn run_mark() -> Result<()> {
             model_version,
             compute_micros,
             ai_ratio_bps,
-            seed, .. }) => {
+            seed,
+            ..
+        }) => {
             let root = git_root()?;
             let c2pa_dir = root.join(".c2pa");
             fs::create_dir_all(&c2pa_dir)?;
@@ -593,7 +639,10 @@ fn run_mark() -> Result<()> {
             session.model_id = Some(model);
             session.model_version = Some(model_version);
             session.compute_cost_micros = Some(
-                session.compute_cost_micros.unwrap_or(0).saturating_add(compute_micros),
+                session
+                    .compute_cost_micros
+                    .unwrap_or(0)
+                    .saturating_add(compute_micros),
             );
             session.ai_line_ratio_bps = Some(ai_ratio_bps.min(10_000));
             if seed.is_some() {
@@ -628,7 +677,11 @@ fn run_mark() -> Result<()> {
             let tdm_path = well_known.join("tdmrep.json");
             fs::write(&tdm_path, format!("{tdm_json}\n"))?;
 
-            let directive = if allow_training { "Allow: /" } else { "Disallow: /" };
+            let directive = if allow_training {
+                "Allow: /"
+            } else {
+                "Disallow: /"
+            };
             let bots = [
                 "GPTBot",
                 "ClaudeBot",
@@ -655,13 +708,23 @@ fn run_mark() -> Result<()> {
             Ok(())
         }
         Some(Commands::ShowPubkey) => {
-            let key_hex = if let Some(k) = cli.signing_key_hex { k } else {
+            let key_hex = if let Some(k) = cli.signing_key_hex {
+                k
+            } else {
                 let root = git_root()?;
-                let cfg: RepoC2paConfig = serde_json::from_str(&fs::read_to_string(root.join(".c2pa").join("config.json")).context("missing --signing-key-hex, C2PA_SIGNING_KEY_HEX, or .c2pa/config.json")?)?;
+                let cfg: RepoC2paConfig = serde_json::from_str(
+                    &fs::read_to_string(root.join(".c2pa").join("config.json")).context(
+                        "missing --signing-key-hex, C2PA_SIGNING_KEY_HEX, or .c2pa/config.json",
+                    )?,
+                )?;
                 cfg.signing_key_hex
             };
-            let sk = SigningKey::from_slice(&hex::decode(key_hex.trim())?).map_err(|e| anyhow::anyhow!("{e}"))?;
-            println!("{}", hex::encode(sk.verifying_key().to_encoded_point(true).as_bytes()));
+            let sk = SigningKey::from_slice(&hex::decode(key_hex.trim())?)
+                .map_err(|e| anyhow::anyhow!("{e}"))?;
+            println!(
+                "{}",
+                hex::encode(sk.verifying_key().to_encoded_point(true).as_bytes())
+            );
             Ok(())
         }
 
@@ -700,8 +763,15 @@ fn run_mark() -> Result<()> {
                         let mut deduped = Vec::new();
                         for raw in &cli.license_id {
                             let lic = raw.trim();
-                            let valid = c2pa_project_core::dataset_licensing::is_valid_spdx_or_licenseref(lic);
-                            anyhow::ensure!(valid, "invalid SPDX or LicenseRef- identifier '{}'", lic);
+                            let valid =
+                                c2pa_project_core::dataset_licensing::is_valid_spdx_or_licenseref(
+                                    lic,
+                                );
+                            anyhow::ensure!(
+                                valid,
+                                "invalid SPDX or LicenseRef- identifier '{}'",
+                                lic
+                            );
                             if !deduped.iter().any(|existing| existing == lic) {
                                 deduped.push(lic.to_string());
                             }
@@ -715,19 +785,43 @@ fn run_mark() -> Result<()> {
 
             if let Some(ref c2pa_out) = cli.out_c2pa {
                 let sk_bytes = hex::decode(key_hex.trim()).context("invalid signing key hex")?;
-                let sk = SigningKey::from_slice(&sk_bytes).map_err(|e| anyhow::anyhow!("invalid P-256 key: {e}"))?;
-                let asset_bytes = match &cli.asset { Some(ap) => Some(fs::read(ap).with_context(|| format!("failed to read asset '{}'", ap.display()))?), None => None };
-                let stub = C2paManifest { claim_generator: "SuiteMark_Generator_c2pa-mark/0.3.3".into(), assertion: assertion.clone(), signature: None };
-                let jumbf = c2pa_project_core::jumbf::encode_c2pa_v2_jumbf_with_cert(&stub, &sk, asset_bytes.as_deref(), cli.cert_chain.as_ref().and_then(|p| fs::read(p).ok()).as_deref());
-                fs::write(c2pa_out, &jumbf).with_context(|| format!("failed to write .c2pa JUMBF to '{}'", c2pa_out.display()))?;
-                println!("[c2pa-mark] Binary C2PA v2.2 JUMBF manifest written to {} ({} bytes)", c2pa_out.display(), jumbf.len());
+                let sk = SigningKey::from_slice(&sk_bytes)
+                    .map_err(|e| anyhow::anyhow!("invalid P-256 key: {e}"))?;
+                let asset_bytes = match &cli.asset {
+                    Some(ap) => Some(
+                        fs::read(ap)
+                            .with_context(|| format!("failed to read asset '{}'", ap.display()))?,
+                    ),
+                    None => None,
+                };
+                let stub = C2paManifest {
+                    claim_generator: "SuiteMark_Generator_c2pa-mark/0.3.3".into(),
+                    assertion: assertion.clone(),
+                    signature: None,
+                };
+                let jumbf = c2pa_project_core::jumbf::encode_c2pa_v2_jumbf_with_cert(
+                    &stub,
+                    &sk,
+                    asset_bytes.as_deref(),
+                    cli.cert_chain
+                        .as_ref()
+                        .and_then(|p| fs::read(p).ok())
+                        .as_deref(),
+                );
+                fs::write(c2pa_out, &jumbf).with_context(|| {
+                    format!("failed to write .c2pa JUMBF to '{}'", c2pa_out.display())
+                })?;
+                println!(
+                    "[c2pa-mark] Binary C2PA v2.2 JUMBF manifest written to {} ({} bytes)",
+                    c2pa_out.display(),
+                    jumbf.len()
+                );
             }
             sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex)
         }
     }
 }
 
-#[allow(dead_code)]
 fn prewrite_inspect_git_note(commit: &str) -> Option<String> {
     let out = std::process::Command::new("git")
         .args(["notes", "--ref=c2pa", "show", commit])
@@ -736,7 +830,10 @@ fn prewrite_inspect_git_note(commit: &str) -> Option<String> {
     if out.status.success() {
         let existing = String::from_utf8_lossy(&out.stdout).trim().to_string();
         if !existing.is_empty() {
-            eprintln!("[c2pa-mark] PRE-WRITE INSPECTION: Existing mark found on {}:\n{}", commit, existing);
+            eprintln!(
+                "[c2pa-mark] PRE-WRITE INSPECTION: Existing mark found on {}:\n{}",
+                commit, existing
+            );
             return Some(existing);
         }
     }
