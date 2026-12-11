@@ -573,8 +573,7 @@ fn main() -> Result<()> {
             model_version,
             compute_micros,
             ai_ratio_bps,
-            seed,
-        }) => {
+            seed, .. }) => {
             let root = git_root()?;
             let c2pa_dir = root.join(".c2pa");
             fs::create_dir_all(&c2pa_dir)?;
