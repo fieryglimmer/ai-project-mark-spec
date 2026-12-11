@@ -57,7 +57,7 @@
   <p style="color:#cbd5e1;font-size:0.95rem;margin-top:0.6rem;">Attach tamper-evident proof of authorship and a machine-readable <code>--do-not-train</code> tag (EU AI Act Art. 50 &amp; 53) to any file or commit. Nothing is ever uploaded.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.75rem;margin:1rem 0;">
     <label style="font-size:0.85rem;color:#94a3b8;">Your Name, Website, or Handle
-      <input id="pg-did" value="creator.example" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+      <input id="pg-did" value="creator.example" oninput="window.inspectExistingSmMark()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
     </label>
     <label style="font-size:0.85rem;color:#94a3b8;">How Was This Made?
       <select id="pg-mode" onchange="window.onPgModeChange()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
