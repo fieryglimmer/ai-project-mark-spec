@@ -24,65 +24,153 @@
     <p class="lead">Select any local file (image, audio, video, manuscript, dataset, or archive) or enter commit metadata below. Your file is hashed locally via WebCrypto NIST P-256 and never leaves your device.</p>
     <section id="playground" style="max-width:860px;margin:3rem auto;padding:1.75rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-    <h2 style="margin:0;font-size:1.35rem;color:#38bdf8;">Live Browser Playground (Zero Install &bull; WebCrypto ES256)</h2>
-    <span class="pg-pill" style="font-size:0.8rem;padding:0.2rem 0.6rem;border-radius:999px;background:#064e3b;color:#6ee7b7;">100% Client-Side P-256</span>
+    <h2 style="margin:0;font-size:1.35rem;color:#38bdf8;">Sign Your Work &amp; Protect It From AI Training</h2>
+    <span class="pg-pill" style="font-size:0.8rem;padding:0.2rem 0.6rem;border-radius:999px;background:#064e3b;color:#6ee7b7;">Free &bull; 100% Local on Your Device</span>
   </div>
-  <p style="color:#cbd5e1;font-size:0.95rem;margin-top:0.6rem;">Test <code>c2pa-mark</code> and <code>c2pa-verify</code> right in your browser. Generates a real NIST P-256 keypair, signs an out-of-tree <code>org.suitemark.code.provenance</code> manifest with <code>--do-not-train</code> (EU AI Act Art. 53(1)(c)), and verifies EU AI Act Art. 50(4) human oversight.</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;margin:1rem 0;">
-    <label style="font-size:0.85rem;color:#94a3b8;">Human DID<input id="pg-did" value="did:web:creator.example" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"></label>
-    <label style="font-size:0.85rem;color:#94a3b8;">AI Model<input id="pg-model" value="claude-sonnet-4-6" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"></label>
-    <label style="font-size:0.85rem;color:#94a3b8;">AI Lines / Total Lines<div style="display:flex;gap:0.4rem;margin-top:0.25rem;"><input id="pg-ai" type="number" value="25" style="width:50%;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"><input id="pg-tot" type="number" value="100" style="width:50%;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"></div></label><label style="font-size:0.85rem;color:#94a3b8;">Training &amp; Licensing Policy<select id="pg-policy" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"><option value="notAllowed (EU AI Act Art. 53(1)(c))">--do-not-train (Art. 53(1)(c))</option><option value="allowed:CC-BY-4.0 (EU AI Act Art. 53(1)(d))">License: CC-BY-4.0 (Art. 53(1)(d))</option><option value="allowed:MIT (EU AI Act Art. 53(1)(d))">License: MIT (Art. 53(1)(d))</option><option value="allowed:LicenseRef-Creator-SplitSheet (EU AI Act Art. 53(1)(d))">LicenseRef-Creator-SplitSheet</option></select></label>
+  <p style="color:#cbd5e1;font-size:0.95rem;margin-top:0.6rem;">Attach tamper-evident proof of authorship and a machine-readable <code>--do-not-train</code> tag (EU AI Act Art. 50 &amp; 53) to any file or commit. Nothing is ever uploaded.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.75rem;margin:1rem 0;">
+    <label style="font-size:0.85rem;color:#94a3b8;">Your Name, Website, or Handle
+      <input id="pg-did" value="creator.example" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+    </label>
+    <label style="font-size:0.85rem;color:#94a3b8;">How Was This Made?
+      <select id="pg-mode" onchange="window.onPgModeChange()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+        <option value="human-original">100% Human-Created Original</option>
+        <option value="ai-assisted">AI-Assisted Work</option>
+        <option value="git-commit">Software / Git Commit</option>
+      </select>
+    </label>
+    <label style="font-size:0.85rem;color:#94a3b8;">AI Training &amp; Usage Policy
+      <select id="pg-policy" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+        <option value="notAllowed (EU AI Act Art. 53(1)(c))">Do Not Train (--do-not-train)</option>
+        <option value="allowed:CC-BY-4.0 (EU AI Act Art. 53(1)(d))">Allow w/ Credit (CC-BY-4.0)</option>
+        <option value="allowed:MIT (EU AI Act Art. 53(1)(d))">Open Source (MIT)</option>
+        <option value="allowed:LicenseRef-Creator-SplitSheet (EU AI Act Art. 53(1)(d))">Commercial Split-Sheet</option>
+      </select>
+    </label>
   </div>
-  <div class="pg-file-box" style="margin-bottom:0.85rem;padding:0.85rem 1rem;border-radius:8px;border:1.5px dashed #38bdf8;background:#0f172a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+  <div id="pg-ai-details" style="display:none;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;margin:0 0 1rem 0;padding:0.75rem;border-radius:8px;border:1px solid #334155;background:rgba(30,41,59,0.45);">
+    <label style="font-size:0.85rem;color:#94a3b8;">AI Tool Used
+      <select id="pg-model" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+        <option value="none (human-authored)">None (100% Human)</option>
+        <option value="claude-sonnet-4-6">Claude (Anthropic)</option>
+        <option value="gemini-3.1-pro">Gemini (Google)</option>
+        <option value="gpt-5">ChatGPT / Codex (OpenAI)</option>
+        <option value="midjourney-v7">Midjourney / Image AI</option>
+        <option value="suno-udio">Suno / Udio (Music AI)</option>
+        <option value="other-ai-tool">Other AI Tool</option>
+      </select>
+    </label>
+    <label id="pg-pct-wrap" style="font-size:0.85rem;color:#94a3b8;">Your Human Contribution (%)
+      <input id="pg-human-pct" type="number" min="0" max="100" value="75" oninput="window.syncPctToLines()" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+    </label>
+    <label id="pg-lines-wrap" style="display:none;font-size:0.85rem;color:#94a3b8;">AI Lines / Total Lines
+      <div style="display:flex;gap:0.4rem;margin-top:0.25rem;">
+        <input id="pg-ai" type="number" min="0" value="0" style="width:50%;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+        <input id="pg-tot" type="number" min="1" value="100" style="width:50%;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+      </div>
+    </label>
+  </div>
+  <div class="pg-file-box" style="margin-bottom:0.85rem;padding:0.9rem 1rem;border-radius:8px;border:1.5px dashed #38bdf8;background:#0f172a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
     <div style="flex:1;min-width:220px;">
-      <strong style="font-size:0.92rem;">Select Any File(s) From Your Drive</strong><br/>
-      <span style="font-size:0.82rem;color:#94a3b8;">Artwork, audio, video, PDF, dataset, code, or archive &mdash; hashed &amp; scanned locally in your browser (never uploaded).</span>
+      <strong style="font-size:0.92rem;">Step 1: Choose File(s) From Your Device</strong><br/>
+      <span style="font-size:0.82rem;color:#94a3b8;">Art, music, video, writing, PDF, dataset, or code &mdash; scanned locally without overwriting prior C2PA history.</span>
     </div>
-    <input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="font-size:0.85rem;color:#e2e8f0;cursor:pointer;">
+    <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+      <input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="font-size:0.85rem;cursor:pointer;">
+      <button type="button" onclick="window.resetSmTarget()" style="padding:0.35rem 0.65rem;border-radius:6px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;">Clear</button>
+    </div>
+    <div id="sm-prewrite-out" style="width:100%;margin-top:0.35rem;padding:0.55rem 0.75rem;border-radius:6px;background:#020617;font-size:0.8rem;border-left:4px solid #38bdf8;">Ready &mdash; select file(s) above (or sign commit metadata directly). Prior C2PA marks are preserved automatically.</div>
   </div>
-  <div id="sm-prewrite-guard" style="margin:0.85rem 0;padding:0.85rem 1rem;border-radius:8px;border:1px solid #38bdf8;background:#0c1929;color:#e0f2fe;font-size:0.86rem;">
-    <strong>Universal C2PA Auto-Detection (Non-Destructive):</strong> Select any file(s) above or click <strong>1. Sign Commit / Artifact</strong>. SuiteMark automatically scans local file bytes for existing C2PA manifests (Google, Adobe, camera/AI tools, or SuiteMark) and appends a new provenance manifest without overwriting prior history.
-    <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
-      <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #38bdf8;background:#0f172a;color:#7dd3fc;cursor:pointer;font-weight:600;">Re-Scan Selected File(s)</button>
-      <button type="button" onclick="window.resetSmTarget()" style="padding:0.35rem 0.65rem;border-radius:6px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;">Clear Selection</button>
-    </div>
-    <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#020617;color:#e2e8f0;font-size:0.8rem;overflow-x:auto;white-space:pre-wrap;"></pre>
-    <script>
-      window.resetSmTarget = function(){
-        window.smLoadedManifest = null; window.smState = null; window.smFileMeta = null;
-        var i = document.getElementById('pg-file'); if(i) i.value='';
-        window.inspectExistingSmMark();
-      };
-      window.smScanFileBytes = function(buf, filename){
-        var head = new TextDecoder('latin1').decode(new Uint8Array(buf.slice(0, Math.min(buf.byteLength, 262144))));
-        if (filename.toLowerCase().endsWith('.json')) {
-          try { var p = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf))); return p.manifest || p; } catch(e) {}
-        }
-        if (head.indexOf('org.suitemark.code.provenance') !== -1) return { claim_generator: 'SuiteMark (Embedded C2PA JUMBF)', standard: 'org.suitemark.code.provenance' };
-        if (head.indexOf('c2pa') !== -1 && head.indexOf('jumb') !== -1) return { claim_generator: 'External C2PA v2.x Generator (Embedded JUMBF)', standard: 'c2pa.v2' };
-        return null;
-      };
-      window.inspectExistingSmMark = function(){
-        var out = document.getElementById('sm-prewrite-out');
-        var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
-        var ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null;
-        var fileLabel = window.smFileMeta ? (' (' + window.smFileMeta.length + ' file(s) selected)') : '';
-        if (!ex) {
-          if (out) { out.style.borderLeft = '4px solid #38bdf8'; out.textContent = '[UNIVERSAL C2PA SCAN: UNMARKED' + fileLabel + ' -> GENESIS seq: 1]\nNo prior C2PA bytes detected. Ready to sign locally.'; }
-          return { mode: 'GENESIS', nextSeq: 1, upstream: null };
-        }
-        var isSm = (ex.standard || '').indexOf('org.suitemark.code.provenance') === 0 || !!ex.human_initiator_did;
-        var gen = ex.claim_generator || ex.generator || (isSm ? 'SuiteMark (' + (ex.human_initiator_did || 'embedded') + ')' : 'External C2PA Generator');
-        var sameOwner = isSm && ex.human_initiator_did === did;
-        var nextSeq = sameOwner ? ((ex.seq || 1) + 1) : 1;
-        var mode = sameOwner ? 'OWNER_SUPERSEDE' : 'UNIVERSAL_INGREDIENT';
-        if (out) {
-          out.style.borderLeft = '4px solid #10b981';
-          out.textContent = '[UNIVERSAL C2PA SCAN: ' + mode + fileLabel + ' -> seq: ' + nextSeq + ']\nUpstream Mark Detected: ' + gen + '\nAction: Existing mark preserved read-only; new provenance attached with c2pa.ingredient link.';
-        }
-        return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen };
-      };
-    </script>
+  <label id="sm-attest-box" style="display:flex;align-items:flex-start;gap:0.6rem;margin:0.85rem 0;padding:0.8rem 1rem;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,0.1);font-size:0.86rem;cursor:pointer;">
+    <input id="pg-attest" type="checkbox" onchange="window.onAttestToggle(this)" style="margin-top:0.2rem;transform:scale(1.15);cursor:pointer;">
+    <span><strong>Step 2 (Required):</strong> I confirm that I am the original creator or authorized rights holder of this work, and I understand this declaration is cryptographically signed under my key.</span>
+  </label>
+  <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:1rem;">
+    <button type="button" onclick="smSign()" style="padding:0.6rem 1.15rem;border:none;border-radius:6px;background:#10b981;color:#052e16;font-weight:700;cursor:pointer;">Step 3: Sign &amp; Create Proof</button>
+    <button type="button" onclick="smDownload()" style="padding:0.6rem 1rem;border:1px solid #6ee7b7;border-radius:6px;background:transparent;color:#6ee7b7;font-weight:600;cursor:pointer;">Download Proof (.json)</button>
+    <button type="button" onclick="smVerify(false)" style="padding:0.6rem 1rem;border:none;border-radius:6px;background:#38bdf8;color:#082f49;font-weight:700;cursor:pointer;">Verify Compliance</button>
+    <button type="button" onclick="smVerify(true)" style="padding:0.6rem 1rem;border:1px solid #f87171;border-radius:6px;background:transparent;color:#fca5a5;font-weight:600;cursor:pointer;">Test Tamper Check</button>
+  </div>
+  <pre id="pg-out" style="margin:0;padding:1rem;border-radius:8px;background:#020617;color:#e2e8f0;font-size:0.82rem;overflow-x:auto;white-space:pre-wrap;">Complete Steps 1 &amp; 2 above, then click "Step 3: Sign &amp; Create Proof"...</pre>
+  <p style="margin-top:0.85rem;font-size:0.85rem;color:#94a3b8;">Want automated Git &amp; AI agent signing? <a href="/DEMO_HOW_TO.md" style="color:#6ee7b7;font-weight:600;">See the 60-second CLI &amp; badge setup &rarr;</a></p>
+</section>
+<script>
+window.smState = null; window.smFileMeta = null; window.smLoadedManifest = null;
+window.syncPctToLines = function() {
+  var h = Math.min(100, Math.max(0, parseInt((document.getElementById("pg-human-pct") || {}).value || "75", 10)));
+  var a = document.getElementById("pg-ai"), t = document.getElementById("pg-tot");
+  if (a && t) { t.value = 100; a.value = 100 - h; }
+};
+window.onPgModeChange = function() {
+  var m = (document.getElementById("pg-mode") || {}).value || "human-original";
+  var b = document.getElementById("pg-ai-details"), p = document.getElementById("pg-pct-wrap"), l = document.getElementById("pg-lines-wrap"), mod = document.getElementById("pg-model");
+  var a = document.getElementById("pg-ai"), t = document.getElementById("pg-tot");
+  if (m === "human-original") { if(b) b.style.display="none"; if(mod) mod.value="none (human-authored)"; if(a&&t){a.value=0;t.value=100;} }
+  else if (m === "ai-assisted") { if(b) b.style.display="grid"; if(p) p.style.display="block"; if(l) l.style.display="none"; if(mod && mod.value==="none (human-authored)") mod.value="claude-sonnet-4-6"; window.syncPctToLines(); }
+  else { if(b) b.style.display="grid"; if(p) p.style.display="none"; if(l) l.style.display="block"; if(mod && mod.value==="none (human-authored)") mod.value="claude-sonnet-4-6"; }
+};
+window.onAttestToggle = function(cb) {
+  var box = document.getElementById("sm-attest-box");
+  if (box) { box.style.borderColor = cb.checked ? "#10b981" : "#f59e0b"; box.style.background = cb.checked ? "rgba(16,185,129,0.12)" : "rgba(245,158,11,0.1)"; }
+  if (cb.checked && window.smFileMeta && window.smFileMeta.length > 0) smSign();
+};
+window.resetSmTarget = function() { window.smLoadedManifest = null; window.smState = null; window.smFileMeta = null; var i = document.getElementById("pg-file"); if(i) i.value=""; window.inspectExistingSmMark(); };
+window.smScanFileBytes = function(buf, name) {
+  var head = new TextDecoder("latin1").decode(new Uint8Array(buf.slice(0, Math.min(buf.byteLength, 262144))));
+  if (name.toLowerCase().endsWith(".json")) { try { var p = JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf))); return p.manifest || p; } catch(e) {} }
+  if (head.indexOf("org.suitemark.code.provenance") !== -1) return { claim_generator: "SuiteMark (Embedded C2PA)", standard: "org.suitemark.code.provenance" };
+  if (head.indexOf("c2pa") !== -1 && head.indexOf("jumb") !== -1) return { claim_generator: "External C2PA Generator", standard: "c2pa.v2" };
+  return null;
+};
+window.inspectExistingSmMark = function() {
+  var out = document.getElementById("sm-prewrite-out"), did = (document.getElementById("pg-did") || {}).value || "creator.example";
+  var ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null, cnt = window.smFileMeta ? window.smFileMeta.length : 0;
+  if (!ex) { if(out){out.style.borderLeft="4px solid #38bdf8"; out.textContent = cnt ? ("Selected " + cnt + " file(s) — ready to create genesis proof (seq: 1).") : "Ready — select file(s) above (or sign commit metadata directly). Prior C2PA marks are preserved automatically.";} return { mode: "GENESIS", nextSeq: 1, upstream: null }; }
+  var isSm = (ex.standard || "").indexOf("org.suitemark.code.provenance") === 0 || !!ex.human_initiator_did;
+  var gen = ex.claim_generator || (isSm ? "SuiteMark (" + (ex.human_initiator_did || "embedded") + ")" : "External C2PA Generator");
+  var same = isSm && ex.human_initiator_did === did, nextSeq = same ? ((ex.seq || 1) + 1) : 1, mode = same ? "OWNER_SUPERSEDE" : "UNIVERSAL_INGREDIENT";
+  if (out) { out.style.borderLeft = "4px solid #10b981"; out.textContent = "Prior C2PA mark detected (" + gen + ") — preserved read-only as c2pa.ingredient; new proof attaches as seq: " + nextSeq + "."; }
+  return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen };
+};
+async function smHashFile(input) {
+  const files = Array.from(input.files || []);
+  if (!files.length) { window.smFileMeta = null; window.smLoadedManifest = null; window.inspectExistingSmMark(); return; }
+  window.smLoadedManifest = null; const items = [];
+  for (const f of files) {
+    const buf = await f.arrayBuffer(), dig = await crypto.subtle.digest("SHA-256", buf);
+    const hex = Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2, "0")).join("");
+    const found = window.smScanFileBytes(buf, f.name); if (found && !window.smLoadedManifest) window.smLoadedManifest = found;
+    items.push({ filename: f.name, mime_type: f.type || "application/octet-stream", size_bytes: f.size, sha256: hex, embedded_c2pa_detected: !!found });
+  }
+  window.smFileMeta = items; window.inspectExistingSmMark();
+  if ((document.getElementById("pg-attest") || {}).checked) await smSign();
+}
+function smDownload() {
+  if (!window.smState || !window.smState.exportBundle) { alert("Complete Steps 1-3 first."); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(window.smState.exportBundle, null, 2)], { type: "application/json" }));
+  a.download = (window.smFileMeta && window.smFileMeta[0] ? window.smFileMeta[0].filename : "suitemark-proof") + ".c2pa-manifest.json"; a.click();
+}
+async function smSign() {
+  if (!(document.getElementById("pg-attest") || {}).checked) { var o = document.getElementById("pg-out"); if(o){o.style.border="2px solid #f59e0b"; o.textContent="Please check Step 2 (Authorship & Rights Attestation) above before signing.";} return; }
+  const lin = window.inspectExistingSmMark(), kp = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"}, true, ["sign","verify"]);
+  const ai = parseInt((document.getElementById("pg-ai") || {}).value || "0", 10), tot = Math.max(1, parseInt((document.getElementById("pg-tot") || {}).value || "100", 10));
+  const signer = (document.getElementById("pg-did") || {}).value || "creator.example";
+  const payload = { standard: "org.suitemark.code.provenance/v0.3.2", git_ref: "refs/notes/c2pa", seq: lin.nextSeq, lineage_mode: lin.mode, human_initiator_did: signer, model_id: (document.getElementById("pg-model") || {}).value || "none (human-authored)", ai_generated_lines: ai, total_committed_lines: tot, training_mining_policy: document.getElementById("pg-policy").value, authorship_attestation: { attested: true, statement: "Original creator or authorized rights holder", signer_id: signer }, ...(lin.upstream ? { c2pa_ingredients: [{ relationship: lin.mode === "OWNER_SUPERSEDE" ? "parentOf" : "componentOf", upstream_generator: lin.generator, upstream_seq: lin.upstream.seq || 1 }] } : {}), ...(window.smFileMeta ? { artifact_bindings: window.smFileMeta } : {}), timestamp_utc: new Date().toISOString() };
+  const bytes = new TextEncoder().encode(JSON.stringify(payload)), sig = await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"}, kp.privateKey, bytes);
+  const sigB64 = btoa(String.fromCharCode(...new Uint8Array(sig))), pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+  const exportBundle = { status: "SIGNED (C2PA / org.suitemark.code.provenance)", manifest: payload, public_key_jwk: pubJwk, signature: { alg: "ES256", value: sigB64 } };
+  window.smState = { kp, payload, bytes, sig, exportBundle }; window.smLoadedManifest = null; window.inspectExistingSmMark();
+  const outEl = document.getElementById("pg-out"); outEl.style.border = "2px solid #10b981"; outEl.textContent = JSON.stringify({ status: "SIGNED", manifest: payload, signature: { alg: "ES256", value: sigB64 } }, null, 2);
+}
+async function smVerify(tamper) {
+  if (!window.smState) { await smSign(); if (!window.smState) return; }
+  const checkBytes = tamper ? new TextEncoder().encode(JSON.stringify({...window.smState.payload, human_initiator_did: "tampered.attacker"})) : window.smState.bytes;
+  const ok = await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"}, window.smState.kp.publicKey, window.smState.sig, checkBytes);
+  const humanBps = Math.round(((window.smState.payload.total_committed_lines - window.smState.payload.ai_generated_lines) / window.smState.payload.total_committed_lines) * 10000);
+  const cert = ok ? { signature_status: "VALID (ES256 / P-256)", human_oversight_ratio_bps: humanBps, eu_ai_act_classification: humanBps >= 500 ? "Article 50(4) Human-Authored / Reviewed - Compliant" : "Article 50(2) AI-Generated Output - Disclosure Required", training_mining_policy: window.smState.payload.training_mining_policy } : { signature_status: "INVALID - TAMPER DETECTED (Signature mismatch)", eu_ai_act_classification: "REJECTED" };
+  const outEl = document.getElementById("pg-out"); outEl.style.border = ok ? "2px solid #10b981" : "2px solid #ef4444"; outEl.textContent = JSON.stringify(cert, null, 2);
+}
+</script>
     <footer>
       <div>
         <span>&copy; 2026 SuiteMark Enterprises, LLC &bull; Patent Pending (35 U.S.C. &sect; 287) &bull; SUITEMARK&trade;</span><br/>
