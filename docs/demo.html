@@ -33,46 +33,56 @@
     <label style="font-size:0.85rem;color:#94a3b8;">AI Model<input id="pg-model" value="claude-sonnet-4-6" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"></label>
     <label style="font-size:0.85rem;color:#94a3b8;">AI Lines / Total Lines<div style="display:flex;gap:0.4rem;margin-top:0.25rem;"><input id="pg-ai" type="number" value="25" style="width:50%;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"><input id="pg-tot" type="number" value="100" style="width:50%;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"></div></label><label style="font-size:0.85rem;color:#94a3b8;">Training &amp; Licensing Policy<select id="pg-policy" style="width:100%;margin-top:0.25rem;padding:0.45rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;"><option value="notAllowed (EU AI Act Art. 53(1)(c))">--do-not-train (Art. 53(1)(c))</option><option value="allowed:CC-BY-4.0 (EU AI Act Art. 53(1)(d))">License: CC-BY-4.0 (Art. 53(1)(d))</option><option value="allowed:MIT (EU AI Act Art. 53(1)(d))">License: MIT (Art. 53(1)(d))</option><option value="allowed:LicenseRef-Creator-SplitSheet (EU AI Act Art. 53(1)(d))">LicenseRef-Creator-SplitSheet</option></select></label>
   </div>
-  <div class="pg-file-box" style="margin-bottom:0.85rem;padding:0.65rem 0.85rem;border-radius:8px;border:1px dashed #38bdf8;background:#0f172a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;">
-    <span style="font-size:0.85rem;color:#e2e8f0;"><strong>Optional Creator File Binding:</strong> Hash &amp; sign any local file (artwork, audio, manuscript, archive — never leaves your device)</span>
-    <input id="pg-file" type="file" onchange="smHashFile(this)" style="font-size:0.82rem;color:#94a3b8;">
+  <div class="pg-file-box" style="margin-bottom:0.85rem;padding:0.85rem 1rem;border-radius:8px;border:1.5px dashed #38bdf8;background:#0f172a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+    <div style="flex:1;min-width:220px;">
+      <strong style="font-size:0.92rem;">Select Any File(s) From Your Drive</strong><br/>
+      <span style="font-size:0.82rem;color:#94a3b8;">Artwork, audio, video, PDF, dataset, code, or archive &mdash; hashed &amp; scanned locally in your browser (never uploaded).</span>
+    </div>
+    <input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="font-size:0.85rem;color:#e2e8f0;cursor:pointer;">
   </div>
-  <div id="sm-prewrite-guard" style="margin:1rem 0;padding:0.9rem 1rem;border-radius:8px;border:1px solid #38bdf8;background:#0c1929;color:#e0f2fe;font-size:0.88rem;">
-  <strong>Universal C2PA Lineage (Non-Destructive):</strong> SuiteMark works with <strong>any</strong> commit or artifact—whether unmarked, carrying a standard third-party C2PA manifest (e.g., Google, Adobe, hardware/AI generators with no copyright/licensing claims), or already marked by SuiteMark. Existing manifests are never overwritten; a new <code>org.suitemark.code.provenance</code> manifest is always appended with upstream <code>c2pa.ingredient</code> lineage preserved.
-  <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
-    <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #38bdf8;background:#0f172a;color:#7dd3fc;cursor:pointer;font-weight:600;">Inspect Upstream C2PA</button>
-    <input type="file" id="sm-load-prior-manifest" accept=".json" onchange="window.loadPriorSmManifest(this)" style="font-size:0.8rem;color:#bae6fd;" />
-    <button type="button" onclick="window.resetSmTarget()" style="padding:0.35rem 0.65rem;border-radius:6px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;">Clear</button>
-  </div>
-  <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#020617;color:#e2e8f0;font-size:0.8rem;overflow-x:auto;white-space:pre-wrap;"></pre>
-  <script>
-    window.resetSmTarget = function(){ window.smLoadedManifest = null; window.smState = null; var i = document.getElementById('sm-load-prior-manifest'); if(i) i.value=''; window.inspectExistingSmMark(); };
-    window.loadPriorSmManifest = function(inp){
-      if(!inp.files || !inp.files[0]) return;
-      var r = new FileReader();
-      r.onload = function(e){ try { var p = JSON.parse(e.target.result); window.smLoadedManifest = p.manifest || p; window.inspectExistingSmMark(); } catch(err) { alert('Invalid JSON'); } };
-      r.readAsText(inp.files[0]);
-    };
-    window.inspectExistingSmMark = function(){
-      var out = document.getElementById('sm-prewrite-out');
-      var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
-      var ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null;
-      if (!ex) {
-        if (out) { out.style.borderLeft = '4px solid #38bdf8'; out.textContent = '[UNIVERSAL C2PA SCAN: UNMARKED -> GENESIS seq: 1]\nNo prior C2PA manifest loaded. Ready to attach new provenance mark.'; }
-        return { mode: 'GENESIS', nextSeq: 1, upstream: null };
-      }
-      var isSm = (ex.standard || '').indexOf('org.suitemark.code.provenance') === 0 || !!ex.human_initiator_did;
-      var gen = ex.claim_generator || ex.generator || (isSm ? 'SuiteMark (' + (ex.human_initiator_did || 'unknown') + ')' : 'External C2PA Generator (e.g., Google / C2PA v2.x)');
-      var sameOwner = isSm && ex.human_initiator_did === did;
-      var nextSeq = sameOwner ? ((ex.seq || 1) + 1) : 1;
-      var mode = sameOwner ? 'OWNER_SUPERSEDE' : 'UNIVERSAL_INGREDIENT';
-      if (out) {
-        out.style.borderLeft = '4px solid #10b981';
-        out.textContent = '[UNIVERSAL C2PA SCAN: ' + mode + ' -> seq: ' + nextSeq + ']\nUpstream Generator: ' + gen + '\nAction: Existing manifest preserved read-only; new SuiteMark provenance attached with c2pa.ingredient link.';
-      }
-      return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen };
-    };
-  </script>
+  <div id="sm-prewrite-guard" style="margin:0.85rem 0;padding:0.85rem 1rem;border-radius:8px;border:1px solid #38bdf8;background:#0c1929;color:#e0f2fe;font-size:0.86rem;">
+    <strong>Universal C2PA Auto-Detection (Non-Destructive):</strong> Select any file(s) above or click <strong>1. Sign Commit / Artifact</strong>. SuiteMark automatically scans local file bytes for existing C2PA manifests (Google, Adobe, camera/AI tools, or SuiteMark) and appends a new provenance manifest without overwriting prior history.
+    <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
+      <button type="button" onclick="window.inspectExistingSmMark()" style="padding:0.35rem 0.75rem;border-radius:6px;border:1px solid #38bdf8;background:#0f172a;color:#7dd3fc;cursor:pointer;font-weight:600;">Re-Scan Selected File(s)</button>
+      <button type="button" onclick="window.resetSmTarget()" style="padding:0.35rem 0.65rem;border-radius:6px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;">Clear Selection</button>
+    </div>
+    <pre id="sm-prewrite-out" style="margin:0.5rem 0 0 0;padding:0.65rem;border-radius:6px;background:#020617;color:#e2e8f0;font-size:0.8rem;overflow-x:auto;white-space:pre-wrap;"></pre>
+    <script>
+      window.resetSmTarget = function(){
+        window.smLoadedManifest = null; window.smState = null; window.smFileMeta = null;
+        var i = document.getElementById('pg-file'); if(i) i.value='';
+        window.inspectExistingSmMark();
+      };
+      window.smScanFileBytes = function(buf, filename){
+        var head = new TextDecoder('latin1').decode(new Uint8Array(buf.slice(0, Math.min(buf.byteLength, 262144))));
+        if (filename.toLowerCase().endsWith('.json')) {
+          try { var p = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf))); return p.manifest || p; } catch(e) {}
+        }
+        if (head.indexOf('org.suitemark.code.provenance') !== -1) return { claim_generator: 'SuiteMark (Embedded C2PA JUMBF)', standard: 'org.suitemark.code.provenance' };
+        if (head.indexOf('c2pa') !== -1 && head.indexOf('jumb') !== -1) return { claim_generator: 'External C2PA v2.x Generator (Embedded JUMBF)', standard: 'c2pa.v2' };
+        return null;
+      };
+      window.inspectExistingSmMark = function(){
+        var out = document.getElementById('sm-prewrite-out');
+        var did = (document.getElementById('pg-did') || {}).value || 'did:web:creator.example';
+        var ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null;
+        var fileLabel = window.smFileMeta ? (' (' + window.smFileMeta.length + ' file(s) selected)') : '';
+        if (!ex) {
+          if (out) { out.style.borderLeft = '4px solid #38bdf8'; out.textContent = '[UNIVERSAL C2PA SCAN: UNMARKED' + fileLabel + ' -> GENESIS seq: 1]\nNo prior C2PA bytes detected. Ready to sign locally.'; }
+          return { mode: 'GENESIS', nextSeq: 1, upstream: null };
+        }
+        var isSm = (ex.standard || '').indexOf('org.suitemark.code.provenance') === 0 || !!ex.human_initiator_did;
+        var gen = ex.claim_generator || ex.generator || (isSm ? 'SuiteMark (' + (ex.human_initiator_did || 'embedded') + ')' : 'External C2PA Generator');
+        var sameOwner = isSm && ex.human_initiator_did === did;
+        var nextSeq = sameOwner ? ((ex.seq || 1) + 1) : 1;
+        var mode = sameOwner ? 'OWNER_SUPERSEDE' : 'UNIVERSAL_INGREDIENT';
+        if (out) {
+          out.style.borderLeft = '4px solid #10b981';
+          out.textContent = '[UNIVERSAL C2PA SCAN: ' + mode + fileLabel + ' -> seq: ' + nextSeq + ']\nUpstream Mark Detected: ' + gen + '\nAction: Existing mark preserved read-only; new provenance attached with c2pa.ingredient link.';
+        }
+        return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen };
+      };
+    </script>
     <footer>
       <div>
         <span>&copy; 2026 SuiteMark Enterprises, LLC &bull; Patent Pending (35 U.S.C. &sect; 287) &bull; SUITEMARK&trade;</span><br/>
