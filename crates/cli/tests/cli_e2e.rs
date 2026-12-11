@@ -80,3 +80,250 @@ fn e2e_cli_propose_and_bilateral_sign_agreement() {
 
     let _ = fs::remove_dir_all(&tmp_dir);
 }
+
+fn init_temp_git_repo(prefix: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!(
+        "{}_{}",
+        prefix,
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    let run = |args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(&dir)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    run(&["init", "-b", "main"]);
+    run(&["config", "user.email", "dev@suitemark.example"]);
+    run(&["config", "user.name", "SuiteMark Test"]);
+    fs::write(dir.join("lib.rs"), "pub fn answer() -> u32 { 42 }\n").unwrap();
+    run(&["add", "lib.rs"]);
+    run(&["commit", "-m", "feat: initial human-reviewed module"]);
+    dir
+}
+
+#[test]
+fn e2e_cli_git_sign_and_verify_roundtrip_and_tamper_rejection() {
+    let repo = init_temp_git_repo("c2pa_e2e_verify");
+    let mark_bin = env!("CARGO_BIN_EXE_c2pa-mark");
+    let verify_bin = env!("CARGO_BIN_EXE_c2pa-verify");
+    let sk_hex = "3333333333333333333333333333333333333333333333333333333333333333";
+
+    let pub_out = Command::new(mark_bin)
+        .current_dir(&repo)
+        .env("C2PA_SIGNING_KEY_HEX", sk_hex)
+        .arg("show-pubkey")
+        .output()
+        .unwrap();
+    assert!(pub_out.status.success());
+    let pk_hex = String::from_utf8(pub_out.stdout)
+        .unwrap()
+        .lines()
+        .find_map(|l| {
+            l.split_whitespace()
+                .find(|w| w.len() == 66 && w.chars().all(|c| c.is_ascii_hexdigit()))
+        })
+        .expect("expected 33-byte compressed hex pubkey")
+        .to_string();
+
+    let sign_out = Command::new(mark_bin)
+        .current_dir(&repo)
+        .env("C2PA_SIGNING_KEY_HEX", sk_hex)
+        .args([
+            "--attest-authorship",
+            "--commit",
+            "HEAD",
+            "--human-did",
+            "did:web:dev.suitemark.example",
+            "--model",
+            "claude-sonnet-4-6",
+            "--ai-lines",
+            "10",
+            "--total-lines",
+            "100",
+            "--do-not-train",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        sign_out.status.success(),
+        "c2pa-mark failed: {}",
+        String::from_utf8_lossy(&sign_out.stderr)
+    );
+
+    let ver_ok = Command::new(verify_bin)
+        .current_dir(&repo)
+        .args(["--range", "HEAD", "--public-key-hex", &pk_hex])
+        .output()
+        .unwrap();
+    assert!(
+        ver_ok.status.success(),
+        "c2pa-verify failed: {}",
+        String::from_utf8_lossy(&ver_ok.stderr)
+    );
+    let ver_stdout = String::from_utf8_lossy(&ver_ok.stdout);
+    assert!(
+        ver_stdout.contains("\"signature_valid\": true")
+            && ver_stdout.contains("\"human_oversight_attested\": true"),
+        "unexpected c2pa-verify output: {ver_stdout}"
+    );
+
+    let note_show = Command::new("git")
+        .current_dir(&repo)
+        .args(["notes", "--ref=c2pa", "show", "HEAD"])
+        .output()
+        .unwrap();
+    let tampered = String::from_utf8(note_show.stdout).unwrap().replacen(
+        "claude-sonnet-4-6",
+        "tampered-model-999",
+        1,
+    );
+    assert!(Command::new("git")
+        .current_dir(&repo)
+        .args(["notes", "--ref=c2pa", "add", "-f", "-m", &tampered, "HEAD"])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    let ver_bad = Command::new(verify_bin)
+        .current_dir(&repo)
+        .args(["--range", "HEAD", "--public-key-hex", &pk_hex])
+        .output()
+        .unwrap();
+    assert!(
+        !ver_bad.status.success(),
+        "expected tampered note to fail c2pa-verify"
+    );
+    let _ = fs::remove_dir_all(&repo);
+}
+
+#[test]
+fn e2e_cli_install_hooks_and_export_web_tdm_and_dataset_verify() {
+    let repo = init_temp_git_repo("c2pa_e2e_hooks_tdm");
+    let mark_bin = env!("CARGO_BIN_EXE_c2pa-mark");
+    let verify_bin = env!("CARGO_BIN_EXE_c2pa-verify");
+
+    let hook_out = Command::new(mark_bin)
+        .current_dir(&repo)
+        .args([
+            "install-hooks",
+            "--project",
+            "550e8400-e29b-41d4-a716-446655440000",
+            "--human-did",
+            "did:web:hooks.example",
+            "--signing-key-hex",
+            "5555555555555555555555555555555555555555555555555555555555555555",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        hook_out.status.success(),
+        "install-hooks failed: {}",
+        String::from_utf8_lossy(&hook_out.stderr)
+    );
+    assert!(repo.join(".git/hooks/post-commit").exists());
+
+    let tdm_out = Command::new(mark_bin)
+        .current_dir(&repo)
+        .args(["export-web-tdm", "--out-dir", repo.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(
+        tdm_out.status.success(),
+        "export-web-tdm failed: {}",
+        String::from_utf8_lossy(&tdm_out.stderr)
+    );
+    assert!(repo.join(".well-known/tdmrep.json").exists());
+    assert!(repo.join("robots.txt").exists());
+
+    let valid_ds = repo.join("dataset-valid.json");
+    fs::write(&valid_ds, r#"{"schema_version":"0.3.3","dataset_id":"ds-suitemark-001","generated_at_utc":"2026-12-11T12:00:00Z","eu_ai_act_art53_1d":{"acquisition_channel":"open_source_permissive","opt_out_screening_passed":true,"affirmative_license_verified":true,"contributor_consent_merkle_root":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","grant_combinator":"AND","license_grants":[{"license_id":"MIT","training_scope":"training_allowed","agreement_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","artifact_count":10}]},"items_summary":{"total_artifacts":10,"training_allowed_count":10,"training_conditional_count":0,"training_not_allowed_excluded_count":0},"signature":null}"#).unwrap();
+    assert!(Command::new(verify_bin)
+        .current_dir(&repo)
+        .args([
+            "--dataset-summary",
+            valid_ds.to_str().unwrap(),
+            "--allow-unsigned-draft"
+        ])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    let invalid_ds = repo.join("dataset-invalid.json");
+    fs::write(&invalid_ds, r#"{"schema_version":"1.0.0","dataset_id":"","spdx_license_expression":"INVALID_SPDX_$$$"}"#).unwrap();
+    assert!(!Command::new(verify_bin)
+        .current_dir(&repo)
+        .args(["--dataset-summary", invalid_ds.to_str().unwrap()])
+        .output()
+        .unwrap()
+        .status
+        .success());
+    let _ = fs::remove_dir_all(&repo);
+}
+
+#[test]
+fn e2e_mcp_stdio_tools_call_signs_git_commit_and_rejects_unknown_tool() {
+    use std::io::{BufRead, BufReader, Write};
+    use std::process::Stdio;
+
+    let repo = init_temp_git_repo("c2pa_e2e_mcp");
+    let mcp_bin = env!("CARGO_BIN_EXE_c2pa-mcp");
+    let mut child = Command::new(mcp_bin)
+        .current_dir(&repo)
+        .env(
+            "C2PA_SIGNING_KEY_HEX",
+            "4444444444444444444444444444444444444444444444444444444444444444",
+        )
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+
+    let mut stdin = child.stdin.take().unwrap();
+    let mut reader = BufReader::new(child.stdout.take().unwrap());
+
+    let call_ok = serde_json::json!({"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"c2pa_mark_commit","arguments":{"project_id":"550e8400-e29b-41d4-a716-446655440000","human_initiator_did":"did:web:mcp-dev.example","model_id":"claude-sonnet-4-6","ai_generated_lines":12,"total_committed_lines":100}}});
+    writeln!(stdin, "{}", call_ok).unwrap();
+    stdin.flush().unwrap();
+
+    let mut line1 = String::new();
+    reader.read_line(&mut line1).unwrap();
+    let resp1: serde_json::Value = serde_json::from_str(&line1).unwrap();
+    assert!(
+        resp1.get("result").is_some(),
+        "expected result, got: {resp1}"
+    );
+    assert!(Command::new("git")
+        .current_dir(&repo)
+        .args(["notes", "--ref=c2pa", "show", "HEAD"])
+        .output()
+        .unwrap()
+        .status
+        .success());
+
+    let call_bad = serde_json::json!({"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"nonexistent_tool","arguments":{}}});
+    writeln!(stdin, "{}", call_bad).unwrap();
+    stdin.flush().unwrap();
+
+    let mut line2 = String::new();
+    reader.read_line(&mut line2).unwrap();
+    let resp2: serde_json::Value = serde_json::from_str(&line2).unwrap();
+    assert_eq!(resp2["error"]["code"], -32601);
+
+    drop(stdin);
+    let _ = child.wait();
+    let _ = fs::remove_dir_all(&repo);
+}

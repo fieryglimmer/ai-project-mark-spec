@@ -5,7 +5,7 @@
   "type": "object", "additionalProperties": false,
   "required": ["schema_version", "dataset_id", "generated_at_utc", "eu_ai_act_art53_1d", "items_summary", "signature"],
   "properties": {
-    "schema_version": { "type": "string", "const": "0.3.1" },
+    "schema_version": { "type": "string", "enum": ["0.3.1", "0.3.2", "0.3.3"] },
     "dataset_id": { "type": "string", "minLength": 1, "maxLength": 256 },
     "generated_at_utc": { "type": "string", "format": "date-time" },
     "eu_ai_act_art53_1d": {

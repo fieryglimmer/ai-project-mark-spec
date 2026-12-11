@@ -127,7 +127,7 @@ pub fn validate_dataset_licensing_json(
 ) -> Result<DatasetLicensingSummary, String> {
     let doc: DatasetLicensingSummary =
         serde_json::from_str(raw).map_err(|e| format!("schema parse error: {e}"))?;
-    if doc.schema_version != "0.3.1" {
+    if !matches!(doc.schema_version.as_str(), "0.3.1" | "0.3.2" | "0.3.3") {
         return Err("unsupported schema_version".into());
     }
     if doc.dataset_id.trim().is_empty() || doc.dataset_id.len() > 256 {
