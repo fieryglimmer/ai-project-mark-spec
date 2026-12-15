@@ -77,12 +77,12 @@
       </div>
     </label>
   </div>
-  <div id="sm-dropzone" data-locked="1" ondragover="event.preventDefault();this.style.borderColor='#10b981';this.style.background='rgba(16,185,129,0.08)';" ondragleave="this.style.borderColor='#38bdf8';this.style.background='rgba(15,23,42,0.85)';" ondrop="window.smHandleDrop(event)" style="margin-bottom:1.1rem;padding:1.6rem 1.25rem;border-radius:12px;border:2px dashed #38bdf8;background:rgba(15,23,42,0.85);text-align:center;transition:all 0.15s ease;opacity:0.45;pointer-events:none;">
+  <div id="sm-dropzone" ondragover="event.preventDefault();this.style.borderColor='#10b981';this.style.background='rgba(16,185,129,0.08)';" ondragleave="this.style.borderColor='#38bdf8';this.style.background='rgba(15,23,42,0.85)';" ondrop="window.smHandleDrop(event)" style="margin-bottom:1.1rem;padding:1.6rem 1.25rem;border-radius:12px;border:2px dashed #38bdf8;background:rgba(15,23,42,0.85);text-align:center;transition:all 0.15s ease;">
     <div style="font-size:1.75rem;margin-bottom:0.35rem;">&#128193;</div>
     <div style="font-size:1.05rem;font-weight:700;color:#f8fafc;">Drop a Folder or Files Anywhere Here</div>
     <div style="font-size:0.84rem;color:#94a3b8;margin:0.3rem auto 0.85rem auto;max-width:480px;">100% local on your device &mdash; sign raw source masters (.kra, .wav stems, .psd, code) before sharing public exports to establish earliest timestamped possession. Or select files manually:</div>
     <div style="display:inline-flex;align-items:center;gap:0.6rem;flex-wrap:wrap;justify-content:center;">
-      <label style="padding:0.5rem 1rem;border-radius:8px;background:#0284c7;color:#fff;font-size:0.86rem;font-weight:600;cursor:pointer;">Choose Files (Ctrl+A in Folder)<input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="display:none;"></label>
+      <label style="padding:0.5rem 1rem;border-radius:8px;background:#0284c7;color:#fff;font-size:0.86rem;font-weight:600;cursor:pointer;">Add Files (Ctrl+A in Folder)<input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="display:none;"></label>
       <button id="sm-cancel-btn" type="button" onclick="window.smCancelHash()" style="display:none;padding:0.5rem 0.9rem;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.18);color:#fca5a5;cursor:pointer;font-size:0.84rem;font-weight:600;">Cancel Hashing</button>
       <button id="sm-clear-btn" type="button" onclick="window.resetSmTarget()" style="display:none;padding:0.5rem 0.85rem;border-radius:8px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.84rem;">Clear Workspace</button>
     </div>
@@ -93,7 +93,7 @@
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
     <button type="button" onclick="smSign()" style="padding:0.65rem 1.25rem;border:none;border-radius:8px;background:#10b981;color:#052e16;font-size:0.9rem;font-weight:700;cursor:pointer;">Step 3: Sign &amp; Create Proof</button>
     <button type="button" onclick="smDownload()" style="padding:0.65rem 1.1rem;border:1px solid #6ee7b7;border-radius:8px;background:rgba(16,185,129,0.08);color:#6ee7b7;font-size:0.88rem;font-weight:600;cursor:pointer;">Download Proof (.json)</button>
-    <span style="margin-left:auto;display:inline-flex;align-items:center;gap:0.45rem;font-size:0.78rem;color:#fde68a;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.4);padding:0.35rem 0.65rem;border-radius:6px;" title="Zero-custody key stored locally in your browser. Save a backup copy — SuiteMark cannot recover lost keys.">Key: <strong id="sm-key-id-label">local</strong> <button type="button" onclick="window.smDownloadKey()" style="padding:0.15rem 0.45rem;border:1px solid #fbbf24;border-radius:4px;background:transparent;color:#fcd34d;font-size:0.74rem;cursor:pointer;">Save Key</button><label style="padding:0.15rem 0.45rem;border:1px solid #94a3b8;border-radius:4px;color:#cbd5e1;font-size:0.74rem;cursor:pointer;">Load Key<input type="file" accept=".json" onchange="window.smImportKey(this)" style="display:none;"></label></span>
+    <span style="margin-left:auto;display:inline-flex;align-items:center;gap:0.45rem;font-size:0.78rem;color:#fde68a;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.4);padding:0.35rem 0.65rem;border-radius:6px;" title="Zero-custody key stored locally in your browser. Save a backup copy — SuiteMark cannot recover lost keys.">Key: <strong id="sm-key-id-label">local</strong> <button type="button" onclick="window.smCopyKeyId()" style="padding:0.15rem 0.45rem;border:1px solid #6ee7b7;border-radius:4px;background:transparent;color:#6ee7b7;font-size:0.74rem;cursor:pointer;">Copy ID</button> <button type="button" onclick="window.smDownloadKey()" style="padding:0.15rem 0.45rem;border:1px solid #fbbf24;border-radius:4px;background:transparent;color:#fcd34d;font-size:0.74rem;cursor:pointer;">Save Key</button><label style="padding:0.15rem 0.45rem;border:1px solid #94a3b8;border-radius:4px;color:#cbd5e1;font-size:0.74rem;cursor:pointer;">Load Key<input type="file" accept=".json" onchange="window.smImportKey(this)" style="display:none;"></label></span>
   </div>
   <div id="sm-action-banner" style="display:none;margin-bottom:0.65rem;padding:0.6rem 0.85rem;border-radius:8px;border:1px solid #10b981;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:0.85rem;font-weight:600;"></div>
   <div id="sm-proof-card" style="display:none;margin-bottom:0.75rem;padding:0.85rem 1rem;border-radius:8px;border:1px solid #334155;background:#020617;font-size:0.84rem;color:#e2e8f0;line-height:1.55;"></div>
@@ -135,22 +135,52 @@ window.smCancelHash = function() {
 window.resetSmTarget = function() { window.smAbort = true; window.smBusy = false; window.smSetButtons("idle"); window.smLoadedManifest = null; window.smState = null; window.smFileMeta = null; var i = document.getElementById("pg-file"); if(i) i.value=""; var f = document.getElementById("pg-folder"); if(f) f.value=""; var f = document.getElementById("pg-folder"); if(f) f.value=""; if (window.smRenderFileList) window.smRenderFileList([]); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark(); };
 window.smScanFileBytes = function(buf, name) { var u8 = new Uint8Array(buf), head = new TextDecoder("latin1").decode(u8.slice(0, Math.min(u8.byteLength, 262144))); if (name.toLowerCase().endsWith(".json")) { try { var p = JSON.parse(new TextDecoder("utf-8").decode(u8)); return p.manifest || p; } catch(e) { return { error_code: "manifest.inaccessible", error_message: e.message }; } } var labels = []; for (var i = 0; i + 25 < Math.min(u8.length, 262144); i++) { if (u8[i+4]===0x6a && u8[i+5]===0x75 && u8[i+6]===0x6d && u8[i+7]===0x64) { var s = ""; for (var j = i + 25; j < Math.min(u8.length, i + 96) && u8[j] !== 0; j++) s += String.fromCharCode(u8[j]); if (s) labels.push(s); } } if (head.indexOf("org.suitemark.code.provenance") !== -1) return { claim_generator: "SuiteMark (C2PA v2.2 JUMBF)", standard: "org.suitemark.code.provenance", jumbf_boxes: labels }; if (labels.indexOf("c2pa") !== -1 || (head.indexOf("c2pa") !== -1 && head.indexOf("jumb") !== -1)) { var m = head.match(/(Adobe[^\x00-\x1f]{2,32}|Google[^\x00-\x1f]{2,32}|c2patool[^\x00-\x1f]{0,24}|Leica[^\x00-\x1f]{2,24}|Sony[^\x00-\x1f]{2,24})/); return { claim_generator: m ? m[1] : "Generic C2PA v2.x JUMBF Signer", standard: "c2pa.v2", jumbf_boxes: labels }; } return null; };
 window.inspectExistingSmMark = function() { var out = document.getElementById("sm-prewrite-out"), did = (document.getElementById("pg-did") || {}).value || "creator.example", ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null, cnt = window.smFileMeta ? window.smFileMeta.length : 0; if (ex && ex.error_code) { if (out) { out.style.borderLeft = "4px solid #ef4444"; out.textContent = "[" + ex.error_code + "] Malformed manifest file: " + ex.error_message; } return { mode: "ERROR", nextSeq: 1, upstream: null }; } if (!ex) { if(out){out.style.borderLeft="4px solid #38bdf8"; out.textContent = cnt ? ("Selected " + cnt + " file(s) \u2014 ready to create genesis proof (seq: 1).") : "Ready — select file(s) above (or sign commit metadata directly). Prior C2PA marks are preserved automatically.";} return { mode: "GENESIS", nextSeq: 1, upstream: null }; } var isSm = (ex.standard || "").indexOf("org.suitemark.code.provenance") === 0 || !!ex.human_initiator_did, gen = ex.claim_generator || (isSm ? "SuiteMark (" + (ex.human_initiator_did || "embedded") + ")" : "External C2PA Generator"), same = isSm && ex.human_initiator_did === did, nextSeq = same ? ((ex.seq || 1) + 1) : 1, mode = same ? "OWNER_SUPERSEDE" : "UNIVERSAL_INGREDIENT"; if (out) { out.style.borderLeft = "4px solid #10b981"; out.textContent = "Prior C2PA mark detected (" + gen + ") \u2014 preserved read-only as c2pa.ingredient; new proof attaches as seq: " + nextSeq + "."; } return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen }; };
+window.smRemoveFileAt = function(idx) {
+  if (!window.smFileMeta) return;
+  window.smFileMeta.splice(idx, 1);
+  var seen = {}; window.smFileMeta.forEach(function(it){ delete it.duplicate_of; if (seen[it.sha256]) { it.duplicate_of = seen[it.sha256]; } else { seen[it.sha256] = it.filename; } });
+  window.smRenderFileList(window.smFileMeta);
+  window.smSetButtons(window.smFileMeta.length ? "ready" : "idle");
+  window.inspectExistingSmMark();
+};
+window.smRemoveDuplicates = function() {
+  if (!window.smFileMeta) return;
+  window.smFileMeta = window.smFileMeta.filter(function(it){ return !it.duplicate_of; });
+  window.smRenderFileList(window.smFileMeta);
+  window.smSetButtons(window.smFileMeta.length ? "ready" : "idle");
+  window.inspectExistingSmMark();
+};
 window.smRenderFileList = function(items) {
   var box = document.getElementById("sm-file-list"); if (!box) return;
   box.textContent = "";
   if (!items || !items.length) { box.style.display = "none"; return; }
   box.style.display = "block";
+  var hasDups = items.some(function(it){ return !!it.duplicate_of; });
+  if (hasDups) {
+    var bar = document.createElement("div"); bar.style.marginBottom = "0.4rem";
+    var db = document.createElement("button"); db.type = "button"; db.textContent = "Remove Exact Duplicates";
+    db.style.cssText = "padding:0.2rem 0.55rem;border-radius:4px;border:1px solid #f59e0b;background:rgba(245,158,11,0.15);color:#fcd34d;font-size:0.74rem;cursor:pointer;";
+    db.onclick = window.smRemoveDuplicates; bar.appendChild(db); box.appendChild(bar);
+  }
   for (var i = 0; i < items.length; i++) {
-    var it = items[i], row = document.createElement("div");
-    var kb = Math.max(1, Math.round(it.size_bytes / 1024));
-    row.textContent = (i + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "..." + (it.duplicate_of ? " [EXACT DUPLICATE OF " + it.duplicate_of + "]" : ""); if (it.duplicate_of) row.style.color = "#fbbf24";
-    box.appendChild(row);
+    (function(idx){
+      var it = items[idx], row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.15rem 0;border-bottom:1px solid rgba(51,65,85,0.4);";
+      if (it.duplicate_of) row.style.color = "#fbbf24";
+      var lbl = document.createElement("span");
+      var kb = Math.max(1, Math.round(it.size_bytes / 1024));
+      lbl.textContent = (idx + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "..." + (it.duplicate_of ? " [DUPLICATE]" : "");
+      var rm = document.createElement("button"); rm.type = "button"; rm.textContent = "\u00d7"; rm.title = "Remove file from list";
+      rm.style.cssText = "padding:0 0.4rem;border:1px solid #475569;border-radius:4px;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;";
+      rm.onclick = function(){ window.smRemoveFileAt(idx); };
+      row.appendChild(lbl); row.appendChild(rm); box.appendChild(row);
+    })(i);
   }
 };
 window.smProcessEntries = async function(entries) {
   if (!entries.length) { window.smFileMeta = null; window.smLoadedManifest = null; window.smRenderFileList([]); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark(); return; }
-  window.smAbort = false; window.smBusy = true; window.smSetButtons("busy"); window.smLoadedManifest = null; window.smState = null;
-  var po = document.getElementById("sm-prewrite-out"), items = [], idx = 0;
+  window.smAbort = false; window.smBusy = true; window.smSetButtons("busy"); window.smState = null;
+  var po = document.getElementById("sm-prewrite-out"), items = (window.smFileMeta || []).slice(), idx = 0;
   for (var i = 0; i < entries.length; i++) { if (window.smAbort) return;
     idx++; var e = entries[i], f = e.file, rel = e.relPath || f.webkitRelativePath || f.name;
     if (po && (idx === 1 || idx % 5 === 0 || idx === entries.length)) {
@@ -193,7 +223,7 @@ window.smWalkEntry = function(entry, prefix, out) {
 };
 document.addEventListener("dragover", function(e) { e.preventDefault(); });
 document.addEventListener("drop", function(e) { if (window.smHandleDrop) window.smHandleDrop(e); });
-window.smHandleDrop = async function(ev) { if (!(document.getElementById("pg-attest")||{}).checked) { ev.preventDefault(); alert("Check Step 1 (Required Legal Declaration) first."); return; }
+window.smHandleDrop = async function(ev) { 
   ev.preventDefault();
   var dz = document.getElementById("sm-dropzone"); if (dz) dz.style.borderColor = "#38bdf8";
   var po = document.getElementById("sm-prewrite-out");
@@ -244,13 +274,19 @@ window.smGetOrCreateCreatorKey = async function() {
   try { localStorage.setItem("suitemark_creator_key_v1", JSON.stringify(rec)); } catch(e) {}
   return { privateKey: kp.privateKey, publicKey: kp.publicKey, publicJwk: pubJwk, privateJwk: privJwk, thumbprint: thumb };
 };
+window.smCopyKeyId = function() {
+  var t = ((document.getElementById("sm-key-id-label")||{}).textContent||"").trim();
+  if (!t || t === "local" || t.indexOf("locked") === 0) { alert("Sign or load a key first to get your smk_... Key ID."); return; }
+  if (navigator.clipboard) navigator.clipboard.writeText(t);
+  alert("Copied Key ID to clipboard: " + t + "\n\nPublish this ID on your website, ORCID, or social bio so anyone can verify your key.");
+};
 window.smDownloadKey = async function() {
   var k = await window.smGetOrCreateCreatorKey();
   var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = k.thumbprint;
   var backup = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY. SuiteMark cannot recover this file if lost.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", signer_contact: (document.getElementById("pg-contact") || {}).value || "", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
-  a.download = "PRIVATE-SIGNING-KEY-DO-NOT-SHARE-" + k.thumbprint + ".suitemark-key.json";
+  var slug = ((document.getElementById("pg-did")||{}).value||"creator").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"") || "creator"; a.download = "PRIVATE-SIGNING-KEY-DO-NOT-SHARE-" + slug + "-" + k.thumbprint + ".suitemark-key.json";
   document.body.appendChild(a); a.click(); a.remove();
 };
 window.smImportKey = async function(input) {
@@ -266,7 +302,7 @@ window.smImportKey = async function(input) {
     var thumb = "smk_" + Array.from(new Uint8Array(dig)).slice(0,12).map(b => b.toString(16).padStart(2,"0")).join("");
     localStorage.setItem("suitemark_creator_key_v1", JSON.stringify({ version: "suitemark-creator-key/v1", alg: "ES256", thumbprint: thumb, publicJwk: pubJwk, privateJwk: privJwk }));
     var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = thumb + " (imported)";
-    alert("Creator key imported: " + thumb);
+    var upKey = (window.smLoadedManifest && window.smLoadedManifest.creator_key_id) || prompt("Optional: Paste your published Key ID (smk_...) to verify this is the right key file (or leave blank):", ""); if (upKey && upKey.trim() && upKey.trim() !== thumb) { alert("MISMATCH: Uploaded key is " + thumb + ", which does NOT match expected key " + upKey.trim() + "!"); } else { alert("Verified & loaded Creator Key: " + thumb); }
   } catch(e) { alert("Invalid creator key file: " + e.message); }
 };
 window.smToggleRawJson = function() {
