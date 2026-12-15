@@ -132,16 +132,46 @@ window.smCancelHash = function() {
 window.resetSmTarget = function() { window.smAbort = true; window.smBusy = false; window.smSetButtons("idle"); window.smLoadedManifest = null; window.smState = null; window.smFileMeta = null; var i = document.getElementById("pg-file"); if(i) i.value=""; var f = document.getElementById("pg-folder"); if(f) f.value=""; var f = document.getElementById("pg-folder"); if(f) f.value=""; if (window.smRenderFileList) window.smRenderFileList([]); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark(); };
 window.smScanFileBytes = function(buf, name) { var u8 = new Uint8Array(buf), head = new TextDecoder("latin1").decode(u8.slice(0, Math.min(u8.byteLength, 262144))); if (name.toLowerCase().endsWith(".json")) { try { var p = JSON.parse(new TextDecoder("utf-8").decode(u8)); return p.manifest || p; } catch(e) { return { error_code: "manifest.inaccessible", error_message: e.message }; } } var labels = []; for (var i = 0; i + 25 < Math.min(u8.length, 262144); i++) { if (u8[i+4]===0x6a && u8[i+5]===0x75 && u8[i+6]===0x6d && u8[i+7]===0x64) { var s = ""; for (var j = i + 25; j < Math.min(u8.length, i + 96) && u8[j] !== 0; j++) s += String.fromCharCode(u8[j]); if (s) labels.push(s); } } if (head.indexOf("org.suitemark.code.provenance") !== -1) return { claim_generator: "SuiteMark (C2PA v2.2 JUMBF)", standard: "org.suitemark.code.provenance", jumbf_boxes: labels }; if (labels.indexOf("c2pa") !== -1 || (head.indexOf("c2pa") !== -1 && head.indexOf("jumb") !== -1)) { var m = head.match(/(Adobe[^\x00-\x1f]{2,32}|Google[^\x00-\x1f]{2,32}|c2patool[^\x00-\x1f]{0,24}|Leica[^\x00-\x1f]{2,24}|Sony[^\x00-\x1f]{2,24})/); return { claim_generator: m ? m[1] : "Generic C2PA v2.x JUMBF Signer", standard: "c2pa.v2", jumbf_boxes: labels }; } return null; };
 window.inspectExistingSmMark = function() { var out = document.getElementById("sm-prewrite-out"), did = (document.getElementById("pg-did") || {}).value || "creator.example", ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null, cnt = window.smFileMeta ? window.smFileMeta.length : 0; if (ex && ex.error_code) { if (out) { out.style.borderLeft = "4px solid #ef4444"; out.textContent = "[" + ex.error_code + "] Malformed manifest file: " + ex.error_message; } return { mode: "ERROR", nextSeq: 1, upstream: null }; } if (!ex) { if(out){out.style.borderLeft="4px solid #38bdf8"; out.textContent = cnt ? ("Selected " + cnt + " file(s) \u2014 ready to create genesis proof (seq: 1).") : "Ready — select file(s) above (or sign commit metadata directly). Prior C2PA marks are preserved automatically.";} return { mode: "GENESIS", nextSeq: 1, upstream: null }; } var isSm = (ex.standard || "").indexOf("org.suitemark.code.provenance") === 0 || !!ex.human_initiator_did, gen = ex.claim_generator || (isSm ? "SuiteMark (" + (ex.human_initiator_did || "embedded") + ")" : "External C2PA Generator"), same = isSm && ex.human_initiator_did === did, nextSeq = same ? ((ex.seq || 1) + 1) : 1, mode = same ? "OWNER_SUPERSEDE" : "UNIVERSAL_INGREDIENT"; if (out) { out.style.borderLeft = "4px solid #10b981"; out.textContent = "Prior C2PA mark detected (" + gen + ") \u2014 preserved read-only as c2pa.ingredient; new proof attaches as seq: " + nextSeq + "."; } return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen }; };
+window.smRemoveFileAt = function(idx) {
+  if (!window.smFileMeta) return;
+  window.smFileMeta.splice(idx, 1);
+  var seen = {}; window.smFileMeta.forEach(function(it){ delete it.duplicate_of; if (seen[it.sha256]) { it.duplicate_of = seen[it.sha256]; } else { seen[it.sha256] = it.filename; } });
+  window.smRenderFileList(window.smFileMeta);
+  window.smSetButtons(window.smFileMeta.length ? "ready" : "idle");
+  window.inspectExistingSmMark();
+};
+window.smRemoveDuplicates = function() {
+  if (!window.smFileMeta) return;
+  window.smFileMeta = window.smFileMeta.filter(function(it){ return !it.duplicate_of; });
+  window.smRenderFileList(window.smFileMeta);
+  window.smSetButtons(window.smFileMeta.length ? "ready" : "idle");
+  window.inspectExistingSmMark();
+};
 window.smRenderFileList = function(items) {
   var box = document.getElementById("sm-file-list"); if (!box) return;
   box.textContent = "";
   if (!items || !items.length) { box.style.display = "none"; return; }
   box.style.display = "block";
+  var hasDups = items.some(function(it){ return !!it.duplicate_of; });
+  if (hasDups) {
+    var bar = document.createElement("div"); bar.style.marginBottom = "0.4rem";
+    var db = document.createElement("button"); db.type = "button"; db.textContent = "Remove Exact Duplicates";
+    db.style.cssText = "padding:0.2rem 0.55rem;border-radius:4px;border:1px solid #f59e0b;background:rgba(245,158,11,0.15);color:#fcd34d;font-size:0.74rem;cursor:pointer;";
+    db.onclick = window.smRemoveDuplicates; bar.appendChild(db); box.appendChild(bar);
+  }
   for (var i = 0; i < items.length; i++) {
-    var it = items[i], row = document.createElement("div");
-    var kb = Math.max(1, Math.round(it.size_bytes / 1024));
-    row.textContent = (i + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "..." + (it.duplicate_of ? " [EXACT DUPLICATE OF " + it.duplicate_of + "]" : ""); if (it.duplicate_of) row.style.color = "#fbbf24";
-    box.appendChild(row);
+    (function(idx){
+      var it = items[idx], row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.15rem 0;border-bottom:1px solid rgba(51,65,85,0.4);";
+      if (it.duplicate_of) row.style.color = "#fbbf24";
+      var lbl = document.createElement("span");
+      var kb = Math.max(1, Math.round(it.size_bytes / 1024));
+      lbl.textContent = (idx + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "..." + (it.duplicate_of ? " [DUPLICATE]" : "");
+      var rm = document.createElement("button"); rm.type = "button"; rm.textContent = "\u00d7"; rm.title = "Remove file from list";
+      rm.style.cssText = "padding:0 0.4rem;border:1px solid #475569;border-radius:4px;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;";
+      rm.onclick = function(){ window.smRemoveFileAt(idx); };
+      row.appendChild(lbl); row.appendChild(rm); box.appendChild(row);
+    })(i);
   }
 };
 window.smProcessEntries = async function(entries) {
