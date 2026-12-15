@@ -25,12 +25,16 @@ https://github.com/fieryglimmer/ai-project-mark-spec
     <span class="pg-pill" style="font-size:0.8rem;padding:0.2rem 0.6rem;border-radius:999px;background:#064e3b;color:#6ee7b7;">Free &bull; 100% Local on Your Device</span>
   </div>
   <div style="padding:1.4rem 1.5rem 1.6rem 1.5rem;"><p style="color:#cbd5e1;font-size:0.95rem;margin-top:0;">Attach tamper-evident proof of authorship and a machine-readable <code>--do-not-train</code> tag (EU AI Act Art. 50 &amp; 53) to any file or commit. Nothing is ever uploaded.</p>
+  <label id="sm-attest-box" style="display:flex;align-items:flex-start;gap:0.65rem;margin:0 0 1.1rem 0;padding:0.9rem 1rem;border-radius:10px;border:1.5px solid #f59e0b;background:rgba(245,158,11,0.12);font-size:0.86rem;line-height:1.45;cursor:pointer;">
+    <input id="pg-attest" type="checkbox" onchange="window.onAttestToggle(this)" style="margin-top:0.25rem;transform:scale(1.2);cursor:pointer;">
+    <span><strong style="color:#fbbf24;">Step 1 (Required Legal Declaration):</strong> I declare under penalty of law that I am the original creator or authorized rights holder of this work. <strong>Warning:</strong> Knowingly providing false Copyright Management Information (<code>17 U.S.C. &sect; 1202(a)</code>) or submitting fraudulent ownership claims is a violation of federal law and exposes the signer to statutory damages and criminal prosecution.</span>
+  </label>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.75rem;margin:1rem 0;">
     <label style="font-size:0.85rem;color:#94a3b8;">Declared Legal Name, Studio, or Handle
-      <input id="pg-did" value="creator.example" oninput="window.inspectExistingSmMark()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+      <input id="pg-did" autocomplete="off" value="creator.example" oninput="window.inspectExistingSmMark()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
     </label>
     <label style="font-size:0.85rem;color:#94a3b8;">Contact / IPI / ORCID (Optional)
-      <input id="pg-contact" placeholder="artist@domain.com or IPI/ORCID" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+      <input id="pg-contact" autocomplete="off" placeholder="artist@domain.com or IPI/ORCID" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
     </label>
     <label style="font-size:0.85rem;color:#94a3b8;">How Was This Made?
       <select id="pg-mode" onchange="window.onPgModeChange()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
@@ -70,10 +74,10 @@ https://github.com/fieryglimmer/ai-project-mark-spec
       </div>
     </label>
   </div>
-  <div id="sm-dropzone" ondragover="event.preventDefault();this.style.borderColor='#10b981';this.style.background='rgba(16,185,129,0.08)';" ondragleave="this.style.borderColor='#38bdf8';this.style.background='rgba(15,23,42,0.85)';" ondrop="window.smHandleDrop(event)" style="margin-bottom:1.1rem;padding:1.6rem 1.25rem;border-radius:12px;border:2px dashed #38bdf8;background:rgba(15,23,42,0.85);text-align:center;transition:all 0.15s ease;">
+  <div id="sm-dropzone" data-locked="1" ondragover="event.preventDefault();this.style.borderColor='#10b981';this.style.background='rgba(16,185,129,0.08)';" ondragleave="this.style.borderColor='#38bdf8';this.style.background='rgba(15,23,42,0.85)';" ondrop="window.smHandleDrop(event)" style="margin-bottom:1.1rem;padding:1.6rem 1.25rem;border-radius:12px;border:2px dashed #38bdf8;background:rgba(15,23,42,0.85);text-align:center;transition:all 0.15s ease;opacity:0.45;pointer-events:none;">
     <div style="font-size:1.75rem;margin-bottom:0.35rem;">&#128193;</div>
     <div style="font-size:1.05rem;font-weight:700;color:#f8fafc;">Drop a Folder or Files Anywhere Here</div>
-    <div style="font-size:0.84rem;color:#94a3b8;margin:0.3rem auto 0.85rem auto;max-width:480px;">100% local on your device &mdash; any file type (.kra, .wav, .psd, .pdf, code). Or select files manually:</div>
+    <div style="font-size:0.84rem;color:#94a3b8;margin:0.3rem auto 0.85rem auto;max-width:480px;">100% local on your device &mdash; sign raw source masters (.kra, .wav stems, .psd, code) before sharing public exports to establish earliest timestamped possession. Or select files manually:</div>
     <div style="display:inline-flex;align-items:center;gap:0.6rem;flex-wrap:wrap;justify-content:center;">
       <label style="padding:0.5rem 1rem;border-radius:8px;background:#0284c7;color:#fff;font-size:0.86rem;font-weight:600;cursor:pointer;">Choose Files (Ctrl+A in Folder)<input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="display:none;"></label>
       <button id="sm-cancel-btn" type="button" onclick="window.smCancelHash()" style="display:none;padding:0.5rem 0.9rem;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.18);color:#fca5a5;cursor:pointer;font-size:0.84rem;font-weight:600;">Cancel Hashing</button>
@@ -82,10 +86,7 @@ https://github.com/fieryglimmer/ai-project-mark-spec
     <div id="sm-prewrite-out" style="text-align:left;margin-top:1rem;padding:0.55rem 0.8rem;border-radius:6px;background:#020617;font-size:0.82rem;border-left:4px solid #38bdf8;">Ready — drop a folder/files above or click Choose Files.</div>
     <div id="sm-file-list" style="display:none;text-align:left;margin-top:0.5rem;max-height:150px;overflow-y:auto;padding:0.55rem 0.8rem;border-radius:6px;background:#020617;border:1px solid #334155;font-family:monospace;font-size:0.78rem;color:#cbd5e1;"></div>
   </div>
-  <label id="sm-attest-box" style="display:flex;align-items:flex-start;gap:0.6rem;margin:0.85rem 0;padding:0.8rem 1rem;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,0.1);font-size:0.86rem;cursor:pointer;">
-    <input id="pg-attest" type="checkbox" onchange="window.onAttestToggle(this)" style="margin-top:0.2rem;transform:scale(1.15);cursor:pointer;">
-    <span><strong>Step 2 (Required):</strong> I confirm that I am the original creator or authorized rights holder of this work, and I understand this declaration is cryptographically signed under my key.</span>
-  </label>
+
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
     <button type="button" onclick="smSign()" style="padding:0.65rem 1.25rem;border:none;border-radius:8px;background:#10b981;color:#052e16;font-size:0.9rem;font-weight:700;cursor:pointer;">Step 3: Sign &amp; Create Proof</button>
     <button type="button" onclick="smDownload()" style="padding:0.65rem 1.1rem;border:1px solid #6ee7b7;border-radius:8px;background:rgba(16,185,129,0.08);color:#6ee7b7;font-size:0.88rem;font-weight:600;cursor:pointer;">Download Proof (.json)</button>
@@ -186,7 +187,7 @@ window.smWalkEntry = function(entry, prefix, out) {
 };
 document.addEventListener("dragover", function(e) { e.preventDefault(); });
 document.addEventListener("drop", function(e) { if (window.smHandleDrop) window.smHandleDrop(e); });
-window.smHandleDrop = async function(ev) {
+window.smHandleDrop = async function(ev) { if (!(document.getElementById("pg-attest")||{}).checked) { ev.preventDefault(); alert("Check Step 1 (Required Legal Declaration) first."); return; }
   ev.preventDefault();
   var dz = document.getElementById("sm-dropzone"); if (dz) dz.style.borderColor = "#38bdf8";
   var po = document.getElementById("sm-prewrite-out");
@@ -277,14 +278,28 @@ window.smRenderProofCard = function(statusText, rows, ok) {
   rows.forEach(function(r) { var d = document.createElement("div"); d.textContent = r; c.appendChild(d); });
 };
 async function smSign() {
+  var modeVal = (document.getElementById("pg-mode") || {}).value || "human-original";
+  if (modeVal !== "git-commit" && (!window.smFileMeta || !window.smFileMeta.length)) {
+    alert("Select or drop at least 1 file in Step 2 before signing."); return;
+  }
+  var rawName = ((document.getElementById("pg-did") || {}).value || "").trim();
+  if (!rawName || rawName === "creator.example") {
+    alert("Enter your real Declared Legal Name, Studio, or Handle before signing."); return;
+  }
   if (!(document.getElementById("pg-attest") || {}).checked) { var o = document.getElementById("pg-out"); if(o){o.style.border="2px solid #f59e0b"; o.textContent="Please check Step 2 (Authorship & Rights Attestation) above before signing.";} return; }
   const lin = window.inspectExistingSmMark(), kp = await window.smGetOrCreateCreatorKey();
   var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = kp.thumbprint;
   const ai = parseInt((document.getElementById("pg-ai") || {}).value || "0", 10), tot = Math.max(1, parseInt((document.getElementById("pg-tot") || {}).value || "100", 10)), signer = (document.getElementById("pg-did") || {}).value || "creator.example", contact = ((document.getElementById("pg-contact") || {}).value || "").trim(), payload = { standard: "org.suitemark.code.provenance/v0.3.3", git_ref: "refs/notes/c2pa", seq: lin.nextSeq, lineage_mode: lin.mode, creator_key_id: kp.thumbprint, human_initiator_did: signer, ...(contact ? { signer_contact: contact } : {}), model_id: (document.getElementById("pg-model") || {}).value || "none (human-authored)", ai_generated_lines: ai, total_committed_lines: tot, training_mining_policy: document.getElementById("pg-policy").value, authorship_attestation: { attested: true, statement: "Original creator or authorized rights holder", signer_id: signer, creator_key_id: kp.thumbprint }, ...(lin.upstream ? { c2pa_ingredients: [{ relationship: lin.mode === "OWNER_SUPERSEDE" ? "parentOf" : "componentOf", upstream_generator: lin.generator, upstream_seq: lin.upstream.seq || 1 }] } : {}), ...(window.smFileMeta ? { artifact_bindings: window.smFileMeta } : {}), timestamp_utc: new Date().toISOString() }, bytes = new TextEncoder().encode(JSON.stringify(payload)), sig = await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"}, kp.privateKey, bytes), sigB64 = btoa(String.fromCharCode(...new Uint8Array(sig))), pubJwk = kp.publicJwk, exportBundle = { status: "SIGNED (C2PA / org.suitemark.code.provenance)", creator_key_id: kp.thumbprint, manifest: payload, public_key_jwk: pubJwk, signature: { alg: "ES256", value: sigB64 } };
   window.smState = { kp, payload, bytes, sig, exportBundle }; window.smLoadedManifest = null; window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark();
-  var kl = document.getElementById("sm-key-id-label"); if(kl) kl.textContent = kp.thumbprint; var ab = document.getElementById("sm-action-banner"); if (ab) { ab.style.display = "block"; ab.textContent = "Signed " + (window.smFileMeta ? window.smFileMeta.length : 0) + " file(s) at " + new Date().toLocaleTimeString() + " under key " + kp.thumbprint + " (seq: " + lin.nextSeq + ") \u2014 ready to download!"; } const outEl = document.getElementById("pg-out"); outEl.style.display = "none"; outEl.style.border = "1px solid #334155"; var rb = document.getElementById("sm-raw-btn"); if (rb) rb.textContent = "Show Raw JSON";  outEl.textContent = JSON.stringify({ status: "SIGNED", creator_key_id: kp.thumbprint, manifest: payload, signature: { alg: "ES256", value: sigB64 } }, null, 2); var fCnt = window.smFileMeta ? window.smFileMeta.length : 0; window.smRenderProofCard("SIGNED & LOCKED (" + (fCnt ? fCnt + " file(s)" : "Commit Metadata") + ")", ["Creator: " + signer + (contact ? " (" + contact + ")" : ""), "Creator Key ID: " + kp.thumbprint + " (ES256 / P-256)", "AI Training Policy: " + payload.training_mining_policy, "Sequence & Lineage: seq " + lin.nextSeq + " (" + lin.mode + ")", "Timestamp (UTC): " + payload.timestamp_utc], true);
+  var kl = document.getElementById("sm-key-id-label"); if(kl) kl.textContent = kp.thumbprint; var ab = document.getElementById("sm-action-banner"); if (ab) { ab.style.display = "block"; ab.textContent = "Signed " + (window.smFileMeta ? window.smFileMeta.length : 0) + " file(s) at " + new Date().toLocaleTimeString() + " under key " + kp.thumbprint + " (seq: " + lin.nextSeq + ") \u2014 ready to download!"; } const outEl = document.getElementById("pg-out"); outEl.style.display = "none"; outEl.style.border = "1px solid #334155"; var rb = document.getElementById("sm-raw-btn"); if (rb) rb.textContent = "Show Raw JSON";  outEl.textContent = JSON.stringify({ status: "SIGNED", creator_key_id: kp.thumbprint, manifest: payload, signature: { alg: "ES256", value: sigB64 } }, null, 2); var fCnt = window.smFileMeta ? window.smFileMeta.length : 0; window.smRenderProofCard("SELF-SIGNED LOCAL PROOF (" + (fCnt ? fCnt + " file(s)" : "Commit Metadata") + ")", ["Claimed Identity (Self-Asserted): " + signer + (contact ? " (" + contact + ")" : ""), "Creator Key ID: " + kp.thumbprint + " (ES256 / P-256)", "AI Training Policy: " + payload.training_mining_policy, "Sequence & Lineage: seq " + lin.nextSeq + " (" + lin.mode + ")", "Timestamp (UTC): " + payload.timestamp_utc, "How to Prove Key Ownership: Publish your Key ID (" + kp.thumbprint + ") on your official website, ORCID, or verified profile so anyone can confirm this key belongs to you."], true);
 }
 async function smVerify(tamper) { if (!window.smState) { await smSign(); if (!window.smState) return; } const checkBytes = tamper ? new TextEncoder().encode(JSON.stringify({...window.smState.payload, human_initiator_did: "tampered.attacker"})) : window.smState.bytes, ok = await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"}, window.smState.kp.publicKey, window.smState.sig, checkBytes), humanBps = Math.round(((window.smState.payload.total_committed_lines - window.smState.payload.ai_generated_lines) / window.smState.payload.total_committed_lines) * 10000), cert = ok ? { validation_results: { activeManifest: { success: [{ code: "claimSignature.insideValidity" }, { code: "claimSignature.validated" }, { code: "assertion.hashedURI.match" }] } }, signature_status: "VALID (ES256 / P-256)", human_oversight_ratio_bps: humanBps, eu_ai_act_classification: humanBps >= 500 ? "Article 50(4) Human-Authored / Reviewed - Compliant" : "Article 50(2) AI-Generated Output - Disclosure Required", training_mining_policy: window.smState.payload.training_mining_policy } : { validation_results: { activeManifest: { failure: [{ code: "claimSignature.mismatch", explanation: "ES256 signature verification failed after payload modification" }] } }, signature_status: "INVALID - SIMULATED TAMPER DETECTED (ES256 caught unauthorized edit)", eu_ai_act_classification: "REJECTED" }, outEl = document.getElementById("pg-out"); outEl.style.border = ok ? "2px solid #10b981" : "2px solid #ef4444"; outEl.textContent = JSON.stringify(cert, null, 2); window.smRenderProofCard(cert.signature_status, ["Classification: " + cert.eu_ai_act_classification, "Human Oversight Ratio: " + (cert.human_oversight_ratio_bps ? (cert.human_oversight_ratio_bps / 100) + "%" : "N/A"), "Policy: " + (cert.training_mining_policy || "REJECTED")], ok); }
+(function(){
+  try {
+    var s = JSON.parse(sessionStorage.getItem("suitemark_session_key_v1") || "null");
+    if (s && s.primary_name && window.smApplyBoundIdentity) window.smApplyBoundIdentity(s);
+  } catch(e) {}
+})();
 </script>
 <footer>
       <div>
@@ -339,7 +354,13 @@ async function smVerify(tamper) { if (!window.smState) { await smSign(); if (!wi
       });
       updateSmAssessment();
     })();
-  </script>
+  (function(){
+  try {
+    var s = JSON.parse(sessionStorage.getItem("suitemark_session_key_v1") || "null");
+    if (s && s.primary_name && window.smApplyBoundIdentity) window.smApplyBoundIdentity(s);
+  } catch(e) {}
+})();
+</script>
   </div></section>
 <section id="anti-gaming-simulator" style="max-width:860px;margin:2.5rem auto;padding:1.5rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;">
   <h2 style="margin-top:0;font-size:1.35rem;">Anti-Gaming &amp; Key-Continuity Verifier Demo</h2>
@@ -360,7 +381,13 @@ async function smVerify(tamper) { if (!window.smState) { await smSign(); if (!wi
       var el = document.getElementById('sm-sim-out'); if(el) el.textContent = d[m];
     };
     window.runSmSim('hijack');
-  </script>
+  (function(){
+  try {
+    var s = JSON.parse(sessionStorage.getItem("suitemark_session_key_v1") || "null");
+    if (s && s.primary_name && window.smApplyBoundIdentity) window.smApplyBoundIdentity(s);
+  } catch(e) {}
+})();
+</script>
   </div></section>
 <section id="pqc-profile-selector" style="max-width:860px;margin:2.5rem auto;padding:1.5rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;">
   <h2 style="margin-top:0;font-size:1.35rem;">Post-Quantum &amp; Hybrid Crypto-Agility Selector</h2>
@@ -383,7 +410,13 @@ async function smVerify(tamper) { if (!window.smState) { await smSign(); if (!wi
       var el = document.getElementById('sm-pqc-out'); if(el) el.textContent = m[p];
     };
     window.setSmPqc('hybrid');
-  </script>
+  (function(){
+  try {
+    var s = JSON.parse(sessionStorage.getItem("suitemark_session_key_v1") || "null");
+    if (s && s.primary_name && window.smApplyBoundIdentity) window.smApplyBoundIdentity(s);
+  } catch(e) {}
+})();
+</script>
   </div></section>
 <section id="rfc3161-tsa-demo" style="max-width:860px;margin:2.5rem auto;padding:1.5rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;">
   <h2 style="margin-top:0;font-size:1.35rem;">RFC 3161 Trusted Time-Stamping Services (<code>sigTst.tstTokens</code>)</h2>
@@ -404,7 +437,13 @@ async function smVerify(tamper) { if (!window.smState) { await smSign(); if (!wi
       var el = document.getElementById('sm-tsa-out'); if(el) el.textContent = d[m];
     };
     window.setSmTsa('cose');
-  </script>
+  (function(){
+  try {
+    var s = JSON.parse(sessionStorage.getItem("suitemark_session_key_v1") || "null");
+    if (s && s.primary_name && window.smApplyBoundIdentity) window.smApplyBoundIdentity(s);
+  } catch(e) {}
+})();
+</script>
   </div></section>
 </body>
 </html>
