@@ -247,7 +247,7 @@ window.smDownloadKey = async function() {
   var backup = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY. SuiteMark cannot recover this file if lost.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", signer_contact: (document.getElementById("pg-contact") || {}).value || "", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
-  a.download = "PRIVATE-SIGNING-KEY-DO-NOT-SHARE-" + k.thumbprint + ".suitemark-key.json";
+  var slug = ((document.getElementById("pg-did")||{}).value||"creator").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"") || "creator"; a.download = "PRIVATE-SIGNING-KEY-DO-NOT-SHARE-" + slug + "-" + k.thumbprint + ".suitemark-key.json";
   document.body.appendChild(a); a.click(); a.remove();
 };
 window.smImportKey = async function(input) {
