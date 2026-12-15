@@ -144,3 +144,19 @@ fn run_verify() -> Result<()> {
     println!("\n=== Audit Summary ===\n  Commits Inspected:      {}\n  Verified C2PA Marks:    {}\n  Total Verified Compute: {} micros\n  Attribution Lines:      {} AI / {} Total", commits.len(), ver, micros, ai, tot);
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_read_git_note_returns_none_on_missing_note() {
+        assert!(read_git_note("0000000000000000000000000000000000000000").is_none());
+    }
+
+    #[test]
+    fn test_list_commits_rejects_invalid_range() {
+        let res = list_commits("deadbeef0000..cafebabe0000");
+        assert!(res.is_err());
+    }
+}
