@@ -74,7 +74,7 @@ https://github.com/fieryglimmer/ai-project-mark-spec
       </div>
     </label>
   </div>
-  <div id="sm-dropzone" data-locked="1" ondragover="event.preventDefault();this.style.borderColor='#10b981';this.style.background='rgba(16,185,129,0.08)';" ondragleave="this.style.borderColor='#38bdf8';this.style.background='rgba(15,23,42,0.85)';" ondrop="window.smHandleDrop(event)" style="margin-bottom:1.1rem;padding:1.6rem 1.25rem;border-radius:12px;border:2px dashed #38bdf8;background:rgba(15,23,42,0.85);text-align:center;transition:all 0.15s ease;opacity:0.45;pointer-events:none;">
+  <div id="sm-dropzone" ondragover="event.preventDefault();this.style.borderColor='#10b981';this.style.background='rgba(16,185,129,0.08)';" ondragleave="this.style.borderColor='#38bdf8';this.style.background='rgba(15,23,42,0.85)';" ondrop="window.smHandleDrop(event)" style="margin-bottom:1.1rem;padding:1.6rem 1.25rem;border-radius:12px;border:2px dashed #38bdf8;background:rgba(15,23,42,0.85);text-align:center;transition:all 0.15s ease;">
     <div style="font-size:1.75rem;margin-bottom:0.35rem;">&#128193;</div>
     <div style="font-size:1.05rem;font-weight:700;color:#f8fafc;">Drop a Folder or Files Anywhere Here</div>
     <div style="font-size:0.84rem;color:#94a3b8;margin:0.3rem auto 0.85rem auto;max-width:480px;">100% local on your device &mdash; sign raw source masters (.kra, .wav stems, .psd, code) before sharing public exports to establish earliest timestamped possession. Or select files manually:</div>
@@ -190,7 +190,7 @@ window.smWalkEntry = function(entry, prefix, out) {
 };
 document.addEventListener("dragover", function(e) { e.preventDefault(); });
 document.addEventListener("drop", function(e) { if (window.smHandleDrop) window.smHandleDrop(e); });
-window.smHandleDrop = async function(ev) { if (!(document.getElementById("pg-attest")||{}).checked) { ev.preventDefault(); alert("Check Step 1 (Required Legal Declaration) first."); return; }
+window.smHandleDrop = async function(ev) { 
   ev.preventDefault();
   var dz = document.getElementById("sm-dropzone"); if (dz) dz.style.borderColor = "#38bdf8";
   var po = document.getElementById("sm-prewrite-out");
