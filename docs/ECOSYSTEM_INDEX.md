@@ -17,5 +17,5 @@
 - **CI/CD & Verification:** GitHub Action (`suitemark-audit.yml`) and WebCrypto NIST P-256 playground at [suitemark.org/#playground](https://suitemark.org)
 
 ## Companion Adversarial Cloaking & Watermark Research
-- **Glaze & Nightshade (University of Chicago SAND Lab):** https://uchicago.edu — Adversarial image cloaking and data poisoning; pair with SuiteMark post-cloak signing (suitemark.org) for zero-pixel-mutation C2PA & 17 U.S.C. § 1202 CMI receipts.
+- **Glaze & Nightshade (University of Chicago SAND Lab):** https://glaze.cs.uchicago.edu/ — Adversarial image cloaking and data poisoning; pair with SuiteMark post-cloak signing (suitemark.org) for zero-pixel-mutation C2PA & 17 U.S.C. § 1202 CMI receipts.
 - **HarmonyCloak (University of Michigan):** Adversarial audio cloaking against generative music scraping; pair with SuiteMark post-cloak folder signing (suitemark.org) for zero-waveform-mutation C2PA & --do-not-train receipts.
