@@ -103,6 +103,9 @@ https://github.com/fieryglimmer/ai-project-mark-spec
     </div>
     <pre id="pg-out" style="display:none;margin:0;padding:0.85rem;border-radius:6px;background:#020617;color:#e2e8f0;font-size:0.78rem;max-height:220px;overflow:auto;white-space:pre-wrap;"></pre>
   </details>
+  <div style="margin-bottom:0.85rem;padding:0.7rem 0.9rem;border-radius:8px;border:1px solid #334155;background:rgba(15,23,42,0.75);font-size:0.79rem;color:#94a3b8;line-height:1.45;">
+    <strong style="color:#cbd5e1;">Cryptographic Reality Check:</strong> A local signature does <strong>not</strong> prove legal authorship on its own&mdash;it proves <strong>first-attached timestamped key possession</strong> (which key signed which exact bytes, and when). Sign your raw source masters (<code>.kra</code>, <code>.wav</code> stems, <code>.psd</code>) <em>before</em> publishing exports. Later signatures under a different key preserve earlier manifests read-only and flag the key change; false rights claims carry zero legal validity under EU AI Act Art. 53(1)(c) and violate <code>17 U.S.C. &sect; 1202(a)</code>.
+  </div>
   <p style="margin-top:0.85rem;font-size:0.83rem;color:#cbd5e1;"><strong>Recommended Cloaking Companions (Apply First, Then Sign Above):</strong> Pair SuiteMark with <a href="https://glaze.cs.uchicago.edu/" target="_blank" rel="noopener" style="color:#38bdf8;">Glaze &amp; Nightshade (UChicago SAND Lab)</a> for images or <a href="https://arxiv.org/abs/2408.13406" target="_blank" rel="noopener" style="color:#38bdf8;">HarmonyCloak (University of Michigan)</a> for audio&mdash;then sign the cloaked folder above without altering a single pixel or audio sample to prove removal after notice.</p><p style="margin-top:0.55rem;font-size:0.85rem;color:#94a3b8;">Need CLI, MCP, JSON Schemas, or EU AI Act Calculators? <a href="/dev-docs.html" style="color:#38bdf8;font-weight:600;">Open Development &amp; Inspection &rarr;</a></p>
   </div></section>
     <footer>
@@ -137,7 +140,7 @@ window.smRenderFileList = function(items) {
   for (var i = 0; i < items.length; i++) {
     var it = items[i], row = document.createElement("div");
     var kb = Math.max(1, Math.round(it.size_bytes / 1024));
-    row.textContent = (i + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "...";
+    row.textContent = (i + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "..." + (it.duplicate_of ? " [EXACT DUPLICATE OF " + it.duplicate_of + "]" : ""); if (it.duplicate_of) row.style.color = "#fbbf24";
     box.appendChild(row);
   }
 };
@@ -158,7 +161,7 @@ window.smProcessEntries = async function(entries) {
     if (found && !window.smLoadedManifest) window.smLoadedManifest = found;
     items.push({ filename: rel, mime_type: f.type || "application/octet-stream", size_bytes: f.size, sha256: hex, embedded_c2pa_detected: !!found });
   }
-  window.smBusy = false; window.smSetButtons(items.length ? "ready" : "idle"); window.smFileMeta = items; window.smRenderFileList(items); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark();
+  var seen = {}; items.forEach(function(it){ if (seen[it.sha256]) { it.duplicate_of = seen[it.sha256]; } else { seen[it.sha256] = it.filename; } }); window.smBusy = false; window.smSetButtons(items.length ? "ready" : "idle"); window.smFileMeta = items; window.smRenderFileList(items); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark();
   
 };
 window.smWalkDir = async function(dirHandle, prefix, out) {

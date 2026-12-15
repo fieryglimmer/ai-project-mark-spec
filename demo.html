@@ -22,18 +22,22 @@
     <span class="pill">Free &bull; Zero Install &bull; 100% Local Browser Signing (v0.3.3)</span>
     <h1>Sign Files &amp; Prove Authorship in Your Browser</h1>
     <p class="lead">Select any local file (image, audio, video, manuscript, dataset, or archive) or enter commit metadata below. Your file is hashed locally via WebCrypto NIST P-256 and never leaves your device.</p>
-    <section id="playground" style="max-width:860px;margin:3rem auto;padding:1.75rem;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#f8fafc;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+    <section id="playground" style="max-width:880px;margin:3rem auto;padding:0;border:2px solid #38bdf8;border-radius:16px;background:linear-gradient(180deg,#0f172a 0%,#020617 100%);box-shadow:0 18px 42px rgba(2,132,199,0.22);color:#f8fafc;overflow:hidden;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;padding:1rem 1.5rem;background:#1e293b;border-bottom:1px solid #334155;">
     <h2 style="margin:0;font-size:1.35rem;color:#38bdf8;">Sign Your Work &amp; Protect It From AI Training</h2>
     <span class="pg-pill" style="font-size:0.8rem;padding:0.2rem 0.6rem;border-radius:999px;background:#064e3b;color:#6ee7b7;">Free &bull; 100% Local on Your Device</span>
   </div>
-  <p style="color:#cbd5e1;font-size:0.95rem;margin-top:0.6rem;">Attach tamper-evident proof of authorship and a machine-readable <code>--do-not-train</code> tag (EU AI Act Art. 50 &amp; 53) to any file or commit. Nothing is ever uploaded.</p>
+  <div style="padding:1.4rem 1.5rem 1.6rem 1.5rem;"><p style="color:#cbd5e1;font-size:0.95rem;margin-top:0;">Attach tamper-evident proof of authorship and a machine-readable <code>--do-not-train</code> tag (EU AI Act Art. 50 &amp; 53) to any file or commit. Nothing is ever uploaded.</p>
+  <label id="sm-attest-box" style="display:flex;align-items:flex-start;gap:0.65rem;margin:0 0 1.1rem 0;padding:0.9rem 1rem;border-radius:10px;border:1.5px solid #f59e0b;background:rgba(245,158,11,0.12);font-size:0.86rem;line-height:1.45;cursor:pointer;">
+    <input id="pg-attest" type="checkbox" onchange="window.onAttestToggle(this)" style="margin-top:0.25rem;transform:scale(1.2);cursor:pointer;">
+    <span><strong style="color:#fbbf24;">Step 1 (Required Legal Declaration):</strong> I declare under penalty of law that I am the original creator or authorized rights holder of this work. <strong>Warning:</strong> Knowingly providing false Copyright Management Information (<code>17 U.S.C. &sect; 1202(a)</code>) or submitting fraudulent ownership claims is a violation of federal law and exposes the signer to statutory damages and criminal prosecution.</span>
+  </label>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.75rem;margin:1rem 0;">
-    <label style="font-size:0.85rem;color:#94a3b8;">Your Name, Website, or Handle
-      <input id="pg-did" value="creator.example" oninput="window.inspectExistingSmMark()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+    <label style="font-size:0.85rem;color:#94a3b8;">Declared Legal Name, Studio, or Handle
+      <input id="pg-did" autocomplete="off" value="creator.example" oninput="window.inspectExistingSmMark()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
     </label>
     <label style="font-size:0.85rem;color:#94a3b8;">Contact / IPI / ORCID (Optional)
-      <input id="pg-contact" placeholder="artist@domain.com or IPI/ORCID" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
+      <input id="pg-contact" autocomplete="off" placeholder="artist@domain.com or IPI/ORCID" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
     </label>
     <label style="font-size:0.85rem;color:#94a3b8;">How Was This Made?
       <select id="pg-mode" onchange="window.onPgModeChange()" style="width:100%;margin-top:0.25rem;padding:0.5rem;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;">
@@ -73,38 +77,64 @@
       </div>
     </label>
   </div>
-  <div id="sm-dropzone" ondragover="event.preventDefault();this.style.borderColor='#10b981';" ondragleave="this.style.borderColor='#38bdf8';" ondrop="window.smHandleDrop(event)" class="pg-file-box" style="margin-bottom:0.85rem;padding:0.9rem 1rem;border-radius:8px;border:1.5px dashed #38bdf8;background:#0f172a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
-    <div style="flex:1;min-width:220px;">
-      <strong style="font-size:0.92rem;">Step 1: Drag &amp; Drop Any Folder or Files Onto This Box (Recommended &mdash; No Browser Upload Prompt)</strong><br/>
-      <span style="font-size:0.82rem;color:#94a3b8;">Any file extension (.kra, .wav, .flac, .psd, .mp4, .pdf, code) &mdash; 100% local on your device. <em>Note: OS folder pickers hide individual files until selected, and browsers say &ldquo;Upload N files?&rdquo; to grant local read access (0 bytes ever leave your device).</em></span>
+  <div id="sm-dropzone" data-locked="1" ondragover="event.preventDefault();this.style.borderColor='#10b981';this.style.background='rgba(16,185,129,0.08)';" ondragleave="this.style.borderColor='#38bdf8';this.style.background='rgba(15,23,42,0.85)';" ondrop="window.smHandleDrop(event)" style="margin-bottom:1.1rem;padding:1.6rem 1.25rem;border-radius:12px;border:2px dashed #38bdf8;background:rgba(15,23,42,0.85);text-align:center;transition:all 0.15s ease;opacity:0.45;pointer-events:none;">
+    <div style="font-size:1.75rem;margin-bottom:0.35rem;">&#128193;</div>
+    <div style="font-size:1.05rem;font-weight:700;color:#f8fafc;">Drop a Folder or Files Anywhere Here</div>
+    <div style="font-size:0.84rem;color:#94a3b8;margin:0.3rem auto 0.85rem auto;max-width:480px;">100% local on your device &mdash; sign raw source masters (.kra, .wav stems, .psd, code) before sharing public exports to establish earliest timestamped possession. Or select files manually:</div>
+    <div style="display:inline-flex;align-items:center;gap:0.6rem;flex-wrap:wrap;justify-content:center;">
+      <label style="padding:0.5rem 1rem;border-radius:8px;background:#0284c7;color:#fff;font-size:0.86rem;font-weight:600;cursor:pointer;">Choose Files (Ctrl+A in Folder)<input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="display:none;"></label>
+      <button id="sm-cancel-btn" type="button" onclick="window.smCancelHash()" style="display:none;padding:0.5rem 0.9rem;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.18);color:#fca5a5;cursor:pointer;font-size:0.84rem;font-weight:600;">Cancel Hashing</button>
+      <button id="sm-clear-btn" type="button" onclick="window.resetSmTarget()" style="display:none;padding:0.5rem 0.85rem;border-radius:8px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.84rem;">Clear Workspace</button>
     </div>
-    <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-      <input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="font-size:0.85rem;cursor:pointer;"><button type="button" onclick="window.smPickFolder()" style="padding:0.4rem 0.75rem;border:1px solid #38bdf8;border-radius:6px;background:#0284c7;color:#fff;font-size:0.82rem;font-weight:600;cursor:pointer;">Browse Folder (OS Dialog)</button><input id="pg-folder" type="file" webkitdirectory directory multiple onchange="smHashFile(this)" style="display:none;">
-      <button type="button" onclick="window.resetSmTarget()" style="padding:0.35rem 0.65rem;border-radius:6px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.8rem;">Clear</button>
+    <div id="sm-prewrite-out" style="text-align:left;margin-top:1rem;padding:0.55rem 0.8rem;border-radius:6px;background:#020617;font-size:0.82rem;border-left:4px solid #38bdf8;">Ready — drop a folder/files above or click Choose Files.</div>
+    <div id="sm-file-list" style="display:none;text-align:left;margin-top:0.5rem;max-height:150px;overflow-y:auto;padding:0.55rem 0.8rem;border-radius:6px;background:#020617;border:1px solid #334155;font-family:monospace;font-size:0.78rem;color:#cbd5e1;"></div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
+    <button type="button" onclick="smSign()" style="padding:0.65rem 1.25rem;border:none;border-radius:8px;background:#10b981;color:#052e16;font-size:0.9rem;font-weight:700;cursor:pointer;">Step 3: Sign &amp; Create Proof</button>
+    <button type="button" onclick="smDownload()" style="padding:0.65rem 1.1rem;border:1px solid #6ee7b7;border-radius:8px;background:rgba(16,185,129,0.08);color:#6ee7b7;font-size:0.88rem;font-weight:600;cursor:pointer;">Download Proof (.json)</button>
+    <span style="margin-left:auto;display:inline-flex;align-items:center;gap:0.45rem;font-size:0.78rem;color:#fde68a;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.4);padding:0.35rem 0.65rem;border-radius:6px;" title="Zero-custody key stored locally in your browser. Save a backup copy — SuiteMark cannot recover lost keys.">Key: <strong id="sm-key-id-label">local</strong> <button type="button" onclick="window.smDownloadKey()" style="padding:0.15rem 0.45rem;border:1px solid #fbbf24;border-radius:4px;background:transparent;color:#fcd34d;font-size:0.74rem;cursor:pointer;">Save Key</button><label style="padding:0.15rem 0.45rem;border:1px solid #94a3b8;border-radius:4px;color:#cbd5e1;font-size:0.74rem;cursor:pointer;">Load Key<input type="file" accept=".json" onchange="window.smImportKey(this)" style="display:none;"></label></span>
+  </div>
+  <div id="sm-action-banner" style="display:none;margin-bottom:0.65rem;padding:0.6rem 0.85rem;border-radius:8px;border:1px solid #10b981;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:0.85rem;font-weight:600;"></div>
+  <div id="sm-proof-card" style="display:none;margin-bottom:0.75rem;padding:0.85rem 1rem;border-radius:8px;border:1px solid #334155;background:#020617;font-size:0.84rem;color:#e2e8f0;line-height:1.55;"></div>
+  <details style="margin-bottom:0.75rem;border:1px solid #334155;border-radius:8px;padding:0.5rem 0.85rem;background:rgba(15,23,42,0.6);">
+    <summary style="cursor:pointer;font-size:0.82rem;color:#94a3b8;font-weight:600;">Audit &amp; Developer Tools (Verify, Tamper Test, Raw JSON)</summary>
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.65rem 0;">
+      <button type="button" onclick="smVerify(false)" style="padding:0.45rem 0.85rem;border:none;border-radius:6px;background:#38bdf8;color:#082f49;font-size:0.8rem;font-weight:700;cursor:pointer;">Verify Compliance</button>
+      <button type="button" onclick="smVerify(true)" style="padding:0.45rem 0.85rem;border:1px solid #f87171;border-radius:6px;background:transparent;color:#fca5a5;font-size:0.8rem;font-weight:600;cursor:pointer;">Simulate Tamper Attack</button>
+      <button id="sm-raw-btn" type="button" onclick="window.smToggleRawJson()" style="padding:0.45rem 0.85rem;border:1px solid #475569;border-radius:6px;background:transparent;color:#94a3b8;font-size:0.8rem;font-weight:600;cursor:pointer;">Show Raw JSON</button>
     </div>
-    <div id="sm-prewrite-out" style="width:100%;margin-top:0.35rem;padding:0.55rem 0.75rem;border-radius:6px;background:#020617;font-size:0.8rem;border-left:4px solid #38bdf8;">Ready &mdash; select file(s) above (or sign commit metadata directly). Prior C2PA marks are preserved automatically.</div><div id="sm-file-list" style="display:none;width:100%;max-height:150px;overflow-y:auto;padding:0.5rem 0.75rem;border-radius:6px;background:#020617;border:1px solid #334155;font-family:monospace;font-size:0.78rem;color:#cbd5e1;"></div>
+    <pre id="pg-out" style="display:none;margin:0;padding:0.85rem;border-radius:6px;background:#020617;color:#e2e8f0;font-size:0.78rem;max-height:220px;overflow:auto;white-space:pre-wrap;"></pre>
+  </details>
+  <div style="margin-bottom:0.85rem;padding:0.7rem 0.9rem;border-radius:8px;border:1px solid #334155;background:rgba(15,23,42,0.75);font-size:0.79rem;color:#94a3b8;line-height:1.45;">
+    <strong style="color:#cbd5e1;">Cryptographic Reality Check:</strong> A local signature does <strong>not</strong> prove legal authorship on its own&mdash;it proves <strong>first-attached timestamped key possession</strong> (which key signed which exact bytes, and when). Sign your raw source masters (<code>.kra</code>, <code>.wav</code> stems, <code>.psd</code>) <em>before</em> publishing exports. Later signatures under a different key preserve earlier manifests read-only and flag the key change; false rights claims carry zero legal validity under EU AI Act Art. 53(1)(c) and violate <code>17 U.S.C. &sect; 1202(a)</code>.
   </div>
-  <label id="sm-attest-box" style="display:flex;align-items:flex-start;gap:0.6rem;margin:0.85rem 0;padding:0.8rem 1rem;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,0.1);font-size:0.86rem;cursor:pointer;">
-    <input id="pg-attest" type="checkbox" onchange="window.onAttestToggle(this)" style="margin-top:0.2rem;transform:scale(1.15);cursor:pointer;">
-    <span><strong>Step 2 (Required):</strong> I confirm that I am the original creator or authorized rights holder of this work, and I understand this declaration is cryptographically signed under my key.</span>
-  </label>
-  <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:1rem;">
-    <button type="button" onclick="smSign()" style="padding:0.6rem 1.15rem;border:none;border-radius:6px;background:#10b981;color:#052e16;font-weight:700;cursor:pointer;">Step 3: Sign &amp; Create Proof</button>
-    <button type="button" onclick="smDownload()" style="padding:0.6rem 1rem;border:1px solid #6ee7b7;border-radius:6px;background:transparent;color:#6ee7b7;font-weight:600;cursor:pointer;">Download Proof (.json)</button><button type="button" onclick="window.smDownloadKey()" style="padding:0.6rem 1rem;border:1px solid #fbbf24;border-radius:6px;background:transparent;color:#fcd34d;font-weight:600;cursor:pointer;">Download Creator Key</button><label style="padding:0.6rem 0.9rem;border:1px solid #94a3b8;border-radius:6px;background:transparent;color:#cbd5e1;font-size:0.84rem;font-weight:600;cursor:pointer;">Import Key<input type="file" accept=".json" onchange="window.smImportKey(this)" style="display:none;"></label>
-    <button type="button" onclick="smVerify(false)" style="padding:0.6rem 1rem;border:none;border-radius:6px;background:#38bdf8;color:#082f49;font-weight:700;cursor:pointer;">Verify Compliance</button>
-    <button type="button" onclick="smVerify(true)" style="padding:0.6rem 1rem;border:1px solid #f87171;border-radius:6px;background:transparent;color:#fca5a5;font-weight:600;cursor:pointer;">Simulate Tamper Attack</button>
+  <p style="margin-top:0.85rem;font-size:0.83rem;color:#cbd5e1;"><strong>Recommended Cloaking Companions (Apply First, Then Sign Above):</strong> Pair SuiteMark with <a href="https://glaze.cs.uchicago.edu/" target="_blank" rel="noopener" style="color:#38bdf8;">Glaze &amp; Nightshade (UChicago SAND Lab)</a> for images or <a href="https://arxiv.org/abs/2408.13406" target="_blank" rel="noopener" style="color:#38bdf8;">HarmonyCloak (University of Michigan)</a> for audio&mdash;then sign the cloaked folder above without altering a single pixel or audio sample to prove removal after notice.</p><p style="margin-top:0.55rem;font-size:0.85rem;color:#94a3b8;">Need CLI, MCP, JSON Schemas, or EU AI Act Calculators? <a href="/dev-docs.html" style="color:#38bdf8;font-weight:600;">Open Development &amp; Inspection &rarr;</a></p>
+  </div></section>
+    <footer>
+      <p>&copy; 2026 SuiteMark Enterprises, LLC &bull; Patent Pending (35 U.S.C. &sect; 287) &bull; SUITEMARK&trade;</p>
+      <p style="font-size:0.8rem;color:#94a3b8;">100% local zero-custody cryptographic provenance (MIT OR Apache-2.0). &bull; <a href="/dev-docs.html">Development &amp; Inspection</a> &bull; <a href="/privacy.html">Privacy</a> &bull; <a href="/terms.html">Terms</a> &bull; <a href="mailto:standards@suitemark.org">standards@suitemark.org</a></p>
+    </footer>
   </div>
-  <div id="sm-key-banner" style="margin-bottom:0.75rem;padding:0.65rem 0.85rem;border-radius:8px;border:1px solid #fbbf24;background:rgba(251,191,36,0.08);font-size:0.81rem;color:#fde68a;"><strong>Zero-Custody Creator Key:</strong> <span id="sm-key-id-label">Generated locally on first sign</span> &mdash; Save <code>suitemark-creator-key.json</code> in your cloud drive or archive folder. SuiteMark never sees or stores your private key and <strong>cannot recover it</strong> if browser data is cleared.</div><pre id="pg-out" style="margin:0;padding:1rem;border-radius:8px;background:#020617;color:#e2e8f0;font-size:0.82rem;overflow-x:auto;white-space:pre-wrap;">Complete Steps 1 &amp; 2 above, then click "Step 3: Sign &amp; Create Proof"...</pre>
-  <p style="margin-top:0.85rem;font-size:0.83rem;color:#cbd5e1;"><strong>Recommended Cloaking Companions (Apply First, Then Sign Above):</strong> Pair SuiteMark with <a href="https://glaze.cs.uchicago.edu/" target="_blank" rel="noopener" style="color:#38bdf8;">Glaze &amp; Nightshade (UChicago SAND Lab)</a> for images or <a href="https://arxiv.org/abs/2408.13406" target="_blank" rel="noopener" style="color:#38bdf8;">HarmonyCloak (University of Michigan)</a> for audio&mdash;then sign the cloaked folder above without altering a single pixel or audio sample to prove removal after notice.</p><p style="margin-top:0.55rem;font-size:0.85rem;color:#94a3b8;">Want automated Git &amp; AI agent signing? <a href="/DEMO_HOW_TO.md" style="color:#6ee7b7;font-weight:600;">See the 60-second CLI &amp; badge setup &rarr;</a></p>
-</section>
 <script>
 window.smState = null; window.smFileMeta = null; window.smLoadedManifest = null;
 window.syncPctToLines = function() { var h = Math.min(100, Math.max(0, parseInt((document.getElementById("pg-human-pct") || {}).value || "75", 10))); var a = document.getElementById("pg-ai"), t = document.getElementById("pg-tot"); if (a && t) { t.value = 100; a.value = 100 - h; } };
 window.onPgModeChange = function() { var m = (document.getElementById("pg-mode") || {}).value || "human-original", b = document.getElementById("pg-ai-details"), p = document.getElementById("pg-pct-wrap"), l = document.getElementById("pg-lines-wrap"), mod = document.getElementById("pg-model"), a = document.getElementById("pg-ai"), t = document.getElementById("pg-tot"); if (m === "human-original") { if(b) b.style.display="none"; if(mod) mod.value="none (human-authored)"; if(a&&t){a.value=0;t.value=100;} } else if (m === "ai-assisted") { if(b) b.style.display="grid"; if(p) p.style.display="block"; if(l) l.style.display="none"; if(mod && mod.value==="none (human-authored)") mod.value="claude-sonnet-4-6"; window.syncPctToLines(); } else { if(b) b.style.display="grid"; if(p) p.style.display="none"; if(l) l.style.display="block"; if(mod && mod.value==="none (human-authored)") mod.value="claude-sonnet-4-6"; } };
-window.onAttestToggle = function(cb) { var box = document.getElementById("sm-attest-box"); if (box) { box.style.borderColor = cb.checked ? "#10b981" : "#f59e0b"; box.style.background = cb.checked ? "rgba(16,185,129,0.12)" : "rgba(245,158,11,0.1)"; } if (cb.checked && window.smFileMeta && window.smFileMeta.length > 0) smSign(); };
-window.resetSmTarget = function() { window.smLoadedManifest = null; window.smState = null; window.smFileMeta = null; var i = document.getElementById("pg-file"); if(i) i.value=""; var f = document.getElementById("pg-folder"); if(f) f.value=""; var f = document.getElementById("pg-folder"); if(f) f.value=""; if (window.smRenderFileList) window.smRenderFileList([]); window.inspectExistingSmMark(); };
+window.onAttestToggle = function(cb) { var box = document.getElementById("sm-attest-box"); if (box) { box.style.borderColor = cb.checked ? "#10b981" : "#f59e0b"; box.style.background = cb.checked ? "rgba(16,185,129,0.12)" : "rgba(245,158,11,0.1)"; }  };
+window.smAbort = false; window.smSetButtons = function(state) {
+  var c1 = document.getElementById("sm-cancel-btn");
+  var c2 = document.getElementById("sm-clear-btn");
+  if (c1) c1.style.display = (state === "busy") ? "inline-block" : "none";
+  if (c2) c2.style.display = (state === "ready") ? "inline-block" : "none";
+};
+window.smCancelHash = function() {
+  window.smAbort = true; window.smBusy = false; window.smSetButtons("idle");
+  var pre = document.getElementById("sm-prewrite-out");
+  if (pre) { pre.style.borderLeft = "4px solid #f59e0b"; pre.textContent = "Hashing cancelled \u2014 no files loaded."; }
+};
+window.resetSmTarget = function() { window.smAbort = true; window.smBusy = false; window.smSetButtons("idle"); window.smLoadedManifest = null; window.smState = null; window.smFileMeta = null; var i = document.getElementById("pg-file"); if(i) i.value=""; var f = document.getElementById("pg-folder"); if(f) f.value=""; var f = document.getElementById("pg-folder"); if(f) f.value=""; if (window.smRenderFileList) window.smRenderFileList([]); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark(); };
 window.smScanFileBytes = function(buf, name) { var u8 = new Uint8Array(buf), head = new TextDecoder("latin1").decode(u8.slice(0, Math.min(u8.byteLength, 262144))); if (name.toLowerCase().endsWith(".json")) { try { var p = JSON.parse(new TextDecoder("utf-8").decode(u8)); return p.manifest || p; } catch(e) { return { error_code: "manifest.inaccessible", error_message: e.message }; } } var labels = []; for (var i = 0; i + 25 < Math.min(u8.length, 262144); i++) { if (u8[i+4]===0x6a && u8[i+5]===0x75 && u8[i+6]===0x6d && u8[i+7]===0x64) { var s = ""; for (var j = i + 25; j < Math.min(u8.length, i + 96) && u8[j] !== 0; j++) s += String.fromCharCode(u8[j]); if (s) labels.push(s); } } if (head.indexOf("org.suitemark.code.provenance") !== -1) return { claim_generator: "SuiteMark (C2PA v2.2 JUMBF)", standard: "org.suitemark.code.provenance", jumbf_boxes: labels }; if (labels.indexOf("c2pa") !== -1 || (head.indexOf("c2pa") !== -1 && head.indexOf("jumb") !== -1)) { var m = head.match(/(Adobe[^\x00-\x1f]{2,32}|Google[^\x00-\x1f]{2,32}|c2patool[^\x00-\x1f]{0,24}|Leica[^\x00-\x1f]{2,24}|Sony[^\x00-\x1f]{2,24})/); return { claim_generator: m ? m[1] : "Generic C2PA v2.x JUMBF Signer", standard: "c2pa.v2", jumbf_boxes: labels }; } return null; };
-window.inspectExistingSmMark = function() { var out = document.getElementById("sm-prewrite-out"), did = (document.getElementById("pg-did") || {}).value || "creator.example", ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null, cnt = window.smFileMeta ? window.smFileMeta.length : 0; if (ex && ex.error_code) { if (out) { out.style.borderLeft = "4px solid #ef4444"; out.textContent = "[" + ex.error_code + "] Malformed manifest file: " + ex.error_message; } return { mode: "ERROR", nextSeq: 1, upstream: null }; } if (!ex) { if(out){out.style.borderLeft="4px solid #38bdf8"; out.textContent = cnt ? ("Selected " + cnt + " file(s) &mdash; ready to create genesis proof (seq: 1).") : "Ready &mdash; select file(s) above (or sign commit metadata directly). Prior C2PA marks are preserved automatically.";} return { mode: "GENESIS", nextSeq: 1, upstream: null }; } var isSm = (ex.standard || "").indexOf("org.suitemark.code.provenance") === 0 || !!ex.human_initiator_did, gen = ex.claim_generator || (isSm ? "SuiteMark (" + (ex.human_initiator_did || "embedded") + ")" : "External C2PA Generator"), same = isSm && ex.human_initiator_did === did, nextSeq = same ? ((ex.seq || 1) + 1) : 1, mode = same ? "OWNER_SUPERSEDE" : "UNIVERSAL_INGREDIENT"; if (out) { out.style.borderLeft = "4px solid #10b981"; out.textContent = "Prior C2PA mark detected (" + gen + ") &mdash; preserved read-only as c2pa.ingredient; new proof attaches as seq: " + nextSeq + "."; } return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen }; };
+window.inspectExistingSmMark = function() { var out = document.getElementById("sm-prewrite-out"), did = (document.getElementById("pg-did") || {}).value || "creator.example", ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null, cnt = window.smFileMeta ? window.smFileMeta.length : 0; if (ex && ex.error_code) { if (out) { out.style.borderLeft = "4px solid #ef4444"; out.textContent = "[" + ex.error_code + "] Malformed manifest file: " + ex.error_message; } return { mode: "ERROR", nextSeq: 1, upstream: null }; } if (!ex) { if(out){out.style.borderLeft="4px solid #38bdf8"; out.textContent = cnt ? ("Selected " + cnt + " file(s) \u2014 ready to create genesis proof (seq: 1).") : "Ready — select file(s) above (or sign commit metadata directly). Prior C2PA marks are preserved automatically.";} return { mode: "GENESIS", nextSeq: 1, upstream: null }; } var isSm = (ex.standard || "").indexOf("org.suitemark.code.provenance") === 0 || !!ex.human_initiator_did, gen = ex.claim_generator || (isSm ? "SuiteMark (" + (ex.human_initiator_did || "embedded") + ")" : "External C2PA Generator"), same = isSm && ex.human_initiator_did === did, nextSeq = same ? ((ex.seq || 1) + 1) : 1, mode = same ? "OWNER_SUPERSEDE" : "UNIVERSAL_INGREDIENT"; if (out) { out.style.borderLeft = "4px solid #10b981"; out.textContent = "Prior C2PA mark detected (" + gen + ") \u2014 preserved read-only as c2pa.ingredient; new proof attaches as seq: " + nextSeq + "."; } return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen }; };
 window.smRenderFileList = function(items) {
   var box = document.getElementById("sm-file-list"); if (!box) return;
   box.textContent = "";
@@ -113,15 +143,15 @@ window.smRenderFileList = function(items) {
   for (var i = 0; i < items.length; i++) {
     var it = items[i], row = document.createElement("div");
     var kb = Math.max(1, Math.round(it.size_bytes / 1024));
-    row.textContent = (i + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "...";
+    row.textContent = (i + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "..." + (it.duplicate_of ? " [EXACT DUPLICATE OF " + it.duplicate_of + "]" : ""); if (it.duplicate_of) row.style.color = "#fbbf24";
     box.appendChild(row);
   }
 };
 window.smProcessEntries = async function(entries) {
-  if (!entries.length) { window.smFileMeta = null; window.smLoadedManifest = null; window.smRenderFileList([]); window.inspectExistingSmMark(); return; }
-  window.smLoadedManifest = null; window.smState = null;
+  if (!entries.length) { window.smFileMeta = null; window.smLoadedManifest = null; window.smRenderFileList([]); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark(); return; }
+  window.smAbort = false; window.smBusy = true; window.smSetButtons("busy"); window.smLoadedManifest = null; window.smState = null;
   var po = document.getElementById("sm-prewrite-out"), items = [], idx = 0;
-  for (var i = 0; i < entries.length; i++) {
+  for (var i = 0; i < entries.length; i++) { if (window.smAbort) return;
     idx++; var e = entries[i], f = e.file, rel = e.relPath || f.webkitRelativePath || f.name;
     if (po && (idx === 1 || idx % 5 === 0 || idx === entries.length)) {
       po.style.borderLeft = "4px solid #fbbf24";
@@ -134,8 +164,8 @@ window.smProcessEntries = async function(entries) {
     if (found && !window.smLoadedManifest) window.smLoadedManifest = found;
     items.push({ filename: rel, mime_type: f.type || "application/octet-stream", size_bytes: f.size, sha256: hex, embedded_c2pa_detected: !!found });
   }
-  window.smFileMeta = items; window.smRenderFileList(items); window.inspectExistingSmMark();
-  if ((document.getElementById("pg-attest") || {}).checked) await smSign();
+  var seen = {}; items.forEach(function(it){ if (seen[it.sha256]) { it.duplicate_of = seen[it.sha256]; } else { seen[it.sha256] = it.filename; } }); window.smBusy = false; window.smSetButtons(items.length ? "ready" : "idle"); window.smFileMeta = items; window.smRenderFileList(items); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark();
+  
 };
 window.smWalkDir = async function(dirHandle, prefix, out) {
   for await (var pair of dirHandle.entries()) {
@@ -161,7 +191,9 @@ window.smWalkEntry = function(entry, prefix, out) {
     } else { resolve(); }
   });
 };
-window.smHandleDrop = async function(ev) {
+document.addEventListener("dragover", function(e) { e.preventDefault(); });
+document.addEventListener("drop", function(e) { if (window.smHandleDrop) window.smHandleDrop(e); });
+window.smHandleDrop = async function(ev) { if (!(document.getElementById("pg-attest")||{}).checked) { ev.preventDefault(); alert("Check Step 1 (Required Legal Declaration) first."); return; }
   ev.preventDefault();
   var dz = document.getElementById("sm-dropzone"); if (dz) dz.style.borderColor = "#38bdf8";
   var po = document.getElementById("sm-prewrite-out");
@@ -173,7 +205,7 @@ window.smHandleDrop = async function(ev) {
     if (ent) { await window.smWalkEntry(ent, "", entries); }
     else { var f = dtItems[i].getAsFile(); if (f) entries.push({ file: f, relPath: f.name }); }
   }
-  await window.smProcessEntries(entries);
+  if (!entries.length && po) { po.style.borderLeft = "4px solid #f59e0b"; po.textContent = "No readable files found in drop (on local file:// pages, click Choose Files and press Ctrl+A inside your folder)."; return; } await window.smProcessEntries(entries);
 };
 window.smPickFolder = async function() {
   if (window.showDirectoryPicker) {
@@ -182,7 +214,7 @@ window.smPickFolder = async function() {
       var po = document.getElementById("sm-prewrite-out");
       if (po) { po.style.borderLeft = "4px solid #fbbf24"; po.textContent = "Scanning folder " + dir.name + "..."; }
       var entries = []; await window.smWalkDir(dir, dir.name, entries);
-      await window.smProcessEntries(entries); return;
+      if (!entries.length && po) { po.style.borderLeft = "4px solid #f59e0b"; po.textContent = "No readable files found in drop (on local file:// pages, click Choose Files and press Ctrl+A inside your folder)."; return; } await window.smProcessEntries(entries); return;
     } catch(e) {
       if (e && e.name === "AbortError") return;
       var po = document.getElementById("sm-prewrite-out");
@@ -218,7 +250,7 @@ window.smDownloadKey = async function() {
   var backup = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY. SuiteMark cannot recover this file if lost.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", signer_contact: (document.getElementById("pg-contact") || {}).value || "", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
-  a.download = "suitemark-creator-key-" + k.thumbprint + ".json";
+  a.download = "PRIVATE-SIGNING-KEY-DO-NOT-SHARE-" + k.thumbprint + ".suitemark-key.json";
   document.body.appendChild(a); a.click(); a.remove();
 };
 window.smImportKey = async function(input) {
@@ -227,7 +259,7 @@ window.smImportKey = async function(input) {
     var data = JSON.parse(await f.text());
     var privJwk = data.private_key_jwk || data.privateJwk;
     var pubJwk = data.public_key_jwk || data.publicJwk;
-    if (!privJwk || !pubJwk) throw new Error("Missing JWK keypair fields");
+    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.c2pa-manifest.json), not a Creator Key. Select your PRIVATE-SIGNING-KEY-DO-NOT-SHARE-smk_....suitemark-key.json file." : "Missing JWK keypair fields");
     await crypto.subtle.importKey("jwk", privJwk, {name:"ECDSA",namedCurve:"P-256"}, true, ["sign"]);
     var canon = JSON.stringify({crv:pubJwk.crv,kty:pubJwk.kty,x:pubJwk.x,y:pubJwk.y});
     var dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canon));
@@ -237,15 +269,43 @@ window.smImportKey = async function(input) {
     alert("Creator key imported: " + thumb);
   } catch(e) { alert("Invalid creator key file: " + e.message); }
 };
+window.smToggleRawJson = function() {
+  var p = document.getElementById("pg-out"), b = document.getElementById("sm-raw-btn");
+  if (!p) return; var show = (p.style.display === "none");
+  p.style.display = show ? "block" : "none";
+  if (b) b.textContent = show ? "Hide Raw JSON" : "Show Raw JSON";
+};
+window.smRenderProofCard = function(statusText, rows, ok) {
+  var c = document.getElementById("sm-proof-card"); if (!c) return;
+  c.textContent = ""; c.style.display = "block";
+  c.style.borderColor = ok ? "#10b981" : "#ef4444";
+  var hdr = document.createElement("div"); hdr.style.fontWeight = "700"; hdr.style.marginBottom = "0.35rem";
+  hdr.style.color = ok ? "#6ee7b7" : "#fca5a5"; hdr.textContent = statusText; c.appendChild(hdr);
+  rows.forEach(function(r) { var d = document.createElement("div"); d.textContent = r; c.appendChild(d); });
+};
 async function smSign() {
+  var modeVal = (document.getElementById("pg-mode") || {}).value || "human-original";
+  if (modeVal !== "git-commit" && (!window.smFileMeta || !window.smFileMeta.length)) {
+    alert("Select or drop at least 1 file in Step 2 before signing."); return;
+  }
+  var rawName = ((document.getElementById("pg-did") || {}).value || "").trim();
+  if (!rawName || rawName === "creator.example") {
+    alert("Enter your real Declared Legal Name, Studio, or Handle before signing."); return;
+  }
   if (!(document.getElementById("pg-attest") || {}).checked) { var o = document.getElementById("pg-out"); if(o){o.style.border="2px solid #f59e0b"; o.textContent="Please check Step 2 (Authorship & Rights Attestation) above before signing.";} return; }
   const lin = window.inspectExistingSmMark(), kp = await window.smGetOrCreateCreatorKey();
   var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = kp.thumbprint;
   const ai = parseInt((document.getElementById("pg-ai") || {}).value || "0", 10), tot = Math.max(1, parseInt((document.getElementById("pg-tot") || {}).value || "100", 10)), signer = (document.getElementById("pg-did") || {}).value || "creator.example", contact = ((document.getElementById("pg-contact") || {}).value || "").trim(), payload = { standard: "org.suitemark.code.provenance/v0.3.3", git_ref: "refs/notes/c2pa", seq: lin.nextSeq, lineage_mode: lin.mode, creator_key_id: kp.thumbprint, human_initiator_did: signer, ...(contact ? { signer_contact: contact } : {}), model_id: (document.getElementById("pg-model") || {}).value || "none (human-authored)", ai_generated_lines: ai, total_committed_lines: tot, training_mining_policy: document.getElementById("pg-policy").value, authorship_attestation: { attested: true, statement: "Original creator or authorized rights holder", signer_id: signer, creator_key_id: kp.thumbprint }, ...(lin.upstream ? { c2pa_ingredients: [{ relationship: lin.mode === "OWNER_SUPERSEDE" ? "parentOf" : "componentOf", upstream_generator: lin.generator, upstream_seq: lin.upstream.seq || 1 }] } : {}), ...(window.smFileMeta ? { artifact_bindings: window.smFileMeta } : {}), timestamp_utc: new Date().toISOString() }, bytes = new TextEncoder().encode(JSON.stringify(payload)), sig = await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"}, kp.privateKey, bytes), sigB64 = btoa(String.fromCharCode(...new Uint8Array(sig))), pubJwk = kp.publicJwk, exportBundle = { status: "SIGNED (C2PA / org.suitemark.code.provenance)", creator_key_id: kp.thumbprint, manifest: payload, public_key_jwk: pubJwk, signature: { alg: "ES256", value: sigB64 } };
-  window.smState = { kp, payload, bytes, sig, exportBundle }; window.smLoadedManifest = null; window.inspectExistingSmMark();
-  var kl = document.getElementById("sm-key-id-label"); if(kl) kl.textContent = kp.thumbprint; const outEl = document.getElementById("pg-out"); outEl.style.border = "2px solid #10b981"; outEl.textContent = JSON.stringify({ status: "SIGNED", creator_key_id: kp.thumbprint, manifest: payload, signature: { alg: "ES256", value: sigB64 } }, null, 2);
+  window.smState = { kp, payload, bytes, sig, exportBundle }; window.smLoadedManifest = null; window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark();
+  var kl = document.getElementById("sm-key-id-label"); if(kl) kl.textContent = kp.thumbprint; var ab = document.getElementById("sm-action-banner"); if (ab) { ab.style.display = "block"; ab.textContent = "Signed " + (window.smFileMeta ? window.smFileMeta.length : 0) + " file(s) at " + new Date().toLocaleTimeString() + " under key " + kp.thumbprint + " (seq: " + lin.nextSeq + ") \u2014 ready to download!"; } const outEl = document.getElementById("pg-out"); outEl.style.display = "none"; outEl.style.border = "1px solid #334155"; var rb = document.getElementById("sm-raw-btn"); if (rb) rb.textContent = "Show Raw JSON";  outEl.textContent = JSON.stringify({ status: "SIGNED", creator_key_id: kp.thumbprint, manifest: payload, signature: { alg: "ES256", value: sigB64 } }, null, 2); var fCnt = window.smFileMeta ? window.smFileMeta.length : 0; window.smRenderProofCard("SELF-SIGNED LOCAL PROOF (" + (fCnt ? fCnt + " file(s)" : "Commit Metadata") + ")", ["Claimed Identity (Self-Asserted): " + signer + (contact ? " (" + contact + ")" : ""), "Creator Key ID: " + kp.thumbprint + " (ES256 / P-256)", "AI Training Policy: " + payload.training_mining_policy, "Sequence & Lineage: seq " + lin.nextSeq + " (" + lin.mode + ")", "Timestamp (UTC): " + payload.timestamp_utc, "How to Prove Key Ownership: Publish your Key ID (" + kp.thumbprint + ") on your official website, ORCID, or verified profile so anyone can confirm this key belongs to you."], true);
 }
-async function smVerify(tamper) { if (!window.smState) { await smSign(); if (!window.smState) return; } const checkBytes = tamper ? new TextEncoder().encode(JSON.stringify({...window.smState.payload, human_initiator_did: "tampered.attacker"})) : window.smState.bytes, ok = await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"}, window.smState.kp.publicKey, window.smState.sig, checkBytes), humanBps = Math.round(((window.smState.payload.total_committed_lines - window.smState.payload.ai_generated_lines) / window.smState.payload.total_committed_lines) * 10000), cert = ok ? { validation_results: { activeManifest: { success: [{ code: "claimSignature.insideValidity" }, { code: "claimSignature.validated" }, { code: "assertion.hashedURI.match" }] } }, signature_status: "VALID (ES256 / P-256)", human_oversight_ratio_bps: humanBps, eu_ai_act_classification: humanBps >= 500 ? "Article 50(4) Human-Authored / Reviewed - Compliant" : "Article 50(2) AI-Generated Output - Disclosure Required", training_mining_policy: window.smState.payload.training_mining_policy } : { validation_results: { activeManifest: { failure: [{ code: "claimSignature.mismatch", explanation: "ES256 signature verification failed after payload modification" }] } }, signature_status: "INVALID - SIMULATED TAMPER DETECTED (ES256 caught unauthorized edit)", eu_ai_act_classification: "REJECTED" }, outEl = document.getElementById("pg-out"); outEl.style.border = ok ? "2px solid #10b981" : "2px solid #ef4444"; outEl.textContent = JSON.stringify(cert, null, 2); }
+async function smVerify(tamper) { if (!window.smState) { await smSign(); if (!window.smState) return; } const checkBytes = tamper ? new TextEncoder().encode(JSON.stringify({...window.smState.payload, human_initiator_did: "tampered.attacker"})) : window.smState.bytes, ok = await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"}, window.smState.kp.publicKey, window.smState.sig, checkBytes), humanBps = Math.round(((window.smState.payload.total_committed_lines - window.smState.payload.ai_generated_lines) / window.smState.payload.total_committed_lines) * 10000), cert = ok ? { validation_results: { activeManifest: { success: [{ code: "claimSignature.insideValidity" }, { code: "claimSignature.validated" }, { code: "assertion.hashedURI.match" }] } }, signature_status: "VALID (ES256 / P-256)", human_oversight_ratio_bps: humanBps, eu_ai_act_classification: humanBps >= 500 ? "Article 50(4) Human-Authored / Reviewed - Compliant" : "Article 50(2) AI-Generated Output - Disclosure Required", training_mining_policy: window.smState.payload.training_mining_policy } : { validation_results: { activeManifest: { failure: [{ code: "claimSignature.mismatch", explanation: "ES256 signature verification failed after payload modification" }] } }, signature_status: "INVALID - SIMULATED TAMPER DETECTED (ES256 caught unauthorized edit)", eu_ai_act_classification: "REJECTED" }, outEl = document.getElementById("pg-out"); outEl.style.border = ok ? "2px solid #10b981" : "2px solid #ef4444"; outEl.textContent = JSON.stringify(cert, null, 2); window.smRenderProofCard(cert.signature_status, ["Classification: " + cert.eu_ai_act_classification, "Human Oversight Ratio: " + (cert.human_oversight_ratio_bps ? (cert.human_oversight_ratio_bps / 100) + "%" : "N/A"), "Policy: " + (cert.training_mining_policy || "REJECTED")], ok); }
+(function(){
+  try {
+    var s = JSON.parse(sessionStorage.getItem("suitemark_session_key_v1") || "null");
+    if (s && s.primary_name && window.smApplyBoundIdentity) window.smApplyBoundIdentity(s);
+  } catch(e) {}
+})();
 </script>
     <footer>
       <div>
