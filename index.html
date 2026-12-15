@@ -90,7 +90,7 @@ https://github.com/fieryglimmer/ai-project-mark-spec
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
     <button type="button" onclick="smSign()" style="padding:0.65rem 1.25rem;border:none;border-radius:8px;background:#10b981;color:#052e16;font-size:0.9rem;font-weight:700;cursor:pointer;">Step 3: Sign &amp; Create Proof</button>
     <button type="button" onclick="smDownload()" style="padding:0.65rem 1.1rem;border:1px solid #6ee7b7;border-radius:8px;background:rgba(16,185,129,0.08);color:#6ee7b7;font-size:0.88rem;font-weight:600;cursor:pointer;">Download Proof (.json)</button>
-    <span style="margin-left:auto;display:inline-flex;align-items:center;gap:0.45rem;font-size:0.78rem;color:#fde68a;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.4);padding:0.35rem 0.65rem;border-radius:6px;" title="Zero-custody key stored locally in your browser. Save a backup copy — SuiteMark cannot recover lost keys.">Key: <strong id="sm-key-id-label">local</strong> <button type="button" onclick="window.smDownloadKey()" style="padding:0.15rem 0.45rem;border:1px solid #fbbf24;border-radius:4px;background:transparent;color:#fcd34d;font-size:0.74rem;cursor:pointer;">Save Key</button><label style="padding:0.15rem 0.45rem;border:1px solid #94a3b8;border-radius:4px;color:#cbd5e1;font-size:0.74rem;cursor:pointer;">Load Key<input type="file" accept=".json" onchange="window.smImportKey(this)" style="display:none;"></label></span>
+    <span style="margin-left:auto;display:inline-flex;align-items:center;gap:0.45rem;font-size:0.78rem;color:#fde68a;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.4);padding:0.35rem 0.65rem;border-radius:6px;" title="Zero-custody key stored locally in your browser. Save a backup copy — SuiteMark cannot recover lost keys.">Key: <strong id="sm-key-id-label">local</strong> <button type="button" onclick="window.smCopyKeyId()" style="padding:0.15rem 0.45rem;border:1px solid #6ee7b7;border-radius:4px;background:transparent;color:#6ee7b7;font-size:0.74rem;cursor:pointer;">Copy ID</button> <button type="button" onclick="window.smDownloadKey()" style="padding:0.15rem 0.45rem;border:1px solid #fbbf24;border-radius:4px;background:transparent;color:#fcd34d;font-size:0.74rem;cursor:pointer;">Save Key</button><label style="padding:0.15rem 0.45rem;border:1px solid #94a3b8;border-radius:4px;color:#cbd5e1;font-size:0.74rem;cursor:pointer;">Load Key<input type="file" accept=".json" onchange="window.smImportKey(this)" style="display:none;"></label></span>
   </div>
   <div id="sm-action-banner" style="display:none;margin-bottom:0.65rem;padding:0.6rem 0.85rem;border-radius:8px;border:1px solid #10b981;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:0.85rem;font-weight:600;"></div>
   <div id="sm-proof-card" style="display:none;margin-bottom:0.75rem;padding:0.85rem 1rem;border-radius:8px;border:1px solid #334155;background:#020617;font-size:0.84rem;color:#e2e8f0;line-height:1.55;"></div>
@@ -271,6 +271,12 @@ window.smGetOrCreateCreatorKey = async function() {
   try { localStorage.setItem("suitemark_creator_key_v1", JSON.stringify(rec)); } catch(e) {}
   return { privateKey: kp.privateKey, publicKey: kp.publicKey, publicJwk: pubJwk, privateJwk: privJwk, thumbprint: thumb };
 };
+window.smCopyKeyId = function() {
+  var t = ((document.getElementById("sm-key-id-label")||{}).textContent||"").trim();
+  if (!t || t === "local" || t.indexOf("locked") === 0) { alert("Sign or load a key first to get your smk_... Key ID."); return; }
+  if (navigator.clipboard) navigator.clipboard.writeText(t);
+  alert("Copied Key ID to clipboard: " + t + "\n\nPublish this ID on your website, ORCID, or social bio so anyone can verify your key.");
+};
 window.smDownloadKey = async function() {
   var k = await window.smGetOrCreateCreatorKey();
   var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = k.thumbprint;
@@ -293,7 +299,7 @@ window.smImportKey = async function(input) {
     var thumb = "smk_" + Array.from(new Uint8Array(dig)).slice(0,12).map(b => b.toString(16).padStart(2,"0")).join("");
     localStorage.setItem("suitemark_creator_key_v1", JSON.stringify({ version: "suitemark-creator-key/v1", alg: "ES256", thumbprint: thumb, publicJwk: pubJwk, privateJwk: privJwk }));
     var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = thumb + " (imported)";
-    var upKey = window.smLoadedManifest && window.smLoadedManifest.creator_key_id; if (upKey && upKey !== thumb) { alert("Key imported (" + thumb + "), NOTE: this does NOT match the prior proof key (" + upKey + ") on your loaded file."); } else { alert("Creator key imported: " + thumb); }
+    var upKey = (window.smLoadedManifest && window.smLoadedManifest.creator_key_id) || prompt("Optional: Paste your published Key ID (smk_...) to verify this is the right key file (or leave blank):", ""); if (upKey && upKey.trim() && upKey.trim() !== thumb) { alert("MISMATCH: Uploaded key is " + thumb + ", which does NOT match expected key " + upKey.trim() + "!"); } else { alert("Verified & loaded Creator Key: " + thumb); }
   } catch(e) { alert("Invalid creator key file: " + e.message); }
 };
 window.smToggleRawJson = function() {
