@@ -324,7 +324,7 @@ fn sign_and_attach_mark(
     key_id: String,
     signing_key_hex: &str,
 ) -> Result<()> {
-    let _ = prewrite_inspect_git_note("HEAD");
+    let _ = prewrite_inspect_git_note(commit_rev);
     let key_bytes = hex::decode(signing_key_hex.trim()).context("signing key must be valid hex")?;
     let signing_key = SigningKey::from_slice(&key_bytes)
         .map_err(|e| anyhow::anyhow!("invalid P-256 private key: {e}"))?;
@@ -596,7 +596,6 @@ fn run_mark() -> Result<()> {
                 ),
             };
 
-            let _ = prewrite_inspect_git_note("HEAD");
             let key_bytes =
                 hex::decode(signing_key_hex.trim()).context("signing key must be valid hex")?;
             let sk = SigningKey::from_slice(&key_bytes)
@@ -838,4 +837,37 @@ fn prewrite_inspect_git_note(commit: &str) -> Option<String> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn test_ensure_gitignored_idempotent() {
+        let dir = std::env::temp_dir().join(format!(
+            "c2pa_mark_unit_{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+
+        ensure_gitignored(&dir, ".c2pa/").unwrap();
+        ensure_gitignored(&dir, ".c2pa/").unwrap();
+        ensure_gitignored(&dir, "*.c2pa").unwrap();
+
+        let gi = fs::read_to_string(dir.join(".gitignore")).unwrap();
+        assert_eq!(gi.lines().filter(|l| l.trim() == ".c2pa/").count(), 1);
+        assert_eq!(gi.lines().filter(|l| l.trim() == "*.c2pa").count(), 1);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_prewrite_inspect_git_note_returns_none_on_invalid_rev() {
+        assert!(prewrite_inspect_git_note("0000000000000000000000000000000000000000").is_none());
+    }
 }
