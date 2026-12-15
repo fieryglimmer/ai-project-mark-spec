@@ -121,7 +121,7 @@
     <button type="button" onclick="smVerify(false)" style="padding:0.6rem 1rem;border:none;border-radius:6px;background:#38bdf8;color:#082f49;font-weight:700;cursor:pointer;">Verify Compliance</button>
     <button type="button" onclick="smVerify(true)" style="padding:0.6rem 1rem;border:1px solid #f87171;border-radius:6px;background:transparent;color:#fca5a5;font-weight:600;cursor:pointer;">Simulate Tamper Attack</button>
   </div>
-  <div id="sm-key-banner" style="margin-bottom:0.75rem;padding:0.65rem 0.85rem;border-radius:8px;border:1px solid #fbbf24;background:rgba(251,191,36,0.08);font-size:0.81rem;color:#fde68a;"><strong>Zero-Custody Creator Key:</strong> <span id="sm-key-id-label">Generated locally on first sign</span> &mdash; Save <code>suitemark-creator-key.json</code> in your cloud drive or archive folder. SuiteMark never sees or stores your private key and <strong>cannot recover it</strong> if browser data is cleared.</div><pre id="pg-out" style="margin:0;padding:1rem;border-radius:8px;background:#020617;color:#e2e8f0;font-size:0.82rem;overflow-x:auto;white-space:pre-wrap;">Complete Steps 1 &amp; 2 above, then click "Step 3: Sign &amp; Create Proof"...</pre>
+  <div id="sm-key-banner" style="margin-bottom:0.75rem;padding:0.65rem 0.85rem;border-radius:8px;border:1px solid #fbbf24;background:rgba(251,191,36,0.08);font-size:0.81rem;color:#fde68a;"><strong>Zero-Custody Creator Key:</strong> <span id="sm-key-id-label">Generated locally on first sign</span> &mdash; Save <code>PRIVATE-SIGNING-KEY-DO-NOT-SHARE-smk_....suitemark-key.json</code> in your cloud drive or archive folder. SuiteMark never sees or stores your private key and <strong>cannot recover it</strong> if browser data is cleared.</div><pre id="pg-out" style="margin:0;padding:1rem;border-radius:8px;background:#020617;color:#e2e8f0;font-size:0.82rem;overflow-x:auto;white-space:pre-wrap;">Complete Steps 1 &amp; 2 above, then click "Step 3: Sign &amp; Create Proof"...</pre>
   <p style="margin-top:0.85rem;font-size:0.83rem;color:#cbd5e1;"><strong>Recommended Cloaking Companions (Apply First, Then Sign Above):</strong> Pair SuiteMark with <a href="https://glaze.cs.uchicago.edu/" target="_blank" rel="noopener" style="color:#38bdf8;">Glaze &amp; Nightshade (UChicago SAND Lab)</a> for images or <a href="https://arxiv.org/abs/2408.13406" target="_blank" rel="noopener" style="color:#38bdf8;">HarmonyCloak (University of Michigan)</a> for audio&mdash;then sign the cloaked folder above without altering a single pixel or audio sample to prove removal after notice.</p><p style="margin-top:0.55rem;font-size:0.85rem;color:#94a3b8;">Want automated Git &amp; AI agent signing? <a href="/DEMO_HOW_TO.md" style="color:#6ee7b7;font-weight:600;">See the 60-second CLI &amp; badge setup &rarr;</a></p>
 </section>
 <script>
@@ -247,7 +247,7 @@ window.smDownloadKey = async function() {
   var backup = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY. SuiteMark cannot recover this file if lost.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", signer_contact: (document.getElementById("pg-contact") || {}).value || "", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
-  a.download = "suitemark-creator-key-" + k.thumbprint + ".json";
+  a.download = "PRIVATE-SIGNING-KEY-DO-NOT-SHARE-" + k.thumbprint + ".suitemark-key.json";
   document.body.appendChild(a); a.click(); a.remove();
 };
 window.smImportKey = async function(input) {
@@ -256,7 +256,7 @@ window.smImportKey = async function(input) {
     var data = JSON.parse(await f.text());
     var privJwk = data.private_key_jwk || data.privateJwk;
     var pubJwk = data.public_key_jwk || data.publicJwk;
-    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.c2pa-manifest.json), not a Creator Key. Select your suitemark-creator-key-smk_....json file." : "Missing JWK keypair fields");
+    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.c2pa-manifest.json), not a Creator Key. Select your PRIVATE-SIGNING-KEY-DO-NOT-SHARE-smk_....suitemark-key.json file." : "Missing JWK keypair fields");
     await crypto.subtle.importKey("jwk", privJwk, {name:"ECDSA",namedCurve:"P-256"}, true, ["sign"]);
     var canon = JSON.stringify({crv:pubJwk.crv,kty:pubJwk.kty,x:pubJwk.x,y:pubJwk.y});
     var dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canon));
