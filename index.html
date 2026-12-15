@@ -100,9 +100,9 @@
       </div>
     </label>
   </div>
-  <div class="pg-file-box" style="margin-bottom:0.85rem;padding:0.9rem 1rem;border-radius:8px;border:1.5px dashed #38bdf8;background:#0f172a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+  <div id="sm-dropzone" ondragover="event.preventDefault();this.style.borderColor='#10b981';" ondragleave="this.style.borderColor='#38bdf8';" ondrop="window.smHandleDrop(event)" class="pg-file-box" style="margin-bottom:0.85rem;padding:0.9rem 1rem;border-radius:8px;border:1.5px dashed #38bdf8;background:#0f172a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
     <div style="flex:1;min-width:220px;">
-      <strong style="font-size:0.92rem;">Step 1: Choose File(s) From Your Device</strong><br/>
+      <strong style="font-size:0.92rem;">Step 1: Drag &amp; Drop a Folder/Files Here &mdash; or Choose Below</strong><br/>
       <span style="font-size:0.82rem;color:#94a3b8;">Any file extension (.kra, .wav, .flac, .psd, .mp4, .pdf, code) &mdash; 100% local on your device. <em>Note: OS folder pickers hide individual files until selected, and browsers say &ldquo;Upload N files?&rdquo; to grant local read access (0 bytes ever leave your device).</em></span>
     </div>
     <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
@@ -134,12 +134,15 @@ window.smScanFileBytes = function(buf, name) { var u8 = new Uint8Array(buf), hea
 window.inspectExistingSmMark = function() { var out = document.getElementById("sm-prewrite-out"), did = (document.getElementById("pg-did") || {}).value || "creator.example", ex = window.smLoadedManifest || (window.smState && window.smState.payload) || null, cnt = window.smFileMeta ? window.smFileMeta.length : 0; if (ex && ex.error_code) { if (out) { out.style.borderLeft = "4px solid #ef4444"; out.textContent = "[" + ex.error_code + "] Malformed manifest file: " + ex.error_message; } return { mode: "ERROR", nextSeq: 1, upstream: null }; } if (!ex) { if(out){out.style.borderLeft="4px solid #38bdf8"; out.textContent = cnt ? ("Selected " + cnt + " file(s) &mdash; ready to create genesis proof (seq: 1).") : "Ready &mdash; select file(s) above (or sign commit metadata directly). Prior C2PA marks are preserved automatically.";} return { mode: "GENESIS", nextSeq: 1, upstream: null }; } var isSm = (ex.standard || "").indexOf("org.suitemark.code.provenance") === 0 || !!ex.human_initiator_did, gen = ex.claim_generator || (isSm ? "SuiteMark (" + (ex.human_initiator_did || "embedded") + ")" : "External C2PA Generator"), same = isSm && ex.human_initiator_did === did, nextSeq = same ? ((ex.seq || 1) + 1) : 1, mode = same ? "OWNER_SUPERSEDE" : "UNIVERSAL_INGREDIENT"; if (out) { out.style.borderLeft = "4px solid #10b981"; out.textContent = "Prior C2PA mark detected (" + gen + ") &mdash; preserved read-only as c2pa.ingredient; new proof attaches as seq: " + nextSeq + "."; } return { mode: mode, nextSeq: nextSeq, upstream: ex, generator: gen }; };
 window.smRenderFileList = function(items) {
   var box = document.getElementById("sm-file-list"); if (!box) return;
-  if (!items || !items.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+  box.textContent = "";
+  if (!items || !items.length) { box.style.display = "none"; return; }
   box.style.display = "block";
-  box.innerHTML = items.map(function(it, idx) {
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], row = document.createElement("div");
     var kb = Math.max(1, Math.round(it.size_bytes / 1024));
-    return "<div>" + (idx + 1) + ". " + it.filename + " (" + kb + " KB) &mdash; " + it.sha256.slice(0, 16) + "&hellip;</div>";
-  }).join("");
+    row.textContent = (i + 1) + ". " + it.filename + " (" + kb + " KB) - " + it.sha256.slice(0, 16) + "...";
+    box.appendChild(row);
+  }
 };
 window.smProcessEntries = async function(entries) {
   if (!entries.length) { window.smFileMeta = null; window.smLoadedManifest = null; window.smRenderFileList([]); window.inspectExistingSmMark(); return; }
@@ -168,6 +171,37 @@ window.smWalkDir = async function(dirHandle, prefix, out) {
     else if (handle.kind === "directory") { await window.smWalkDir(handle, path, out); }
   }
 };
+window.smWalkEntry = function(entry, prefix, out) {
+  return new Promise(function(resolve) {
+    if (entry.isFile) {
+      entry.file(function(f) { out.push({ file: f, relPath: prefix ? (prefix + "/" + f.name) : f.name }); resolve(); }, function() { resolve(); });
+    } else if (entry.isDirectory) {
+      var reader = entry.createReader(), sub = prefix ? (prefix + "/" + entry.name) : entry.name;
+      var readBatch = function() {
+        reader.readEntries(async function(batch) {
+          if (!batch.length) { resolve(); return; }
+          for (var i = 0; i < batch.length; i++) { await window.smWalkEntry(batch[i], sub, out); }
+          readBatch();
+        }, function() { resolve(); });
+      };
+      readBatch();
+    } else { resolve(); }
+  });
+};
+window.smHandleDrop = async function(ev) {
+  ev.preventDefault();
+  var dz = document.getElementById("sm-dropzone"); if (dz) dz.style.borderColor = "#38bdf8";
+  var po = document.getElementById("sm-prewrite-out");
+  if (po) { po.style.borderLeft = "4px solid #fbbf24"; po.textContent = "Reading dropped folder/files locally..."; }
+  var dtItems = Array.from((ev.dataTransfer && ev.dataTransfer.items) || []);
+  var entries = [];
+  for (var i = 0; i < dtItems.length; i++) {
+    var ent = dtItems[i].webkitGetAsEntry ? dtItems[i].webkitGetAsEntry() : null;
+    if (ent) { await window.smWalkEntry(ent, "", entries); }
+    else { var f = dtItems[i].getAsFile(); if (f) entries.push({ file: f, relPath: f.name }); }
+  }
+  await window.smProcessEntries(entries);
+};
 window.smPickFolder = async function() {
   if (window.showDirectoryPicker) {
     try {
@@ -176,7 +210,12 @@ window.smPickFolder = async function() {
       if (po) { po.style.borderLeft = "4px solid #fbbf24"; po.textContent = "Scanning folder " + dir.name + "..."; }
       var entries = []; await window.smWalkDir(dir, dir.name, entries);
       await window.smProcessEntries(entries); return;
-    } catch(e) { if (e && e.name === "AbortError") return; }
+    } catch(e) {
+      if (e && e.name === "AbortError") return;
+      var po = document.getElementById("sm-prewrite-out");
+      if (po) { po.style.borderLeft = "4px solid #f59e0b"; po.textContent = "Browser blocked direct folder picker (" + e.name + ") — drag & drop your folder directly onto the blue dashed box above (zero upload dialog)!"; }
+      return;
+    }
   }
   var inp = document.getElementById("pg-folder"); if (inp) inp.click();
 };
