@@ -79,7 +79,7 @@ https://github.com/fieryglimmer/ai-project-mark-spec
     <div style="font-size:1.05rem;font-weight:700;color:#f8fafc;">Drop a Folder or Files Anywhere Here</div>
     <div style="font-size:0.84rem;color:#94a3b8;margin:0.3rem auto 0.85rem auto;max-width:480px;">100% local on your device &mdash; sign raw source masters (.kra, .wav stems, .psd, code) before sharing public exports to establish earliest timestamped possession. Or select files manually:</div>
     <div style="display:inline-flex;align-items:center;gap:0.6rem;flex-wrap:wrap;justify-content:center;">
-      <label style="padding:0.5rem 1rem;border-radius:8px;background:#0284c7;color:#fff;font-size:0.86rem;font-weight:600;cursor:pointer;">Choose Files (Ctrl+A in Folder)<input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="display:none;"></label>
+      <label style="padding:0.5rem 1rem;border-radius:8px;background:#0284c7;color:#fff;font-size:0.86rem;font-weight:600;cursor:pointer;">Add Files (Ctrl+A in Folder)<input id="pg-file" type="file" multiple onchange="smHashFile(this)" style="display:none;"></label>
       <button id="sm-cancel-btn" type="button" onclick="window.smCancelHash()" style="display:none;padding:0.5rem 0.9rem;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.18);color:#fca5a5;cursor:pointer;font-size:0.84rem;font-weight:600;">Cancel Hashing</button>
       <button id="sm-clear-btn" type="button" onclick="window.resetSmTarget()" style="display:none;padding:0.5rem 0.85rem;border-radius:8px;border:1px solid #475569;background:transparent;color:#94a3b8;cursor:pointer;font-size:0.84rem;">Clear Workspace</button>
     </div>
@@ -176,8 +176,8 @@ window.smRenderFileList = function(items) {
 };
 window.smProcessEntries = async function(entries) {
   if (!entries.length) { window.smFileMeta = null; window.smLoadedManifest = null; window.smRenderFileList([]); window.smSetButtons(window.smFileMeta && window.smFileMeta.length ? "ready" : "idle"); window.inspectExistingSmMark(); return; }
-  window.smAbort = false; window.smBusy = true; window.smSetButtons("busy"); window.smLoadedManifest = null; window.smState = null;
-  var po = document.getElementById("sm-prewrite-out"), items = [], idx = 0;
+  window.smAbort = false; window.smBusy = true; window.smSetButtons("busy"); window.smState = null;
+  var po = document.getElementById("sm-prewrite-out"), items = (window.smFileMeta || []).slice(), idx = 0;
   for (var i = 0; i < entries.length; i++) { if (window.smAbort) return;
     idx++; var e = entries[i], f = e.file, rel = e.relPath || f.webkitRelativePath || f.name;
     if (po && (idx === 1 || idx % 5 === 0 || idx === entries.length)) {
@@ -293,7 +293,7 @@ window.smImportKey = async function(input) {
     var thumb = "smk_" + Array.from(new Uint8Array(dig)).slice(0,12).map(b => b.toString(16).padStart(2,"0")).join("");
     localStorage.setItem("suitemark_creator_key_v1", JSON.stringify({ version: "suitemark-creator-key/v1", alg: "ES256", thumbprint: thumb, publicJwk: pubJwk, privateJwk: privJwk }));
     var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = thumb + " (imported)";
-    alert("Creator key imported: " + thumb);
+    var upKey = window.smLoadedManifest && window.smLoadedManifest.creator_key_id; if (upKey && upKey !== thumb) { alert("Key imported (" + thumb + "), NOTE: this does NOT match the prior proof key (" + upKey + ") on your loaded file."); } else { alert("Creator key imported: " + thumb); }
   } catch(e) { alert("Invalid creator key file: " + e.message); }
 };
 window.smToggleRawJson = function() {
