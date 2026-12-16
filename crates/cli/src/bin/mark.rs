@@ -68,6 +68,10 @@ struct Cli {
     #[arg(long)]
     asset: Option<PathBuf>,
 
+    /// Input ingredient file(s) validated & recorded as c2pa.ingredient.v3 assertions
+    #[arg(long = "ingredient")]
+    ingredient: Vec<PathBuf>,
+
     /// Optional generation seed
     #[arg(long)]
     seed: Option<u64>,
@@ -731,7 +735,7 @@ fn run_mark() -> Result<()> {
             let key_hex = cli
                 .signing_key_hex
                 .context("--signing-key-hex or C2PA_SIGNING_KEY_HEX is required")?;
-            let commit_sha = resolve_git_sha(&cli.commit)?;
+            let in_git = resolve_git_sha(&cli.commit); let commit_sha = match &in_git { Ok(s) => s.clone(), Err(_) if cli.out_c2pa.is_some() => "0000000000000000000000000000000000000000".into(), Err(e) => return Err(anyhow::anyhow!("{e}")) };
             let total_lines = if cli.total_lines == 0 {
                 count_commit_added_lines(&commit_sha)
             } else {
@@ -798,15 +802,7 @@ fn run_mark() -> Result<()> {
                     assertion: assertion.clone(),
                     signature: None,
                 };
-                let jumbf = c2pa_project_core::jumbf::encode_c2pa_v2_jumbf_with_cert(
-                    &stub,
-                    &sk,
-                    asset_bytes.as_deref(),
-                    cli.cert_chain
-                        .as_ref()
-                        .and_then(|p| fs::read(p).ok())
-                        .as_deref(),
-                );
+                let ings = load_jumbf_ingredients(&cli.ingredient)?; let jumbf = c2pa_project_core::jumbf::encode_c2pa_v2_jumbf_with_ingredients(&stub, &sk, asset_bytes.as_deref(), cli.cert_chain.as_ref().and_then(|p| fs::read(p).ok()).as_deref(), &ings);
                 fs::write(c2pa_out, &jumbf).with_context(|| {
                     format!("failed to write .c2pa JUMBF to '{}'", c2pa_out.display())
                 })?;
@@ -816,11 +812,46 @@ fn run_mark() -> Result<()> {
                     jumbf.len()
                 );
             }
-            sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex)
+            if in_git.is_ok() { sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex) } else { Ok(()) }
         }
     }
 }
 
+fn mime_for_path(p: &std::path::Path) -> &'static str {
+    match p.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase().as_str() {
+        "txt" => "text/plain", "md" | "markdown" => "text/markdown",
+        "csv" => "text/csv", "tsv" => "text/tab-separated-values",
+        "html" | "htm" => "text/html", "xml" => "application/xml",
+        "xhtml" => "application/xhtml+xml", "pdf" => "application/pdf",
+        "epub" => "application/epub+zip",
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "ppsx" => "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+        "odt" => "application/vnd.oasis.opendocument.text",
+        "ods" => "application/vnd.oasis.opendocument.spreadsheet",
+        "odp" => "application/vnd.oasis.opendocument.presentation",
+        "odg" => "application/vnd.oasis.opendocument.graphics",
+        "oxps" => "application/oxps", "zip" => "application/x-zip-based",
+        _ => "application/octet-stream",
+    }
+}
+fn load_jumbf_ingredients(paths: &[PathBuf]) -> Result<Vec<c2pa_project_core::jumbf::JumbfIngredient>> {
+    let mut out = Vec::new();
+    for p in paths {
+        let bytes = fs::read(p).with_context(|| format!("failed to read ingredient '{}'", p.display()))?;
+        let scan = c2pa_project_core::injection_guard::scan_untrusted_bytes(&bytes);
+        anyhow::ensure!(scan.clean, "ingredient '{}' failed prompt-injection scan", p.display());
+        let sidecar = PathBuf::from(format!("{}.c2pa", p.display()));
+        if sidecar.exists() {
+            let jb = fs::read(&sidecar)?;
+            c2pa_project_core::jumbf::verify_c2pa_v2_jumbf(&jb, None, Some(&bytes))
+                .map_err(|e| anyhow::anyhow!("ingredient sidecar invalid: {e}"))?;
+        }
+        let ttl = p.file_name().and_then(|n| n.to_str()).unwrap_or("ingredient"); out.push(c2pa_project_core::jumbf::JumbfIngredient::from_bytes(mime_for_path(p), ttl, &bytes));
+    }
+    Ok(out)
+}
 fn prewrite_inspect_git_note(commit: &str) -> Option<String> {
     let out = std::process::Command::new("git")
         .args(["notes", "--ref=c2pa", "show", commit])
