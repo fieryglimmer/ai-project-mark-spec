@@ -131,3 +131,7 @@ Set `SUITEMARK_LOG=json` to emit machine-readable JSON diagnostic events on `std
 | `assertion.dataHash.mismatch` | Target `--asset` SHA-256 digest does not match `c2pa.hash.data` |
 | `signingCredential.untrusted` | Certificate public key does not match pinned `--public-key-hex` trust anchor |
 | `claimSignature.mismatch` | `COSE_Sign1` `ES256` signature verification failed |
+
+### External `.c2pa` JUMBF Manifests, Ingredients & X.509 Trust Anchors
+- **Generate Detached `.c2pa` Manifests with Ingredients:** Pass `--out-c2pa <FILE.c2pa> --asset <FILE> --cert-chain <CHAIN.pem>` plus repeatable `--ingredient <PATH>` to `c2pa-mark` to emit C2PA v2.2 JUMBF manifests with `c2pa.ingredient.v3` and `c2pa.actions.v2` (`allActionsIncluded: true`).
+- **Verify External `.c2pa` Manifests Against X.509 PEM Trust Anchors:** Pass `--c2pa-file <FILE.c2pa> --asset <FILE> --trust-anchors <TRUST_STORE.pem>` (or `C2PA_TRUST_ANCHORS`) to `c2pa-verify` to validate the embedded `x5c` certificate chain up to a trusted root/intermediate CA (`signingCredential.untrusted` on mismatch).

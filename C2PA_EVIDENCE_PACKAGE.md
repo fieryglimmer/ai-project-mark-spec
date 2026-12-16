@@ -21,3 +21,7 @@ cargo install c2pa-project-cli --version 0.3.3
 git clone https://github.com/fieryglimmer/ai-project-mark-spec
 cd ai-project-mark-spec && cargo test --workspace
 ```
+
+## Conformulator v0.2 & X.509 Trust-Anchor Verification (`v0.3.3`)
+- **Conformulator Verification:** `c2pa-mark` external `.c2pa` manifests pass `56/56` checks on `Asset Conformance 0.1 · Spec 2.2` and `59/59` checks on `Asset Conformance 0.2 · Spec 2.2` (`allActionsIncluded: true`, reverse-DNS `org.suitemark.training-mining` per Spec 2.2 §6.2.2 & §18.16.2).
+- **Validator Trust Store (`c2pa-verify`):** Supports user-configured X.509 PEM/DER trust-anchor bundles via `--trust-anchors <PEM_PATH>` (`C2PA_TRUST_ANCHORS`) as well as direct P-256 key pinning via `--public-key-hex <HEX>` (`C2PA_PUBLIC_KEY_HEX`).
