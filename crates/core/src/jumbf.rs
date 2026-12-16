@@ -263,17 +263,27 @@ pub fn encode_c2pa_v2_jumbf_with_ingredients(
     }
 
     let mut aa = Vec::new();
-    cbor_uint(5, 2, &mut aa); cbor_text("allActionsIncluded", &mut aa); aa.push(0xf5); cbor_text("actions", &mut aa); cbor_uint(4, 1, &mut aa);
+    let act_count = if irefs.len() > 1 { 2 } else { 1 };
+    cbor_uint(5, 2, &mut aa); cbor_text("allActionsIncluded", &mut aa); aa.push(0xf5); cbor_text("actions", &mut aa); cbor_uint(4, act_count, &mut aa);
     if irefs.is_empty() {
         cbor_uint(5, 1, &mut aa); cbor_text("action", &mut aa); cbor_text("c2pa.created", &mut aa);
     } else {
         cbor_uint(5, 2, &mut aa); cbor_text("action", &mut aa); cbor_text("c2pa.opened", &mut aa);
         cbor_text("parameters", &mut aa); cbor_uint(5, 1, &mut aa);
-        cbor_text("ingredients", &mut aa); cbor_uint(4, irefs.len() as u64, &mut aa);
-        for (lbl, h) in &irefs {
-            cbor_uint(5, 2, &mut aa);
-            cbor_text("hash", &mut aa); cbor_bytes(h, &mut aa);
-            cbor_text("url", &mut aa); cbor_text(&format!("self#jumbf=c2pa.assertions/{lbl}"), &mut aa);
+        cbor_text("ingredients", &mut aa); cbor_uint(4, 1, &mut aa);
+        let (lbl0, h0) = &irefs[0];
+        cbor_uint(5, 2, &mut aa);
+        cbor_text("hash", &mut aa); cbor_bytes(h0, &mut aa);
+        cbor_text("url", &mut aa); cbor_text(&format!("self#jumbf=c2pa.assertions/{lbl0}"), &mut aa);
+        if irefs.len() > 1 {
+            cbor_uint(5, 2, &mut aa); cbor_text("action", &mut aa); cbor_text("c2pa.placed", &mut aa);
+            cbor_text("parameters", &mut aa); cbor_uint(5, 1, &mut aa);
+            cbor_text("ingredients", &mut aa); cbor_uint(4, (irefs.len() - 1) as u64, &mut aa);
+            for (lbl, h) in &irefs[1..] {
+                cbor_uint(5, 2, &mut aa);
+                cbor_text("hash", &mut aa); cbor_bytes(h, &mut aa);
+                cbor_text("url", &mut aa); cbor_text(&format!("self#jumbf=c2pa.assertions/{lbl}"), &mut aa);
+            }
         }
     }
     let (ba, ha) = make_salted_assertion("c2pa.actions.v2", &aa, &ash);
