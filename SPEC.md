@@ -203,7 +203,7 @@ To protect both human developers and AI model operators against metric manipulat
 
 ## Normative Addendum: Training/Mining Policy & Point-in-Time Key Revocation (`v0.3.3`)
 
-* **`training_mining_policy` (`Optional<String>`):** When set to `"notAllowed"`, binds a machine-readable C2PA `c2pa.training-mining` & EU AI Act Article 53(1)(c) text-and-data-mining opt-out into canonical `claim_bytes()`.
+* **`training_mining_policy` (`Optional<String>`):** When set to `"notAllowed"`, binds a machine-readable C2PA `org.suitemark.training-mining` & EU AI Act Article 53(1)(c) text-and-data-mining opt-out into canonical `claim_bytes()`.
 * **`revoked_at_unix` (`Optional<i64>`):** Verifiers supporting point-in-time key revocation MUST accept claims whose RFC-3339 UTC `timestamp_utc` precedes `revoked_at_unix` and MUST reject claims with `timestamp_utc >= revoked_at_unix`.
 ---
 
@@ -229,7 +229,7 @@ To prevent 3,309-byte (`ML-DSA-65`) or 7,856-byte (`SLH-DSA-SHA2-128s`) signatur
 2. **Merkle Batch PQC Counter-Signing:** For high-volume legacy repositories and media catalogs, implementations MAY aggregate $N$ legacy manifest digests into a canonical SHA-256 Merkle tree and sign only the 32-byte Merkle root with `ML-DSA-65` (FIPS 204) or `SLH-DSA-SHA2-128s` (FIPS 205), reducing per-item PQC overhead from ~7.8 KB to a ~320-byte inclusion proof while preserving 100% offline verifiability.
 3. **Strict Envelope Separation:** Multi-kilobyte PQC counter-signatures MUST NOT be injected inline into legacy `ES256` envelopes consumed by size-constrained parsers.
 ### EU AI Act Art. 53(1)(d) Affirmative Training License & Summary Rollup
-In addition to --do-not-train rights reservations (c2pa.training-mining: notAllowed under Art. 53(1)(c)), implementations MAY attach affirmative licensing assertions (llowed or conditional paired with an SPDX license identifier, contributor DID, and consent digest) and aggregate corpus-level compliance into schemas/dataset-licensing-summary.schema.json to satisfy EU AI Act Article 53(1)(d) Training Content Summary reporting.
+In addition to --do-not-train rights reservations (org.suitemark.training-mining: notAllowed under Art. 53(1)(c)), implementations MAY attach affirmative licensing assertions (llowed or conditional paired with an SPDX license identifier, contributor DID, and consent digest) and aggregate corpus-level compliance into schemas/dataset-licensing-summary.schema.json to satisfy EU AI Act Article 53(1)(d) Training Content Summary reporting.
 #### Strict Licensing Validation Rules (dataset-licensing-summary.schema.json)
 1. **SPDX or LicenseRef- Identifier:** Every entry in license_grants MUST specify a valid SPDX identifier or a LicenseRef-<Provider-Agreement> token paired with a 64-character hex greement_sha256 digest of the signed license/consent terms.
 2. **Conditional Invariant:** When ffirmative_license_verified is 	rue, license_grants MUST contain at least one grant (minItems: 1) and contributor_consent_merkle_root MUST be present.
@@ -242,7 +242,7 @@ SuiteMark provides technical compliance primitives mapped directly to the statut
 | Statutory Provision | Legal Requirement | SuiteMark Technical Mechanism | Attestation Scope |
 | :--- | :--- | :--- | :--- |
 | **DSM Directive (EU) 2019/790, Art. 4(1)** | Text & Data Mining (TDM) permitted only on **lawfully accessed** works where rights are not reserved. | Tracks cquisition_channel, SPDX / LicenseRef- identifiers, and greement_sha256 digests in dataset-licensing-summary.schema.json. | Cryptographic claim & contract digest integrity |
-| **DSM Directive (EU) 2019/790, Art. 4(3)** | Rightholders may reserve TDM rights in an **appropriate, machine-readable manner**. | Signs c2pa.training-mining: notAllowed (--do-not-train) into out-of-tree efs/notes/c2pa manifests (and resilient 8x8 DCT-II watermark pointers). | Machine-readable rights reservation |
+| **DSM Directive (EU) 2019/790, Art. 4(3)** | Rightholders may reserve TDM rights in an **appropriate, machine-readable manner**. | Signs org.suitemark.training-mining: notAllowed (--do-not-train) into out-of-tree efs/notes/c2pa manifests (and resilient 8x8 DCT-II watermark pointers). | Machine-readable rights reservation |
 | **EU AI Act Art. 50(2) & Art. 50(4)** | Synthetic output disclosure (50(2)) vs. human-reviewed editorial responsibility exemption (50(4)). | Enforces anti-rubber-stamp >=500 bps (5%) human-edit threshold and emits offline-verifiable eu-ai-act-certificate.schema.json proofs. | Technical threshold verification |
 | **EU AI Act Art. 53(1)(c)** | GPAI providers must maintain a policy to identify and respect **Art. 4(3) DSM Directive** rights reservations. | c2pa-verify enforces opt_out_screening_passed and accounts for 	raining_not_allowed_excluded_count across corpus rollups. | Automated opt-out exclusion audit |
 | **EU AI Act Art. 53(1)(d)** | GPAI providers must publish a **Training Content Summary** detailing data sources, licensing, and opt-outs. | dataset-licensing-summary.schema.json + c2pa-verify --dataset-summary verifies ES256 signatures, AND/OR license grants, and exact item-count reconciliation. | cryptographic_claim_integrity_only |

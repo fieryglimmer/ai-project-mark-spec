@@ -63,7 +63,7 @@ Connect `c2pa-mcp` over JSON-RPC 2.0 stdio in **Cursor, Claude Code, Windsurf, o
 
 ## Asset-Bound `--do-not-train` (`EU AI Act Art. 53(1)(c)`) & Point-in-Time Key Revocation
 
-* **Machine-Readable Training Opt-Out (`--do-not-train`):** Pass `--do-not-train` to `c2pa-mark` to embed `"training_mining_policy": "notAllowed"` (`c2pa.training-mining` & EU AI Act Article 53(1)(c) TDM reservation) directly inside the `ES256`-signed `claim_bytes()` payload.
+* **Machine-Readable Training Opt-Out (`--do-not-train`):** Pass `--do-not-train` to `c2pa-mark` to embed `"training_mining_policy": "notAllowed"` (`org.suitemark.training-mining` & EU AI Act Article 53(1)(c) TDM reservation) directly inside the `ES256`-signed `claim_bytes()` payload.
 * **Point-in-Time Key Revocation (`verify_signature_with_revocation`):** If a developer signing key is compromised at `revoked_at_unix`, verifiers enforce `claim_timestamp_utc < revoked_at_unix` so commits signed prior to key compromise remain valid while commits signed at or after revocation are rejected.
 ---
 
@@ -95,7 +95,7 @@ SuiteMark provides technical compliance primitives mapped directly to the statut
 | Statutory Provision | Legal Requirement | SuiteMark Technical Mechanism | Attestation Scope |
 | :--- | :--- | :--- | :--- |
 | **DSM Directive (EU) 2019/790, Art. 4(1)** | Text & Data Mining (TDM) permitted only on **lawfully accessed** works where rights are not reserved. | Tracks cquisition_channel, SPDX / LicenseRef- identifiers, and greement_sha256 digests in dataset-licensing-summary.schema.json. | Cryptographic claim & contract digest integrity |
-| **DSM Directive (EU) 2019/790, Art. 4(3)** | Rightholders may reserve TDM rights in an **appropriate, machine-readable manner**. | Signs c2pa.training-mining: notAllowed (--do-not-train) into out-of-tree efs/notes/c2pa manifests (and resilient 8x8 DCT-II watermark pointers). | Machine-readable rights reservation |
+| **DSM Directive (EU) 2019/790, Art. 4(3)** | Rightholders may reserve TDM rights in an **appropriate, machine-readable manner**. | Signs org.suitemark.training-mining: notAllowed (--do-not-train) into out-of-tree efs/notes/c2pa manifests (and resilient 8x8 DCT-II watermark pointers). | Machine-readable rights reservation |
 | **EU AI Act Art. 50(2) & Art. 50(4)** | Synthetic output disclosure (50(2)) vs. human-reviewed editorial responsibility exemption (50(4)). | Enforces anti-rubber-stamp >=500 bps (5%) human-edit threshold and emits offline-verifiable eu-ai-act-certificate.schema.json proofs. | Technical threshold verification |
 | **EU AI Act Art. 53(1)(c)** | GPAI providers must maintain a policy to identify and respect **Art. 4(3) DSM Directive** rights reservations. | c2pa-verify enforces opt_out_screening_passed and accounts for 	raining_not_allowed_excluded_count across corpus rollups. | Automated opt-out exclusion audit |
 | **EU AI Act Art. 53(1)(d)** | GPAI providers must publish a **Training Content Summary** detailing data sources, licensing, and opt-outs. | dataset-licensing-summary.schema.json + c2pa-verify --dataset-summary verifies ES256 signatures, AND/OR license grants, and exact item-count reconciliation. | cryptographic_claim_integrity_only |
