@@ -16,6 +16,8 @@ struct VerifyArgs {
     range: String,
     #[arg(long, env = "C2PA_PUBLIC_KEY_HEX")]
     public_key_hex: Option<String>,
+    #[arg(long, env = "C2PA_TRUST_ANCHORS")]
+    trust_anchors: Option<PathBuf>,
     #[arg(long)]
     dataset_summary: Option<PathBuf>,
     #[arg(long)]
@@ -103,15 +105,16 @@ fn run_verify() -> Result<()> {
             None => None,
         };
         let v =
-            c2pa_project_core::jumbf::verify_c2pa_v2_jumbf(&jb, pk_opt.as_deref(), ab.as_deref())
+            { let ta_bytes = match &args.trust_anchors { Some(tp) => Some(std::fs::read(tp).with_context(|| format!("failed to read trust anchors '{}' ", tp.display()))?), None => None }; c2pa_project_core::jumbf::verify_c2pa_v2_jumbf_with_trust(&jb, pk_opt.as_deref(), ta_bytes.as_deref(), ab.as_deref()) }
                 .map_err(|e| anyhow::anyhow!("C2PA JUMBF verification failed: {e}"))?;
         println!(
             "=== C2PA v2.2 Binary JUMBF External Manifest Verified ===
   Claim Generator:  {}
   Spec Version:     {}
   Assertions Verified: {}
-  Signature Valid:  {}",
-            v.claim_generator, v.spec_version, v.assertions_verified, v.signature_valid
+  Signature Valid:  {}
+  Trust Verified:   {}",
+            v.claim_generator, v.spec_version, v.assertions_verified, v.signature_valid, v.trust_anchor_matched
         );
         return Ok(());
     }

@@ -343,13 +343,71 @@ pub fn encode_c2pa_v2_jumbf_with_cert(
 pub fn encode_c2pa_v2_jumbf(m: &C2paManifest, sk: &SigningKey, asset: Option<&[u8]>) -> Vec<u8> {
     encode_c2pa_v2_jumbf_with_cert(m, sk, asset, None)
 }
+fn der_read_tlv(b: &[u8]) -> Option<(u8, &[u8], &[u8])> {
+    if b.len() < 2 { return None; }
+    let tag = b[0];
+    let (len, hdr) = if b[1] < 0x80 {
+        (b[1] as usize, 2)
+    } else if b[1] == 0x81 && b.len() >= 3 {
+        (b[2] as usize, 3)
+    } else if b[1] == 0x82 && b.len() >= 4 {
+        ((((b[2] as usize) << 8) | (b[3] as usize)), 4)
+    } else { return None; };
+    if b.len() < hdr + len { return None; }
+    Some((tag, &b[hdr..hdr + len], &b[hdr + len..]))
+}
+fn verify_x509_issued_by(child_der: &[u8], issuer_der: &[u8]) -> bool {
+    let Some(ik) = extract_x509_p256(issuer_der) else { return false; };
+    let Some((0x30, cert_body, _)) = der_read_tlv(child_der) else { return false; };
+    let Some((0x30, tbs_val, rem1)) = der_read_tlv(cert_body) else { return false; };
+    let tbs_len = cert_body.len() - rem1.len();
+    let tbs_full = &cert_body[..tbs_len];
+    let Some((0x30, _, rem2)) = der_read_tlv(rem1) else { return false; };
+    let Some((0x03, sig_bits, _)) = der_read_tlv(rem2) else { return false; };
+    if sig_bits.len() < 8 || sig_bits[0] != 0x00 { return false; }
+    let Some((0x30, rs_seq, _)) = der_read_tlv(&sig_bits[1..]) else { return false; };
+    let Some((0x02, r_raw, s_rem)) = der_read_tlv(rs_seq) else { return false; };
+    let Some((0x02, s_raw, _)) = der_read_tlv(s_rem) else { return false; };
+    let mut raw64 = [0u8; 64];
+    let r_trim = r_raw.iter().position(|&x| x != 0).map(|i| &r_raw[i..]).unwrap_or(&[]);
+    let s_trim = s_raw.iter().position(|&x| x != 0).map(|i| &s_raw[i..]).unwrap_or(&[]);
+    if r_trim.len() > 32 || s_trim.len() > 32 { return false; }
+    raw64[32 - r_trim.len()..32].copy_from_slice(r_trim);
+    raw64[64 - s_trim.len()..64].copy_from_slice(s_trim);
+    let Ok(sig) = Signature::from_slice(&raw64) else { return false; };
+    let _ = tbs_val;
+    ik.verify(tbs_full, &sig).is_ok()
+}
+fn extract_x5c_certs(cose: &[u8]) -> Vec<Vec<u8>> {
+    let mut certs = Vec::new();
+    let mut i = 0;
+    while i + 4 < cose.len() {
+        if cose[i] == 0x30 && cose[i + 1] == 0x82 {
+            let len = (((cose[i + 2] as usize) << 8) | (cose[i + 3] as usize)) + 4;
+            if i + len <= cose.len() && extract_x509_p256(&cose[i..i + len]).is_some() {
+                certs.push(cose[i..i + len].to_vec());
+                i += len;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    certs
+}
+fn verify_x509_chain_to_anchors(chain: &[Vec<u8>], anchors: &[Vec<u8>]) -> bool {
+    if chain.is_empty() || anchors.is_empty() { return false; }
+    for w in chain.windows(2) {
+        if !verify_x509_issued_by(&w[0], &w[1]) { return false; }
+    }
+    let top = chain.last().unwrap();
+    anchors.iter().any(|a| a == top || verify_x509_issued_by(top, a))
+}
 fn fail(stage: &str, code: &str, msg: &str) -> String {
     crate::log::log_error(stage, code, msg);
     format!("[{code}] {msg}")
 }
-pub fn verify_c2pa_v2_jumbf(
-    jb: &[u8], exp_pk: Option<&[u8]>, asset: Option<&[u8]>,
-) -> Result<VerifiedJumbfManifest, String> {
+pub fn verify_c2pa_v2_jumbf(jb: &[u8], exp_pk: Option<&[u8]>, asset: Option<&[u8]>) -> Result<VerifiedJumbfManifest, String> { verify_c2pa_v2_jumbf_with_trust(jb, exp_pk, None, asset) }
+pub fn verify_c2pa_v2_jumbf_with_trust(jb: &[u8], exp_pk: Option<&[u8]>, trust_anchors: Option<&[u8]>, asset: Option<&[u8]>) -> Result<VerifiedJumbfManifest, String> {
     let top = parse_boxes(jb).map_err(|e| fail("JUMBF_PARSE", "manifest.inaccessible", &e))?;
     let (_, p0) = top.first().ok_or_else(|| fail("JUMBF_PARSE", "manifest.inaccessible", "no jumb box"))?;
     let (su, sl, skids) = parse_superbox(p0).map_err(|e| fail("JUMBF_PARSE", "manifest.inaccessible", &e))?;
@@ -401,7 +459,14 @@ pub fn verify_c2pa_v2_jumbf(
     }
     let sig = Signature::from_slice(&cose[cose.len() - 64..])
         .map_err(|_| fail("COSE_SIG", "claimSignature.mismatch", "malformed ECDSA signature"))?;
-    let x5c_vk = extract_x509_p256(&cose);
+    let x5c_certs = extract_x5c_certs(&cose);
+    if let Some(ta_raw) = trust_anchors {
+        let anchors = parse_cert_chain(ta_raw);
+        if !verify_x509_chain_to_anchors(&x5c_certs, &anchors) {
+            return Err(fail("X509_CHAIN", "signingCredential.untrusted", "x5c certificate chain does not terminate at a trusted anchor"));
+        }
+    }
+    let x5c_vk = x5c_certs.first().and_then(|c| extract_x509_p256(c)).or_else(|| extract_x509_p256(&cose));
     let vk = if let Some(pk) = exp_pk {
         let tr = VerifyingKey::from_sec1_bytes(pk)
             .map_err(|_| fail("X509_TRUST", "signingCredential.invalid", "invalid public key"))?;
@@ -425,7 +490,7 @@ pub fn verify_c2pa_v2_jumbf(
     Ok(VerifiedJumbfManifest {
         claim_generator: gen.into(), spec_version: "2.2".into(), assertions_verified: assertions.len(),
         asset_hash_hex: asset.map(|b| hex::encode(Sha256::digest(b))),
-        signature_valid: true, trust_anchor_matched: exp_pk.is_some(),
+        signature_valid: true, trust_anchor_matched: exp_pk.is_some() || trust_anchors.is_some(),
     })
 }
 #[cfg(test)]
