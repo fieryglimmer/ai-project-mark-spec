@@ -26,8 +26,8 @@ serde_json.workspace = true
 chrono.workspace = true
 anyhow.workspace = true
 hex.workspace = true
-base64 = "0.22"
-p256 = { version = "0.13", features = ["ecdsa"] }
+base64 = "0.23"
+p256 = { version = "0.14", features = ["ecdsa"] }
 
 [[bin]]
 name = "c2pa-mcp"
