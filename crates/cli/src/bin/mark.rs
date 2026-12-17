@@ -92,7 +92,15 @@ struct Cli {
     #[arg(long, default_value = "local-dev-es256-key")]
     key_id: String,
 
-    /// Hex-encoded 32-byte P-256 scalar for local/dev signing (in production: HSM-signed payload)
+    /// Encrypted AES-256-GCM keyfile path (O.2-L1-R1 encrypted at rest & ephemeral zeroized memory)
+    #[arg(long, env = "C2PA_KEY_FILE")]
+    key_file: Option<PathBuf>,
+
+    /// Environment variable holding the keyfile passphrase (min 12 chars)
+    #[arg(long, default_value = "C2PA_KEY_PASSPHRASE")]
+    key_passphrase_env: String,
+
+    /// Hex-encoded 32-byte P-256 scalar for local/dev signing (in production: use --key-file)
     #[arg(long, env = "C2PA_SIGNING_KEY_HEX")]
     signing_key_hex: Option<String>,
 }
@@ -135,6 +143,36 @@ enum Commands {
     /// Executed automatically by .git/hooks/post-commit to mark HEAD hands-free
     AutoCommit,
     ShowPubkey,
+    /// Generate or import an AES-256-GCM encrypted P-256 signing keyfile with time-bound lease (O.2-L1-R1/R2)
+    InitKey {
+        #[arg(long)]
+        out_key: PathBuf,
+        #[arg(long, default_value = "local-es256-key-v1")]
+        key_id: String,
+        #[arg(long, default_value = "c2pa-mark-operator")]
+        actor: String,
+        #[arg(long, default_value = "720")]
+        ttl_hours: u64,
+        #[arg(long, default_value = "C2PA_KEY_PASSPHRASE")]
+        passphrase_env: String,
+        #[arg(long)]
+        import_hex: Option<String>,
+    },
+    /// Rotate an AES-256-GCM encrypted signing keyfile and retire the predecessor key (O.2-L1-R3)
+    RotateKey {
+        #[arg(long)]
+        old_key: PathBuf,
+        #[arg(long)]
+        new_key: PathBuf,
+        #[arg(long, default_value = "local-es256-key-v2")]
+        new_key_id: String,
+        #[arg(long, default_value = "c2pa-mark-operator")]
+        actor: String,
+        #[arg(long, default_value = "720")]
+        ttl_hours: u64,
+        #[arg(long, default_value = "C2PA_KEY_PASSPHRASE")]
+        passphrase_env: String,
+    },
     /// Propose a bounded-compute ProjectAgreement JSON file for stakeholder co-signing
     ProposeTerms {
         /// Output agreement JSON file path
@@ -710,6 +748,34 @@ fn run_mark() -> Result<()> {
             println!("  robots.txt: {}", robots_path.display());
             Ok(())
         }
+        Some(Commands::InitKey { out_key, key_id, actor, ttl_hours, passphrase_env, import_hex }) => {
+            let pass = std::env::var(&passphrase_env)
+                .with_context(|| format!("missing passphrase env var '{passphrase_env}'"))?;
+            let imp = match import_hex {
+                Some(h) => {
+                    let b = hex::decode(h.trim()).context("invalid --import-hex")?;
+                    anyhow::ensure!(b.len() == 32, "import-hex must be 32 bytes");
+                    let mut arr = [0u8; 32]; arr.copy_from_slice(&b); Some(arr)
+                }
+                None => None,
+            };
+            let pub_hex = c2pa_project_core::keystore::generate_new_encrypted_keyfile(
+                &out_key, &pass, &key_id, &actor, ttl_hours.saturating_mul(3600), imp,
+            ).map_err(|e| anyhow::anyhow!("{e}"))?;
+            println!("[c2pa-mark] Encrypted AES-256-GCM keyfile written to {} (TTL: {}h, actor: {})", out_key.display(), ttl_hours, actor);
+            println!("  Public Key (uncompressed P-256): {pub_hex}");
+            Ok(())
+        }
+        Some(Commands::RotateKey { old_key, new_key, new_key_id, actor, ttl_hours, passphrase_env }) => {
+            let pass = std::env::var(&passphrase_env)
+                .with_context(|| format!("missing passphrase env var '{passphrase_env}'"))?;
+            let pub_hex = c2pa_project_core::keystore::rotate_encrypted_keyfile(
+                &old_key, &new_key, &pass, &new_key_id, &actor, ttl_hours.saturating_mul(3600),
+            ).map_err(|e| anyhow::anyhow!("{e}"))?;
+            println!("[c2pa-mark] Rotated keyfile: retired {} -> active {} ({})", old_key.display(), new_key.display(), new_key_id);
+            println!("  New Public Key (uncompressed P-256): {pub_hex}");
+            Ok(())
+        }
         Some(Commands::ShowPubkey) => {
             let key_hex = if let Some(k) = cli.signing_key_hex {
                 k
@@ -732,9 +798,7 @@ fn run_mark() -> Result<()> {
         }
 
         None => {
-            let key_hex = cli
-                .signing_key_hex
-                .context("--signing-key-hex or C2PA_SIGNING_KEY_HEX is required")?;
+            let key_hex = match &cli.signing_key_hex { Some(h) => h.clone(), None if cli.key_file.is_some() => String::new(), None => anyhow::bail!("--key-file or --signing-key-hex is required") };
             let in_git = resolve_git_sha(&cli.commit); let commit_sha = match &in_git { Ok(s) => s.clone(), Err(_) if cli.out_c2pa.is_some() => "0000000000000000000000000000000000000000".into(), Err(e) => return Err(anyhow::anyhow!("{e}")) };
             let total_lines = if cli.total_lines == 0 {
                 count_commit_added_lines(&commit_sha)
@@ -787,9 +851,6 @@ fn run_mark() -> Result<()> {
             };
 
             if let Some(ref c2pa_out) = cli.out_c2pa {
-                let sk_bytes = hex::decode(key_hex.trim()).context("invalid signing key hex")?;
-                let sk = SigningKey::from_slice(&sk_bytes)
-                    .map_err(|e| anyhow::anyhow!("invalid P-256 key: {e}"))?;
                 let asset_bytes = match &cli.asset {
                     Some(ap) => Some(
                         fs::read(ap)
@@ -802,7 +863,27 @@ fn run_mark() -> Result<()> {
                     assertion: assertion.clone(),
                     signature: None,
                 };
-                let ings = load_jumbf_ingredients(&cli.ingredient)?; let jumbf = c2pa_project_core::jumbf::encode_c2pa_v2_jumbf_with_ingredients(&stub, &sk, asset_bytes.as_deref(), cli.cert_chain.as_ref().and_then(|p| fs::read(p).ok()).as_deref(), &ings);
+                let ings = load_jumbf_ingredients(&cli.ingredient)?;
+                let chain_bytes = cli.cert_chain.as_ref().and_then(|p| fs::read(p).ok());
+                let jumbf = if let Some(ref kf) = cli.key_file {
+                    let pass = std::env::var(&cli.key_passphrase_env)
+                        .with_context(|| format!("missing passphrase env '{}'", cli.key_passphrase_env))?;
+                    let ks: c2pa_project_core::keystore::EncryptedKeystoreFile =
+                        serde_json::from_str(&fs::read_to_string(kf)?)?;
+                    c2pa_project_core::keystore::with_decrypted_signing_key(
+                        &ks, &pass, "c2pa-mark-operator",
+                        |sk| Ok(c2pa_project_core::jumbf::encode_c2pa_v2_jumbf_with_ingredients(
+                            &stub, sk, asset_bytes.as_deref(), chain_bytes.as_deref(), &ings,
+                        )),
+                    ).map_err(|e| anyhow::anyhow!("{e}"))?
+                } else {
+                    let sk_bytes = hex::decode(key_hex.trim()).context("invalid signing key hex")?;
+                    let sk = SigningKey::from_slice(&sk_bytes)
+                        .map_err(|e| anyhow::anyhow!("invalid P-256 key: {e}"))?;
+                    c2pa_project_core::jumbf::encode_c2pa_v2_jumbf_with_ingredients(
+                        &stub, &sk, asset_bytes.as_deref(), chain_bytes.as_deref(), &ings,
+                    )
+                };
                 fs::write(c2pa_out, &jumbf).with_context(|| {
                     format!("failed to write .c2pa JUMBF to '{}'", c2pa_out.display())
                 })?;

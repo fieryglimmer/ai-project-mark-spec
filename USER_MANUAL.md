@@ -135,3 +135,7 @@ Set `SUITEMARK_LOG=json` to emit machine-readable JSON diagnostic events on `std
 ### External `.c2pa` JUMBF Manifests, Ingredients & X.509 Trust Anchors
 - **Generate Detached `.c2pa` Manifests with Ingredients:** Pass `--out-c2pa <FILE.c2pa> --asset <FILE> --cert-chain <CHAIN.pem>` plus repeatable `--ingredient <PATH>` to `c2pa-mark` to emit C2PA v2.2 JUMBF manifests with `c2pa.ingredient.v3` and `c2pa.actions.v2` (`allActionsIncluded: true`).
 - **Verify External `.c2pa` Manifests Against X.509 PEM Trust Anchors:** Pass `--c2pa-file <FILE.c2pa> --asset <FILE> --trust-anchors <TRUST_STORE.pem>` (or `C2PA_TRUST_ANCHORS`) to `c2pa-verify` to validate the embedded `x5c` certificate chain up to a trusted root/intermediate CA (`signingCredential.untrusted` on mismatch).
+
+### Encrypted Keystore (`AES-256-GCM`) & Key Rotation (`O.2-L1-R1`–`R3`)
+- **Initialize Encrypted Keyfile:** `c2pa-mark init-key --out-key signing.enc.json --passphrase-env C2PA_KEY_PASSPHRASE --ttl-hours 720` (encrypts P-256 private key at rest with `PBKDF2-HMAC-SHA256` 600,000 rounds + `AES-256-GCM`, enforces owner-only ACLs, and zeroizes volatile key buffers immediately after signing).
+- **Rotate Signing Key:** `c2pa-mark rotate-key --old-key signing.enc.json --new-key signing-v2.enc.json --new-key-id key-v2 --passphrase-env C2PA_KEY_PASSPHRASE` (generates a new P-256 keypair, updates lease, and marks the predecessor key retired).

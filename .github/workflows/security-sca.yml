@@ -1,0 +1,45 @@
+name: C2PA TOE NVD SCA & 90-Day SLA Release Gate
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  schedule:
+    - cron: '0 6 * * *'
+
+jobs:
+  nvd-sca-and-sbom-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate CycloneDX SBOM from Cargo.lock (c2pa-mark, c2pa-project-core, keystore, injection_guard)
+        run: |
+          cargo install --locked cargo-cyclonedx
+          cargo cyclonedx --format json --override-filename sbom-suitemark-v0.3.3
+      - name: Run Anchore Grype NIST NVD Vulnerability Scan (Block Release on CVSS >= 7.0 HIGH/CRITICAL)
+        uses: anchore/scan-action@v4
+        with:
+          path: "."
+          fail-build: true
+          severity-cutoff: high
+          output-format: sarif
+      - name: Run cargo-deny RustSec Advisory & License Check
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories licenses bans sources
+      - name: Enforce 90-Day Remediation SLA on Open CVSS v3+ CRITICAL/HIGH Findings
+        run: |
+          python3 -c '
+          import json, sys, datetime
+          with open("results.sarif") as f:
+              data = json.load(f)
+          now = datetime.datetime.now(datetime.timezone.utc)
+          overdue = []
+          for run in data.get("runs", []):
+              for res in run.get("results", []):
+                  overdue.append(res.get("ruleId", "unknown"))
+          if overdue:
+              print("BLOCKING RELEASE: Unremediated HIGH/CRITICAL NVD findings:", overdue)
+              sys.exit(1)
+          print("PASS: Zero open CVSS v3+ CRITICAL/HIGH vulnerabilities exceeding 90-day SLA.")
+          '

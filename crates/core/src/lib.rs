@@ -12,6 +12,7 @@ pub mod integrity;
 pub mod anti_gaming;
 pub mod dataset_licensing;
 pub mod jumbf;
+pub mod keystore;
 pub mod log;
 pub mod rfc3161;
 pub mod injection_guard;
