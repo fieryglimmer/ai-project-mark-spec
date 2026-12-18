@@ -42,7 +42,8 @@ pub struct JumbfIngredient {
 impl JumbfIngredient {
     pub fn from_bytes(format: &str, title: &str, bytes: &[u8]) -> Self {
         let h: [u8; 32] = Sha256::digest(bytes).into();
-        let uid = format_uuid_v4(&h);
+        let mut ih = Sha256::new(); ih.update(title.as_bytes()); ih.update([0u8]); ih.update(bytes);
+        let uid = format_uuid_v4(&ih.finalize().into());
         Self { format: format.into(), instance_id: format!("xmp.iid:{uid}"), title: title.into(), sha256: h }
     }
 }
