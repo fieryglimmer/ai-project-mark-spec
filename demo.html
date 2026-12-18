@@ -393,5 +393,18 @@ c2pa-verify --c2pa-file master.pdf.c2pa --asset master.pdf --trust-anchors trust
       </div>
     </footer>
   </div>
+<script>
+window.smAnchorPublicReceipt = async function(receiptJson, endpointUrl, authHeaders) {
+  if (!endpointUrl) throw new Error('Explicit Layer 2 endpointUrl required (zero-custody default)');
+  const payload = typeof receiptJson === 'string' ? JSON.parse(receiptJson) : receiptJson;
+  const res = await fetch(endpointUrl.replace(/\/+$/, '') + '/v1/registry/register', {
+    method: 'POST',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders || {}),
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error('Receipt anchor failed: HTTP ' + res.status);
+  return await res.json();
+};
+</script>
 </body>
 </html>
