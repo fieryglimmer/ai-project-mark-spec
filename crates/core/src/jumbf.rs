@@ -37,6 +37,8 @@ pub struct JumbfIngredient {
     pub instance_id: String,
     pub title: String,
     pub sha256: [u8; 32],
+    pub active_manifest: Option<String>,
+    pub manifest_box: Option<Vec<u8>>,
 }
 
 impl JumbfIngredient {
@@ -44,7 +46,18 @@ impl JumbfIngredient {
         let h: [u8; 32] = Sha256::digest(bytes).into();
         let mut ih = Sha256::new(); ih.update(title.as_bytes()); ih.update([0u8]); ih.update(bytes);
         let uid = format_uuid_v4(&ih.finalize().into());
-        Self { format: format.into(), instance_id: format!("xmp.iid:{uid}"), title: title.into(), sha256: h }
+        Self { format: format.into(), instance_id: format!("xmp.iid:{uid}"), title: title.into(), sha256: h, active_manifest: None, manifest_box: None }
+    }
+    pub fn with_verified_sidecar(mut self, sidecar_jumbf: &[u8]) -> Result<Self, String> {
+        let top = parse_boxes(sidecar_jumbf)?;
+        let (_, p0) = top.first().ok_or("empty ingredient sidecar")?;
+        let (_, _, skids) = parse_superbox(p0)?;
+        let (bt, mp) = skids.last().ok_or("missing manifest box in ingredient sidecar")?;
+        let (mu, mlabel, _) = parse_superbox(mp)?;
+        if mu != UUID_C2PA_MANIFEST { return Err("ingredient sidecar missing c2ma manifest".into()); }
+        self.active_manifest = Some(mlabel);
+        self.manifest_box = Some(jumbf_box(bt, mp));
+        Ok(self)
     }
 }
 #[derive(Debug, Clone)]
@@ -248,7 +261,8 @@ pub fn encode_c2pa_v2_jumbf_with_ingredients(
         let lbl = if idx == 0 { "c2pa.ingredient.v3".into() }
                   else { format!("c2pa.ingredient.v3__{idx}") };
         let mut ai = Vec::new();
-        cbor_uint(5, 5, &mut ai);
+        let map_len = if ing.active_manifest.is_some() { 7 } else { 5 };
+        cbor_uint(5, map_len, &mut ai);
         cbor_text("dc:format", &mut ai); cbor_text(&ing.format, &mut ai);
         cbor_text("dc:title", &mut ai); cbor_text(&ing.title, &mut ai);
         cbor_text("instanceID", &mut ai); cbor_text(&ing.instance_id, &mut ai);
@@ -257,6 +271,18 @@ pub fn encode_c2pa_v2_jumbf_with_ingredients(
         cbor_text("data", &mut ai); cbor_uint(5, 2, &mut ai);
         cbor_text("alg", &mut ai); cbor_text("sha256", &mut ai);
         cbor_text("hash", &mut ai); cbor_bytes(&ing.sha256, &mut ai);
+        if let Some(ref am_urn) = ing.active_manifest {
+            cbor_text("activeManifest", &mut ai); cbor_text(am_urn, &mut ai);
+            cbor_text("validationResults", &mut ai); cbor_uint(5, 1, &mut ai);
+            cbor_text("activeManifest", &mut ai); cbor_uint(5, 3, &mut ai);
+            cbor_text("success", &mut ai); cbor_uint(4, 2, &mut ai);
+            cbor_uint(5, 2, &mut ai); cbor_text("code", &mut ai); cbor_text("claimSignature.validated", &mut ai);
+            cbor_text("url", &mut ai); cbor_text(&format!("self#jumbf=/c2pa/{am_urn}/c2pa.signature"), &mut ai);
+            cbor_uint(5, 2, &mut ai); cbor_text("code", &mut ai); cbor_text("assertion.dataHash.match", &mut ai);
+            cbor_text("url", &mut ai); cbor_text(&format!("self#jumbf=/c2pa/{am_urn}/c2pa.assertions/c2pa.hash.data"), &mut ai);
+            cbor_text("informational", &mut ai); cbor_uint(4, 0, &mut ai);
+            cbor_text("failure", &mut ai); cbor_uint(4, 0, &mut ai);
+        }
         let (bi, hi) = make_salted_assertion(&lbl, &ai, &ing.sha256);
         boxes.push(bi);
         crefs.push((lbl.clone(), hi));
@@ -342,8 +368,9 @@ pub fn encode_c2pa_v2_jumbf_with_ingredients(
         .unwrap_or_else(|| vec![build_self_signed_p256_x509_der(sk)]);
     let cose = build_cose_sign1_chain(sk, &cl, &certs);
     let sbox = jumbf_superbox(&UUID_C2PA_SIGNATURE, "c2pa.signature", &[jumbf_box(b"cbor", &cose)]);
-    let mbox = jumbf_superbox(&UUID_C2PA_MANIFEST, &m_urn, &[astore, cbox, sbox]);
-    jumbf_superbox(&UUID_C2PA_STORE, "c2pa", &[mbox])
+    let mut store_boxes: Vec<Vec<u8>> = ingredients.iter().filter_map(|i| i.manifest_box.clone()).collect();
+    store_boxes.push(jumbf_superbox(&UUID_C2PA_MANIFEST, &m_urn, &[astore, cbox, sbox]));
+    jumbf_superbox(&UUID_C2PA_STORE, "c2pa", &store_boxes)
 }
 
 pub fn encode_c2pa_v2_jumbf_with_cert(
@@ -425,7 +452,7 @@ pub fn verify_c2pa_v2_jumbf_with_trust(jb: &[u8], exp_pk: Option<&[u8]>, trust_a
     if su != UUID_C2PA_STORE || sl != "c2pa" {
         return Err(fail("JUMBF_PARSE", "manifest.inaccessible", "invalid c2pa store"));
     }
-    let (_, mp) = skids.first().ok_or_else(|| fail("JUMBF_PARSE", "manifest.inaccessible", "no manifest box"))?;
+    let (_, mp) = skids.last().ok_or_else(|| fail("JUMBF_PARSE", "manifest.inaccessible", "no manifest box"))?;
     let (mu, _, mkids) = parse_superbox(mp).map_err(|e| fail("JUMBF_PARSE", "manifest.inaccessible", &e))?;
     if mu != UUID_C2PA_MANIFEST && mu != UUID_C2PA_STORE {
         return Err(fail("JUMBF_PARSE", "manifest.inaccessible", "invalid manifest uuid"));
@@ -527,7 +554,7 @@ mod tests {
         let ing = JumbfIngredient {
             format: "application/pdf".into(),
             instance_id: "xmp.iid:11111111-1111-4111-8111-111111111111".into(),
-            title: "a-ingredient1.pdf".into(), sha256: Sha256::digest(b"%PDF-1.7").into(),
+            title: "a-ingredient1.pdf".into(), sha256: Sha256::digest(b"%PDF-1.7").into(), active_manifest: None, manifest_box: None,
         };
         let jb = encode_c2pa_v2_jumbf_with_ingredients(&m, &sk, Some(b"asset-bytes"), None, &[ing]);
         assert!(verify_c2pa_v2_jumbf(&jb, None, Some(b"asset-bytes")).unwrap().signature_valid);

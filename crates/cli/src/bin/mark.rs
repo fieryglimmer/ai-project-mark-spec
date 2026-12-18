@@ -932,7 +932,11 @@ fn load_jumbf_ingredients(paths: &[PathBuf]) -> Result<Vec<c2pa_project_core::ju
                 .map_err(|e| anyhow::anyhow!("ingredient sidecar invalid: {e}"))?;
         }
         let ttl = p.file_name().and_then(|n| n.to_str()).unwrap_or("ingredient");
-        let ing = c2pa_project_core::jumbf::JumbfIngredient::from_bytes(mime_for_path(p), ttl, &bytes);
+        let mut ing = c2pa_project_core::jumbf::JumbfIngredient::from_bytes(mime_for_path(p), ttl, &bytes);
+        if sidecar.exists() {
+            let jb = fs::read(&sidecar)?;
+            ing = ing.with_verified_sidecar(&jb).map_err(|e| anyhow::anyhow!("ingredient sidecar parse failed: {e}"))?;
+        }
         titles.push(ing.title.clone());
         instance_ids.push(ing.instance_id.clone());
         out.push(ing);
