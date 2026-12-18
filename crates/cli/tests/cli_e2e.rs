@@ -363,3 +363,44 @@ fn e2e_cli_encrypted_keystore_rotation_and_ingredient_uniqueness() {
     assert!(String::from_utf8_lossy(&dup_ing.stderr).contains("ERR_DUPLICATE_INGREDIENT_INSTANCE_ID"));
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn e2e_cli_signed_external_ingredient_preservation() {
+    let tmp = std::env::temp_dir().join(format!("sm_e2e_ext_ing_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+    let parent_asset = tmp.join("parent.txt");
+    let parent_c2pa = tmp.join("parent.txt.c2pa");
+    let child_asset = tmp.join("child.txt");
+    let child_c2pa = tmp.join("child.txt.c2pa");
+    std::fs::write(&parent_asset, b"upstream signed source bytes").unwrap();
+    std::fs::write(&child_asset, b"downstream derived bytes").unwrap();
+
+    let mark_bin = env!("CARGO_BIN_EXE_c2pa-mark");
+    let verify_bin = env!("CARGO_BIN_EXE_c2pa-verify");
+    let sk1 = "1111111111111111111111111111111111111111111111111111111111111111";
+    let sk2 = "2222222222222222222222222222222222222222222222222222222222222222";
+
+    let st1 = std::process::Command::new(mark_bin)
+        .args(["--attest-authorship", "--signing-key-hex", sk1, "--do-not-train", "--asset"])
+        .arg(&parent_asset).arg("--out-c2pa").arg(&parent_c2pa).status().unwrap();
+    assert!(st1.success());
+
+    let st2 = std::process::Command::new(mark_bin)
+        .args(["--attest-authorship", "--signing-key-hex", sk2, "--do-not-train", "--ingredient"])
+        .arg(&parent_asset).arg("--asset").arg(&child_asset).arg("--out-c2pa").arg(&child_c2pa).status().unwrap();
+    assert!(st2.success());
+
+    let out = std::process::Command::new(verify_bin)
+        .arg("--c2pa-file").arg(&child_c2pa).arg("--asset").arg(&child_asset).output().unwrap();
+    assert!(out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("Assertions Verified: 5"), "unexpected verify output: {stdout}");
+
+    let child_bytes = std::fs::read(&child_c2pa).unwrap();
+    let child_lossy = String::from_utf8_lossy(&child_bytes);
+    assert!(child_lossy.contains("activeManifest"), "missing activeManifest in c2pa.ingredient.v3");
+    assert!(child_lossy.contains("validationResults"), "missing validationResults in c2pa.ingredient.v3");
+    assert!(child_lossy.contains("claimSignature.validated"), "missing claimSignature.validated");
+    let _ = std::fs::remove_dir_all(&tmp);
+}
