@@ -919,6 +919,8 @@ fn mime_for_path(p: &std::path::Path) -> &'static str {
 }
 fn load_jumbf_ingredients(paths: &[PathBuf]) -> Result<Vec<c2pa_project_core::jumbf::JumbfIngredient>> {
     let mut out = Vec::new();
+    let mut titles = Vec::with_capacity(paths.len());
+    let mut instance_ids = Vec::with_capacity(paths.len());
     for p in paths {
         let bytes = fs::read(p).with_context(|| format!("failed to read ingredient '{}'", p.display()))?;
         let scan = c2pa_project_core::injection_guard::scan_untrusted_bytes(&bytes);
@@ -929,8 +931,16 @@ fn load_jumbf_ingredients(paths: &[PathBuf]) -> Result<Vec<c2pa_project_core::ju
             c2pa_project_core::jumbf::verify_c2pa_v2_jumbf(&jb, None, Some(&bytes))
                 .map_err(|e| anyhow::anyhow!("ingredient sidecar invalid: {e}"))?;
         }
-        let ttl = p.file_name().and_then(|n| n.to_str()).unwrap_or("ingredient"); out.push(c2pa_project_core::jumbf::JumbfIngredient::from_bytes(mime_for_path(p), ttl, &bytes));
+        let ttl = p.file_name().and_then(|n| n.to_str()).unwrap_or("ingredient");
+        let ing = c2pa_project_core::jumbf::JumbfIngredient::from_bytes(mime_for_path(p), ttl, &bytes);
+        titles.push(ing.title.clone());
+        instance_ids.push(ing.instance_id.clone());
+        out.push(ing);
     }
+    c2pa_project_core::identifiers::validate_unique_ids("INGREDIENT_INSTANCE", instance_ids.iter().map(|s| s.as_str()))
+        .map_err(|e| anyhow::anyhow!("{e}"))?;
+    c2pa_project_core::identifiers::validate_unique_ids("INGREDIENT_TITLE", titles.iter().map(|s| s.as_str()))
+        .map_err(|e| anyhow::anyhow!("{e}"))?;
     Ok(out)
 }
 fn prewrite_inspect_git_note(commit: &str) -> Option<String> {

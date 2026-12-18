@@ -66,6 +66,8 @@ pub fn encrypt_p256_scalar(
     permitted_actor: &str,
     ttl_secs: u64,
 ) -> Result<EncryptedKeystoreFile, String> {
+    crate::identifiers::validate_key_id(key_id)?;
+    crate::identifiers::validate_did_or_actor(permitted_actor)?;
     if passphrase.len() < 12 {
         return Err("passphrase must be at least 12 characters".into());
     }
@@ -170,6 +172,7 @@ pub fn rotate_encrypted_keyfile(
 ) -> Result<String, String> {
     let raw = std::fs::read_to_string(old_path).map_err(|e| e.to_string())?;
     let mut old_ks: EncryptedKeystoreFile = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    if old_ks.key_id == new_key_id { return Err("ERR_DUPLICATE_KEY_ID: new_key_id must differ from retired key_id".into()); }
     with_decrypted_signing_key(&old_ks, passphrase, actor, |_| Ok(()))?;
 
     let pub_hex = generate_new_encrypted_keyfile(new_path, passphrase, new_key_id, actor, ttl_secs, None)?;

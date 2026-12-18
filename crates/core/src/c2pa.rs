@@ -66,6 +66,16 @@ impl C2paManifest {
     }
 
     /// SHA-256 digest of the canonical claim (used as the append-only ledger anchor hash).
+    pub fn validate_identifiers(&self) -> Result<(), String> {
+        crate::identifiers::validate_project_id(&self.assertion.project_id)?;
+        crate::identifiers::validate_did_or_actor(&self.assertion.human_initiator_did)?;
+        crate::identifiers::validate_model_id(&self.assertion.model_id)?;
+        if let Some(sig) = &self.signature {
+            crate::identifiers::validate_key_id(&sig.key_id)?;
+        }
+        Ok(())
+    }
+
     pub fn claim_sha256_hex(&self) -> String {
         let mut hasher = Sha256::new();
         hasher.update(self.claim_bytes());
@@ -76,6 +86,7 @@ impl C2paManifest {
 /// Cryptographically verifies a C2PA ES256 (ECDSA P-256) signature against a SEC1 public key
 /// (compressed 33-byte or uncompressed 65-byte SEC1 point).
 pub fn verify_signature(manifest: &C2paManifest, public_key_sec1: &[u8]) -> bool {
+    if manifest.validate_identifiers().is_err() { return false; }
     let sig_block = match &manifest.signature {
         Some(s) => s,
         None => return false,
