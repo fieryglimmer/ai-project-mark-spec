@@ -360,6 +360,6 @@ fn e2e_cli_encrypted_keystore_rotation_and_ingredient_uniqueness() {
 
     let dup_ing = Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",tmp.join("d.c2pa").to_str().unwrap(),"--key-file",k2_ok.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:creator.example","--attest-authorship","--ingredient",ia.to_str().unwrap(),"--ingredient",ia.to_str().unwrap()]).output().unwrap();
     assert!(!dup_ing.status.success());
-    assert!(String::from_utf8_lossy(&dup_ing.stderr).contains("ERR_DUPLICATE_INGREDIENT_TITLE_ID"));
+    assert!(String::from_utf8_lossy(&dup_ing.stderr).contains("ERR_DUPLICATE_INGREDIENT_INSTANCE_ID"));
     let _ = fs::remove_dir_all(&tmp);
 }
