@@ -327,3 +327,39 @@ fn e2e_mcp_stdio_tools_call_signs_git_commit_and_rejects_unknown_tool() {
     let _ = child.wait();
     let _ = fs::remove_dir_all(&repo);
 }
+
+#[test]
+fn e2e_cli_encrypted_keystore_rotation_and_ingredient_uniqueness() {
+    let tmp = std::env::temp_dir().join(format!(
+        "c2pa_ks_ing_{}",
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+    ));
+    fs::create_dir_all(&tmp).unwrap();
+    let mark = env!("CARGO_BIN_EXE_c2pa-mark");
+    let ver = env!("CARGO_BIN_EXE_c2pa-verify");
+    let (k1, k2_bad, k2_ok) = (tmp.join("k1.enc.json"), tmp.join("k2b.enc.json"), tmp.join("k2o.enc.json"));
+    let pe = "C2PA_E2E_KS_PASS";
+
+    assert!(Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["init-key","--out-key",k1.to_str().unwrap(),"--key-id","k-v1","--actor","c2pa-mark-operator","--passphrase-env",pe]).output().unwrap().status.success());
+
+    let dup_rot = Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["rotate-key","--old-key",k1.to_str().unwrap(),"--new-key",k2_bad.to_str().unwrap(),"--new-key-id","k-v1","--actor","c2pa-mark-operator","--passphrase-env",pe]).output().unwrap();
+    assert!(!dup_rot.status.success());
+    assert!(String::from_utf8_lossy(&dup_rot.stderr).contains("ERR_DUPLICATE_KEY_ID"));
+
+    assert!(Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["rotate-key","--old-key",k1.to_str().unwrap(),"--new-key",k2_ok.to_str().unwrap(),"--new-key-id","k-v2","--actor","c2pa-mark-operator","--passphrase-env",pe]).output().unwrap().status.success());
+
+    let asset = tmp.join("master.wav");
+    fs::write(&asset, b"RIFF-TEST").unwrap();
+    assert!(!Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",tmp.join("ret.c2pa").to_str().unwrap(),"--key-file",k1.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:a","--attest-authorship"]).output().unwrap().status.success());
+
+    let (ia, ib, c2pa_ok) = (tmp.join("l.wav"), tmp.join("r.wav"), tmp.join("ok.c2pa"));
+    fs::write(&ia, b"SAME-STEM").unwrap();
+    fs::write(&ib, b"SAME-STEM").unwrap();
+    assert!(Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",c2pa_ok.to_str().unwrap(),"--key-file",k2_ok.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:a","--attest-authorship","--do-not-train","--ingredient",ia.to_str().unwrap(),"--ingredient",ib.to_str().unwrap()]).output().unwrap().status.success());
+    assert!(Command::new(ver).args(["--c2pa-file",c2pa_ok.to_str().unwrap(),"--asset",asset.to_str().unwrap()]).output().unwrap().status.success());
+
+    let dup_ing = Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",tmp.join("d.c2pa").to_str().unwrap(),"--key-file",k2_ok.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:a","--attest-authorship","--ingredient",ia.to_str().unwrap(),"--ingredient",ia.to_str().unwrap()]).output().unwrap();
+    assert!(!dup_ing.status.success());
+    assert!(String::from_utf8_lossy(&dup_ing.stderr).contains("ERR_DUPLICATE_INGREDIENT_TITLE_ID"));
+    let _ = fs::remove_dir_all(&tmp);
+}
