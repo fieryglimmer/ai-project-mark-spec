@@ -350,15 +350,15 @@ fn e2e_cli_encrypted_keystore_rotation_and_ingredient_uniqueness() {
 
     let asset = tmp.join("master.wav");
     fs::write(&asset, b"RIFF-TEST").unwrap();
-    assert!(!Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",tmp.join("ret.c2pa").to_str().unwrap(),"--key-file",k1.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:a","--attest-authorship"]).output().unwrap().status.success());
+    assert!(!Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",tmp.join("ret.c2pa").to_str().unwrap(),"--key-file",k1.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:creator.example","--attest-authorship"]).output().unwrap().status.success());
 
     let (ia, ib, c2pa_ok) = (tmp.join("l.wav"), tmp.join("r.wav"), tmp.join("ok.c2pa"));
     fs::write(&ia, b"SAME-STEM").unwrap();
     fs::write(&ib, b"SAME-STEM").unwrap();
-    assert!(Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",c2pa_ok.to_str().unwrap(),"--key-file",k2_ok.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:a","--attest-authorship","--do-not-train","--ingredient",ia.to_str().unwrap(),"--ingredient",ib.to_str().unwrap()]).output().unwrap().status.success());
+    assert!(Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",c2pa_ok.to_str().unwrap(),"--key-file",k2_ok.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:creator.example","--attest-authorship","--do-not-train","--ingredient",ia.to_str().unwrap(),"--ingredient",ib.to_str().unwrap()]).output().unwrap().status.success());
     assert!(Command::new(ver).args(["--c2pa-file",c2pa_ok.to_str().unwrap(),"--asset",asset.to_str().unwrap()]).output().unwrap().status.success());
 
-    let dup_ing = Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",tmp.join("d.c2pa").to_str().unwrap(),"--key-file",k2_ok.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:a","--attest-authorship","--ingredient",ia.to_str().unwrap(),"--ingredient",ia.to_str().unwrap()]).output().unwrap();
+    let dup_ing = Command::new(mark).env(pe, "SuiteMark-Pass-2026!").args(["--asset",asset.to_str().unwrap(),"--out-c2pa",tmp.join("d.c2pa").to_str().unwrap(),"--key-file",k2_ok.to_str().unwrap(),"--key-passphrase-env",pe,"--human-did","did:web:creator.example","--attest-authorship","--ingredient",ia.to_str().unwrap(),"--ingredient",ia.to_str().unwrap()]).output().unwrap();
     assert!(!dup_ing.status.success());
     assert!(String::from_utf8_lossy(&dup_ing.stderr).contains("ERR_DUPLICATE_INGREDIENT_TITLE_ID"));
     let _ = fs::remove_dir_all(&tmp);
