@@ -139,3 +139,8 @@ Set `SUITEMARK_LOG=json` to emit machine-readable JSON diagnostic events on `std
 ### Encrypted Keystore (`AES-256-GCM`) & Key Rotation (`O.2-L1-R1`–`R3`)
 - **Initialize Encrypted Keyfile:** `c2pa-mark init-key --out-key signing.enc.json --passphrase-env C2PA_KEY_PASSPHRASE --ttl-hours 720` (encrypts P-256 private key at rest with `PBKDF2-HMAC-SHA256` 600,000 rounds + `AES-256-GCM`, enforces owner-only ACLs, and zeroizes volatile key buffers immediately after signing).
 - **Rotate Signing Key:** `c2pa-mark rotate-key --old-key signing.enc.json --new-key signing-v2.enc.json --new-key-id key-v2 --passphrase-env C2PA_KEY_PASSPHRASE` (generates a new P-256 keypair, updates lease, and marks the predecessor key retired).
+
+## Optional Layer 2 Registry Anchoring & Opt-In Storage Consent (0.3.4-dev)
+- **100% Local by Default:** Signing and downloading .json / .c2pa proofs never uploads raw files or private keys.
+- **Explicit Opt-In Key-Possession Proof:** Creators who explicitly opt in to anchor a detached public receipt hash & DID authenticate via ES256 challenge-response (POST /v1/auth/challenge -> POST /v1/auth/verify-key with storage_consent_granted: true) and default to 
+on_exclusive rights.
