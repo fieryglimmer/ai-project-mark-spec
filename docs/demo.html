@@ -406,5 +406,40 @@ window.smAnchorPublicReceipt = async function(receiptJson, endpointUrl, authHead
   return await res.json();
 };
 </script>
+<script>
+(function(){
+  const qReg = new URLSearchParams(window.location.search).get('registry');
+  const inp = document.getElementById('sm-registry-url');
+  if (qReg && inp) inp.value = qReg;
+  window.smSubmitOptInAnchor = async function() {
+    const st = document.getElementById('sm-optin-status');
+    const agreed = document.getElementById('sm-consent-check')?.checked;
+    const ep = (document.getElementById('sm-registry-url')?.value || '').trim();
+    if (!agreed) { st.textContent = 'Opt-in consent unchecked — your proof remains 100% local on your device.'; return; }
+    if (!ep) { st.textContent = 'Enter a SuiteMark-compatible Layer 2 registry URL first.'; return; }
+    const raw = document.getElementById('pg-out')?.textContent || '';
+    if (!raw.trim()) { st.textContent = 'Sign a file in Step 3 first so a detached receipt exists.'; return; }
+    try {
+      const proof = JSON.parse(raw);
+      const isrc = (document.getElementById('sm-isrc-input')?.value || '').trim();
+      const ipi = (document.getElementById('sm-ipi-input')?.value || '').trim();
+      const payload = {
+        namespace: isrc ? 'audio' : 'code',
+        fingerprint_hex: proof.assertion?.commit_sha || proof.claim_sha256 || '',
+        content_sha256: proof.assertion?.commit_sha || proof.claim_sha256 || '',
+        owner_did: proof.assertion?.human_initiator_did || 'did:web:creator.example',
+        title: proof.assertion?.project_id || 'SuiteMark Detached Receipt',
+        isrc: isrc || null,
+        ipi_number: ipi || null,
+        exclusivity_mode: 'non_exclusive',
+        storage_consent_granted: true,
+        consent_timestamp_utc: new Date().toISOString()
+      };
+      const res = await window.smAnchorPublicReceipt(payload, ep, {});
+      st.textContent = 'Anchored to registry: ' + (res.record?.registry_id || 'OK') + ' (non-exclusive, explicit consent recorded)';
+    } catch (e) { st.textContent = 'Registry anchor error: ' + e.message; }
+  };
+})();
+</script>
 </body>
 </html>

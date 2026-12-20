@@ -85,6 +85,18 @@ impl C2paManifest {
 
 /// Cryptographically verifies a C2PA ES256 (ECDSA P-256) signature against a SEC1 public key
 /// (compressed 33-byte or uncompressed 65-byte SEC1 point).
+pub fn verify_raw_es256(message: &[u8], signature_hex: &str, public_key_hex: &str) -> bool {
+    let Ok(pk) = hex::decode(public_key_hex.trim()) else { return false; };
+    let Ok(sb) = hex::decode(signature_hex.trim()) else { return false; };
+    let Ok(vk) = VerifyingKey::from_sec1_bytes(&pk) else { return false; };
+    let sig = if sb.len() == 64 {
+        match Signature::from_slice(&sb) { Ok(s) => s, Err(_) => return false }
+    } else {
+        match Signature::from_der(&sb) { Ok(s) => s, Err(_) => return false }
+    };
+    vk.verify(message, &sig).is_ok()
+}
+
 pub fn verify_signature(manifest: &C2paManifest, public_key_sec1: &[u8]) -> bool {
     if manifest.validate_identifiers().is_err() { return false; }
     let sig_block = match &manifest.signature {
