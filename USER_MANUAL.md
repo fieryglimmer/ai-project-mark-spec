@@ -144,3 +144,7 @@ Set `SUITEMARK_LOG=json` to emit machine-readable JSON diagnostic events on `std
 - **100% Local by Default:** Signing and downloading .json / .c2pa proofs never uploads raw files or private keys.
 - **Explicit Opt-In Key-Possession Proof:** Creators who explicitly opt in to anchor a detached public receipt hash & DID authenticate via ES256 challenge-response (POST /v1/auth/challenge -> POST /v1/auth/verify-key with storage_consent_granted: true) and default to 
 on_exclusive rights.
+
+### v0.3.4-dev Split-Sheet & Opt-In Registry Notes
+- **Local-First Default:** Signing files in `demo.html` or `c2pa-mark` embeds your N-party split sheet directly into the local signed receipt without transmitting data to any server.
+- **Explicit Opt-In Anchoring:** Checking the optional Layer 2 consent toggle in `demo.html` records a UTC consent timestamp and anchors your public receipt and split sheet to your chosen clearinghouse endpoint (`?registry=...`).
