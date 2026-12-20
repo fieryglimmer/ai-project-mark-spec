@@ -411,32 +411,47 @@ window.smAnchorPublicReceipt = async function(receiptJson, endpointUrl, authHead
   const qReg = new URLSearchParams(window.location.search).get('registry');
   const inp = document.getElementById('sm-registry-url');
   if (qReg && inp) inp.value = qReg;
+  const b64uHex = (s) => Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+  const bufHex = (b) => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2,'0')).join('');
   window.smSubmitOptInAnchor = async function() {
     const st = document.getElementById('sm-optin-status');
     const agreed = document.getElementById('sm-consent-check')?.checked;
-    const ep = (document.getElementById('sm-registry-url')?.value || '').trim();
+    const ep = (document.getElementById('sm-registry-url')?.value || '').trim().replace(/\/+$/, '');
     if (!agreed) { st.textContent = 'Opt-in consent unchecked — your proof remains 100% local on your device.'; return; }
     if (!ep) { st.textContent = 'Enter a SuiteMark-compatible Layer 2 registry URL first.'; return; }
-    const raw = document.getElementById('pg-out')?.textContent || '';
-    if (!raw.trim()) { st.textContent = 'Sign a file in Step 3 first so a detached receipt exists.'; return; }
+    if (!window.smState || !window.smState.kp) { st.textContent = 'Sign a file in Step 3 first so your local key and receipt exist.'; return; }
     try {
-      const proof = JSON.parse(raw);
+      const { kp, payload } = window.smState;
+      const pkHex = '04' + b64uHex(kp.publicJwk.x) + b64uHex(kp.publicJwk.y);
+      const did = 'did:key:z' + kp.thumbprint;
+      const consentTs = new Date().toISOString();
+      st.textContent = '1/3 Requesting ES256 key-possession challenge...';
+      const chRes = await fetch(ep + '/v1/auth/challenge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ did, public_key_hex: pkHex }) });
+      if (!chRes.ok) throw new Error('Challenge failed: HTTP ' + chRes.status);
+      const ch = await chRes.json();
+      st.textContent = '2/3 Signing challenge locally with WebCrypto P-256...';
+      const sigBuf = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kp.privateKey, new TextEncoder().encode(ch.challenge_message));
+      const vRes = await fetch(ep + '/v1/auth/verify-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ challenge_token: ch.challenge_token, signature_hex: bufHex(sigBuf), storage_consent_granted: true, consent_timestamp_utc: consentTs }) });
+      if (!vRes.ok) throw new Error('Key verification failed: HTTP ' + vRes.status);
+      const auth = await vRes.json();
+      st.textContent = '3/3 Anchoring detached public receipt (non-exclusive)...';
       const isrc = (document.getElementById('sm-isrc-input')?.value || '').trim();
       const ipi = (document.getElementById('sm-ipi-input')?.value || '').trim();
-      const payload = {
+      const sha = payload.artifact_bindings?.[0]?.sha256 || (await bufHex(await crypto.subtle.digest('SHA-256', window.smState.bytes)));
+      const regPayload = {
         namespace: isrc ? 'audio' : 'code',
-        fingerprint_hex: proof.assertion?.commit_sha || proof.claim_sha256 || '',
-        content_sha256: proof.assertion?.commit_sha || proof.claim_sha256 || '',
-        owner_did: proof.assertion?.human_initiator_did || 'did:web:creator.example',
-        title: proof.assertion?.project_id || 'SuiteMark Detached Receipt',
+        fingerprint_hex: sha,
+        content_sha256: sha,
+        owner_did: did,
+        title: (payload.artifact_bindings?.[0]?.name || payload.human_initiator_did || 'SuiteMark Receipt'),
         isrc: isrc || null,
         ipi_number: ipi || null,
         exclusivity_mode: 'non_exclusive',
         storage_consent_granted: true,
-        consent_timestamp_utc: new Date().toISOString()
+        consent_timestamp_utc: consentTs
       };
-      const res = await window.smAnchorPublicReceipt(payload, ep, {});
-      st.textContent = 'Anchored to registry: ' + (res.record?.registry_id || 'OK') + ' (non-exclusive, explicit consent recorded)';
+      const res = await window.smAnchorPublicReceipt(regPayload, ep, { 'Authorization': 'Bearer ' + auth.token });
+      st.textContent = 'Anchored & verified: ' + (res.record?.registry_id || 'OK') + ' (key-possession verified, non-exclusive)';
     } catch (e) { st.textContent = 'Registry anchor error: ' + e.message; }
   };
 })();
