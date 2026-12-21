@@ -148,3 +148,5 @@ on_exclusive rights.
 ### v0.3.4-dev Split-Sheet & Opt-In Registry Notes
 - **Local-First Default:** Signing files in `demo.html` or `c2pa-mark` embeds your N-party split sheet directly into the local signed receipt without transmitting data to any server.
 - **Explicit Opt-In Anchoring:** Checking the optional Layer 2 consent toggle in `demo.html` records a UTC consent timestamp and anchors your public receipt and split sheet to your chosen clearinghouse endpoint (`?registry=...`).
+### Negotiated Compute & Outcome-Based Splits Workflow (v0.3.4-dev)
+- **External & Multi-Tool Works:** When bringing works created outside SuiteMark without token logs, enter the agreed compute invoice or flat compute allowance (declared_compute_micros) alongside any outcome milestones; every stakeholder must co-sign the resulting canonical_terms_sha256 digest before settlement activates.

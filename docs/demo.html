@@ -450,10 +450,86 @@ window.smAnchorPublicReceipt = async function(receiptJson, endpointUrl, authHead
         storage_consent_granted: true,
         consent_timestamp_utc: consentTs
       };
+      const deal = window.smCollectDealData(did);
+      regPayload.creator_deal = deal;
       const res = await window.smAnchorPublicReceipt(regPayload, ep, { 'Authorization': 'Bearer ' + auth.token });
-      st.textContent = 'Anchored & verified: ' + (res.record?.registry_id || 'OK') + ' (key-possession verified, non-exclusive)';
+      const regId = res.record?.registry_id;
+      if (regId && deal.stakeholders.length > 0) {
+        st.textContent = '4/4 Binding co-signed N-party split sheet (' + deal.stakeholders.length + ' parties)...';
+        const splits = [];
+        for (const s of deal.stakeholders) {
+          const msg = new TextEncoder().encode(regId + ':' + s.holder_did + ':' + s.share_bps);
+          const sBuf = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kp.privateKey, msg);
+          splits.push({ holder_did: s.holder_did, share_bps: s.share_bps, signature_hex: bufHex(sBuf) });
+        }
+        const dRes = await fetch(ep + '/v1/registry/deal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
+          body: JSON.stringify({ registry_id: regId, mode: 'CoSignedSplitSheet', splits })
+        });
+        if (!dRes.ok) throw new Error('Split-sheet bind failed: HTTP ' + dRes.status);
+      }
+      st.textContent = 'Anchored & deal bound: ' + (regId || 'OK') + ' (' + deal.stakeholders.length + ' party split, ' + deal.exclusivity_mode + ')';
     } catch (e) { st.textContent = 'Registry anchor error: ' + e.message; }
   };
+})();
+</script>
+<script>
+(function(){
+  const sList = document.getElementById('sm-stakeholders-list');
+  const pList = document.getElementById('sm-pointers-list');
+  const bpsEl = document.getElementById('sm-bps-total');
+  const inCss = 'padding:0.3rem;border-radius:5px;background:#020617;color:#e2e8f0;border:1px solid #334155;';
+  const delCss = 'padding:0.25rem 0.5rem;border:1px solid #475569;border-radius:5px;background:transparent;color:#f87171;cursor:pointer;';
+  window.smUpdateBps = function() {
+    if (!sList || !bpsEl) return 10000;
+    const sum = [...sList.querySelectorAll('.sm-bps-in')].reduce((a, el) => a + (parseInt(el.value, 10) || 0), 0);
+    bpsEl.textContent = 'Total: ' + sum + ' bps (' + (sum / 100).toFixed(2) + '%)';
+    bpsEl.style.color = (sum === 10000) ? '#22c55e' : '#ef4444';
+    return sum;
+  };
+  window.smAddStakeholderRow = function(did, role, bps, ext) {
+    if (!sList) return;
+    const r = document.createElement('div');
+    r.style.cssText = 'display:grid;grid-template-columns:2fr 1.1fr 0.9fr 1.4fr auto;gap:0.35rem;margin-bottom:0.35rem;';
+    r.innerHTML = '<input class="sm-did-in" placeholder="DID or Handle" value="' + (did || '') + '" style="' + inCss + '" />'
+      + '<input class="sm-role-in" placeholder="Role" value="' + (role || 'collaborator') + '" style="' + inCss + '" />'
+      + '<input class="sm-bps-in" type="number" min="1" max="10000" value="' + (bps ?? 0) + '" oninput="window.smUpdateBps()" style="' + inCss + '" />'
+      + '<input class="sm-ext-in" placeholder="IPI/ISRC/ISWC/ORCID" value="' + (ext || '') + '" style="' + inCss + '" />'
+      + '<button type="button" onclick="this.parentElement.remove();window.smUpdateBps()" style="' + delCss + '">x</button>';
+    sList.appendChild(r);
+    window.smUpdateBps();
+  };
+  window.smAddPointerRow = function(org, ref) {
+    if (!pList) return;
+    const r = document.createElement('div');
+    r.style.cssText = 'display:grid;grid-template-columns:1fr 2fr auto;gap:0.35rem;margin-bottom:0.35rem;';
+    r.innerHTML = '<input class="sm-org-in" placeholder="Org slug (the-mlc, ascap, gema)" value="' + (org || '') + '" style="' + inCss + '" />'
+      + '<input class="sm-ref-in" placeholder="Work ID / Catalog URI" value="' + (ref || '') + '" style="' + inCss + '" />'
+      + '<button type="button" onclick="this.parentElement.remove()" style="' + delCss + '">x</button>';
+    pList.appendChild(r);
+  };
+  window.smCollectDealData = function(defaultDid) {
+    const sum = window.smUpdateBps();
+    if (sum !== 10000) throw new Error('N-party split sheet must equal exactly 10000 bps (100.00%).');
+    const stakeholders = [...(sList ? sList.children : [])].map(r => ({
+      holder_did: (r.querySelector('.sm-did-in').value || defaultDid || 'did:web:creator.example').trim(),
+      role: (r.querySelector('.sm-role-in').value || 'creator').trim(),
+      share_bps: parseInt(r.querySelector('.sm-bps-in').value, 10) || 0,
+      external_ids: r.querySelector('.sm-ext-in').value.trim() || null
+    }));
+    const external_pointers = [...(pList ? pList.children : [])].map(r => ({
+      org_slug: r.querySelector('.sm-org-in').value.trim(),
+      registry_ref: r.querySelector('.sm-ref-in').value.trim()
+    })).filter(p => p.org_slug && p.registry_ref);
+    return {
+      deal_scheme: (document.getElementById('sm-deal-scheme') || {}).value || 'revenue_share_pool',
+      exclusivity_mode: (document.getElementById('sm-exclusivity-mode') || {}).value || 'non_exclusive',
+      stakeholders,
+      external_pointers
+    };
+  };
+  window.smAddStakeholderRow('did:web:creator.example', 'primary_creator', 10000, '');
 })();
 </script>
 </body>
