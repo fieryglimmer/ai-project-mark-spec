@@ -35,6 +35,39 @@ pub struct RoyaltyTier {
     pub ai_share_bps: u32,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CreatorSplitShare {
+    pub actor_did: String,
+    pub role: String,
+    pub share_bps: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_ids: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ExternalOrgPointer {
+    pub org_slug: String,
+    pub registry_ref: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OutcomeMilestoneRule {
+    pub milestone_id: String,
+    pub trigger_event: String,
+    pub payout_micros: u64,
+    pub ai_share_bps: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OutcomeSettlement {
+    pub project_id: String,
+    pub milestone_id: String,
+    pub trigger_event: String,
+    pub payout_micros: u64,
+    pub ai_share_micros: u64,
+    pub human_share_micros: u64,
+}
+
 /// User-configured project contract parameters (SPEC.md Section 6.1).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProjectTerms {
@@ -53,6 +86,21 @@ pub struct ProjectTerms {
     /// Optional cumulative royalty termination cap multiplier in bps (100000 = 10.00x compute)
     pub royalty_termination_cap_bps: Option<u32>,
     pub eu_ai_act_compliance_mode: bool,
+    /// Optional negotiated external/invoice compute allowance in micro-cents
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared_compute_micros: Option<u64>,
+    /// Optional event-driven outcome milestone rules
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outcome_milestones: Vec<OutcomeMilestoneRule>,
+    /// Optional N-party human creator collaborators summing to 10,000 bps
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub creator_splits: Vec<CreatorSplitShare>,
+    /// Optional external PRO/CMO/registry pointers
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external_pointers: Vec<ExternalOrgPointer>,
+    /// Exclusivity guardrail (defaults to "non_exclusive" when omitted)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exclusivity_mode: Option<String>,
 }
 
 impl ProjectTerms {
@@ -218,6 +266,66 @@ pub fn settle_royalty(
     })
 }
 
+/// Settle an agreed outcome milestone rule deterministically in integer micro-dollars.
+pub fn settle_outcome_milestone(
+    terms: &ProjectTerms,
+    milestone_id: &str,
+) -> Result<OutcomeSettlement, SettlementError> {
+    let rule = terms
+        .outcome_milestones
+        .iter()
+        .find(|m| m.milestone_id == milestone_id)
+        .ok_or(SettlementError::InvalidCap(0))?;
+    if rule.ai_share_bps > 10_000 {
+        return Err(SettlementError::InvalidCap(rule.ai_share_bps));
+    }
+    let ai_share_micros = ((rule.payout_micros as u128)
+        .checked_mul(rule.ai_share_bps as u128)
+        .ok_or(SettlementError::Overflow)?
+        / 10_000) as u64;
+    let human_share_micros = rule.payout_micros - ai_share_micros;
+    Ok(OutcomeSettlement {
+        project_id: terms.project_id.clone(),
+        milestone_id: rule.milestone_id.clone(),
+        trigger_event: rule.trigger_event.clone(),
+        payout_micros: rule.payout_micros,
+        ai_share_micros,
+        human_share_micros,
+    })
+}
+
+/// Distribute human creator micro-dollar proceeds across N-party `creator_splits` (must sum to 10,000 bps).
+pub fn distribute_human_splits(
+    terms: &ProjectTerms,
+    total_human_micros: u64,
+) -> Result<Vec<(String, u64)>, SettlementError> {
+    if terms.creator_splits.is_empty() {
+        return Ok(vec![(terms.human_initiator_did.clone(), total_human_micros)]);
+    }
+    let total_bps: u32 = terms
+        .creator_splits
+        .iter()
+        .try_fold(0u32, |acc, s| acc.checked_add(s.share_bps))
+        .ok_or(SettlementError::Overflow)?;
+    if total_bps != 10_000 {
+        return Err(SettlementError::InvalidCap(total_bps));
+    }
+    let mut out = Vec::with_capacity(terms.creator_splits.len());
+    let mut allocated: u64 = 0;
+    for (idx, s) in terms.creator_splits.iter().enumerate() {
+        let amt = if idx + 1 == terms.creator_splits.len() {
+            total_human_micros.saturating_sub(allocated)
+        } else {
+            ((total_human_micros as u128)
+                .checked_mul(s.share_bps as u128)
+                .ok_or(SettlementError::Overflow)?
+                / 10_000) as u64
+        };
+        allocated = allocated.saturating_add(amt);
+        out.push((s.actor_did.clone(), amt));
+    }
+    Ok(out)
+}
 /// Auditable EU AI Act (Regulation (EU) 2024/1689) Article 50 Compliance Certificate.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EuAiActComplianceCertificate {
@@ -277,6 +385,11 @@ mod tests {
             royalty_schedule: ProjectTerms::default_schedule(),
             royalty_termination_cap_bps: Some(100_000), // 10.0x compute max
             eu_ai_act_compliance_mode: true,
+            declared_compute_micros: None,
+            outcome_milestones: Vec::new(),
+            creator_splits: Vec::new(),
+            external_pointers: Vec::new(),
+            exclusivity_mode: None,
         }
     }
     #[test]

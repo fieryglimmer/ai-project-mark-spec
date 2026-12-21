@@ -589,6 +589,11 @@ fn run_mark() -> Result<()> {
                 ],
                 royalty_termination_cap_bps: Some(100_000),
                 eu_ai_act_compliance_mode: true,
+                declared_compute_micros: None,
+                outcome_milestones: Vec::new(),
+                creator_splits: Vec::new(),
+                external_pointers: Vec::new(),
+                exclusivity_mode: None,
             };
 
             let max_ai = settle_upfront(&terms, u64::MAX / 40_000, false)

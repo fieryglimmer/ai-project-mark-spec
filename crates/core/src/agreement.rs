@@ -51,6 +51,8 @@ pub struct AgreementSignatures {
     pub ai_operator: Option<PartySignature>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub buyer: Option<PartySignature>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub co_creators: Vec<PartySignature>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -207,6 +209,65 @@ impl ProjectAgreement {
             })
     }
 
+    /// Attach an ES256 signature from an N-party co-creator listed in `terms.creator_splits`.
+    pub fn sign_co_creator(
+        &mut self,
+        signer_did: impl Into<String>,
+        signed_at_utc: impl Into<String>,
+        signing_key: &SigningKey,
+    ) -> Result<(), AgreementError> {
+        let expected_hash = Self::compute_terms_sha256(&self.terms);
+        if self.canonical_terms_sha256 != expected_hash {
+            return Err(AgreementError::HashMismatch {
+                expected: expected_hash,
+                actual: self.canonical_terms_sha256.clone(),
+            });
+        }
+        let did = signer_did.into();
+        let canonical_bytes =
+            serde_json::to_vec(&self.terms).expect("ProjectTerms serialization is infallible");
+        let sig: Signature = signing_key.sign(&canonical_bytes);
+        let pub_hex = hex::encode(
+            signing_key
+                .verifying_key()
+                .to_encoded_point(true)
+                .as_bytes(),
+        );
+        self.signatures.co_creators.retain(|s| s.signer_did != did);
+        self.signatures.co_creators.push(PartySignature {
+            signer_did: did,
+            alg: "ES256".to_string(),
+            public_key_hex: pub_hex,
+            signature_base64: BASE64.encode(sig.to_bytes()),
+            signed_at_utc: signed_at_utc.into(),
+        });
+        Ok(())
+    }
+
+    /// Verify unanimous co-signatures from all N-party `creator_splits` plus bilateral parties, then settle.
+    pub fn verify_unanimous_and_settle(
+        &self,
+        verified_compute_micros: u64,
+        strict_halt_on_cap: bool,
+    ) -> Result<UpfrontSettlement, AgreementError> {
+        let effective_compute = self
+            .terms
+            .declared_compute_micros
+            .unwrap_or(verified_compute_micros);
+        let settled = self.verify_bilateral_and_settle(effective_compute, strict_halt_on_cap)?;
+        let canonical_bytes =
+            serde_json::to_vec(&self.terms).expect("ProjectTerms serialization is infallible");
+        for split in &self.terms.creator_splits {
+            let psig = self
+                .signatures
+                .co_creators
+                .iter()
+                .find(|s| s.signer_did == split.actor_did)
+                .ok_or(AgreementError::MissingSignature("co_creator"))?;
+            Self::verify_party_sig("co_creator", psig, &canonical_bytes)?;
+        }
+        Ok(settled)
+    }
     /// Verify canonical hash integrity and require valid signatures from both
     /// Human Creator and AI Operator (plus Buyer if present) before settling.
     pub fn verify_bilateral_and_settle(
@@ -272,6 +333,11 @@ mod tests {
             }],
             royalty_termination_cap_bps: Some(100_000), // 10.0x cap
             eu_ai_act_compliance_mode: true,
+            declared_compute_micros: None,
+            outcome_milestones: Vec::new(),
+            creator_splits: Vec::new(),
+            external_pointers: Vec::new(),
+            exclusivity_mode: None,
         }
     }
 
@@ -318,5 +384,66 @@ mod tests {
             agreement.verify_bilateral_and_settle(100_000_000, false),
             Err(AgreementError::HashMismatch { .. })
         ));
+    }
+    #[test]
+    fn test_unanimous_n_party_and_outcome_milestone_settlement() {
+        use crate::settlement::{
+            distribute_human_splits, settle_outcome_milestone, CreatorSplitShare,
+            ExternalOrgPointer, OutcomeMilestoneRule,
+        };
+        let creator1_sk = SigningKey::from_slice(&[0x11u8; 32]).unwrap();
+        let creator2_sk = SigningKey::from_slice(&[0x33u8; 32]).unwrap();
+        let ai_sk = SigningKey::from_slice(&[0x22u8; 32]).unwrap();
+
+        let mut terms = sample_terms();
+        terms.declared_compute_micros = Some(100_000_000); // $100 agreed invoice compute
+        terms.exclusivity_mode = Some("non_exclusive".into());
+        terms.external_pointers = vec![ExternalOrgPointer {
+            org_slug: "the-mlc".into(),
+            registry_ref: "MLC-WORK-9901".into(),
+        }];
+        terms.creator_splits = vec![
+            CreatorSplitShare {
+                actor_did: "did:web:creator.example".into(),
+                role: "lead_artist".into(),
+                share_bps: 6_000,
+                external_ids: Some("IPI:00123456789".into()),
+            },
+            CreatorSplitShare {
+                actor_did: "did:web:producer.example".into(),
+                role: "producer".into(),
+                share_bps: 4_000,
+                external_ids: None,
+            },
+        ];
+        terms.outcome_milestones = vec![OutcomeMilestoneRule {
+            milestone_id: "ms-training-license".into(),
+            trigger_event: "training_license".into(),
+            payout_micros: 1_000_000_000, // $1,000 milestone
+            ai_share_bps: 1_500,          // 15% AI, 85% human creators
+        }];
+
+        let mut agr = ProjectAgreement::propose(terms);
+        agr.sign_party(PartyRole::HumanCreator, "did:web:creator.example", "2026-12-21T16:00:00Z", &creator1_sk).unwrap();
+        agr.sign_party(PartyRole::AiOperator, "did:web:ai.example", "2026-12-21T16:01:00Z", &ai_sk).unwrap();
+        agr.sign_co_creator("did:web:creator.example", "2026-12-21T16:00:00Z", &creator1_sk).unwrap();
+
+        // Must fail until second co-creator signs
+        assert!(matches!(
+            agr.verify_unanimous_and_settle(0, false),
+            Err(AgreementError::MissingSignature("co_creator"))
+        ));
+
+        agr.sign_co_creator("did:web:producer.example", "2026-12-21T16:02:00Z", &creator2_sk).unwrap();
+        let settled = agr.verify_unanimous_and_settle(0, false).unwrap();
+        assert_eq!(settled.human_residual_micros, 700_000_000);
+
+        let splits = distribute_human_splits(&agr.terms, settled.human_residual_micros).unwrap();
+        assert_eq!(splits[0].1, 420_000_000); // 60% of $700 = $420
+        assert_eq!(splits[1].1, 280_000_000); // 40% of $700 = $280
+
+        let ms = settle_outcome_milestone(&agr.terms, "ms-training-license").unwrap();
+        assert_eq!(ms.ai_share_micros, 150_000_000);
+        assert_eq!(ms.human_share_micros, 850_000_000);
     }
 }

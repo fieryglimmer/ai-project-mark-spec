@@ -151,6 +151,11 @@ mod tests {
             royalty_schedule: vec![],
             royalty_termination_cap_bps: Some(100_000),
             eu_ai_act_compliance_mode: true,
+            declared_compute_micros: None,
+            outcome_milestones: Vec::new(),
+            creator_splits: Vec::new(),
+            external_pointers: Vec::new(),
+            exclusivity_mode: None,
         };
         let normal = settle_upfront(&terms, 150_000_000, false).unwrap(); // $150 compute -> $400 capped
         let bloated = settle_upfront(&terms, 900_000_000, false).unwrap(); // 6x token bloat -> still $400 capped!

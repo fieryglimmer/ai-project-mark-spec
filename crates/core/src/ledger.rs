@@ -264,6 +264,11 @@ mod tests {
             }],
             royalty_termination_cap_bps: Some(100_000), // 10.0x original compute
             eu_ai_act_compliance_mode: true,
+            declared_compute_micros: None,
+            outcome_milestones: Vec::new(),
+            creator_splits: Vec::new(),
+            external_pointers: Vec::new(),
+            exclusivity_mode: None,
         };
         let mut ag = ProjectAgreement::propose(terms);
         ag.sign_party(
