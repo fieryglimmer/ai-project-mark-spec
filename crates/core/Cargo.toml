@@ -16,9 +16,9 @@ serde_json.workspace = true
 thiserror.workspace = true
 sha2.workspace = true
 hex.workspace = true
-p256 = { version = "0.13", features = ["ecdsa"] }
-base64 = "0.22"
-aes-gcm = "0.10"
+p256 = { version = "0.14", features = ["ecdsa"] }
+base64 = "0.23"
+aes-gcm = "0.11"
 pbkdf2 = { version = "0.12", features = ["simple"] }
 zeroize = "1.8"
-rand = "0.8"
+rand = "0.10"
