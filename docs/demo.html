@@ -532,5 +532,48 @@ window.smAnchorPublicReceipt = async function(receiptJson, endpointUrl, authHead
   window.smAddStakeholderRow('did:web:creator.example', 'primary_creator', 10000, '');
 })();
 </script>
+<script>
+window.smExportStampedCopy = async function() {
+  const st = document.getElementById('sm-cmi-status');
+  const fIn = document.getElementById('pg-file');
+  const file = fIn && fIn.files && fIn.files[0];
+  if (!file) { if (st) st.textContent = 'Select a file in Step 2 first.'; return; }
+  const signer = ((document.getElementById('pg-did') || {}).value || 'Creator').trim();
+  const notice = '\u00A9 2026 ' + signer + ' \u2022 All Rights Reserved \u2022 Do Not Train \u2022 17 U.S.C. \u00A7 1202 (SuiteMark)';
+  const dot = file.name.lastIndexOf('.');
+  const base = dot > 0 ? file.name.slice(0, dot) : file.name;
+  const ext = dot > 0 ? file.name.slice(dot) : '';
+  if (file.type.startsWith('image/') && file.type !== 'image/svg+xml') {
+    const bmp = await createImageBitmap(file);
+    const cv = document.createElement('canvas');
+    cv.width = bmp.width; cv.height = bmp.height;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(bmp, 0, 0);
+    const barH = Math.max(28, Math.round(cv.height * 0.045));
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+    ctx.fillRect(0, cv.height - barH, cv.width, barH);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold ' + Math.max(13, Math.round(barH * 0.48)) + 'px sans-serif';
+    ctx.fillText(notice, 12, cv.height - Math.round(barH * 0.32));
+    cv.toBlob(function(blob) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = base + '-stamped.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      if (st) st.textContent = 'Exported ' + base + '-stamped.png with visible CMI badge.';
+    }, 'image/png');
+  } else {
+    const raw = new Uint8Array(await file.arrayBuffer());
+    const banner = new TextEncoder().encode('<!-- ' + notice + ' -->\n');
+    const out = new Uint8Array(banner.length + raw.length);
+    out.set(banner, 0); out.set(raw, banner.length);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: file.type || 'application/octet-stream' }));
+    a.download = base + '-stamped' + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (st) st.textContent = 'Exported ' + base + '-stamped' + ext + ' with embedded CMI.';
+  }
+};
+</script>
 </body>
 </html>

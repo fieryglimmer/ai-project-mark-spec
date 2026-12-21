@@ -84,6 +84,10 @@ struct Cli {
     #[arg(long, default_value_t = false)]
     do_not_train: bool,
 
+    /// Write a derived <asset>-marked.<ext> copy with visible copyright & embedded 17 U.S.C. 1202 CMI before detached signing
+    #[arg(long, default_value_t = false)]
+    embed_copyright_notice: bool,
+
     /// Attach one or more affirmative SPDX or LicenseRef- training licenses (repeatable or comma-separated, e.g., --license-id MIT,CC-BY-4.0)
     #[arg(long, value_delimiter = ',')]
     license_id: Vec<String>,
@@ -518,6 +522,27 @@ fn run_auto_commit() -> Result<()> {
     Ok(())
 }
 
+fn materialize_marked_copy(asset_path: &std::path::Path, signer_did: &str, do_not_train: bool) -> anyhow::Result<std::path::PathBuf> {
+    let raw = std::fs::read(asset_path)?;
+    let stem = asset_path.file_stem().and_then(|s| s.to_str()).unwrap_or("asset");
+    let ext = asset_path.extension().and_then(|s| s.to_str()).unwrap_or("bin");
+    let out_path = asset_path.with_file_name(format!("{stem}-marked.{ext}"));
+    let policy_tag = if do_not_train { "Do Not Train (EU AI Act Art. 53(1)(c))" } else { "All Rights Reserved" };
+    let notice = format!("(c) 2026 {signer_did} - {policy_tag} - 17 U.S.C. 1202 CMI (SuiteMark)");
+    let ext_lc = ext.to_ascii_lowercase();
+    let is_text = matches!(ext_lc.as_str(), "txt" | "md" | "csv" | "tsv" | "html" | "xml" | "xhtml" | "svg");
+    let mut stamped = Vec::with_capacity(raw.len() + notice.len() + 256);
+    if is_text {
+        stamped.extend_from_slice(format!("<!-- {notice} -->\n").as_bytes());
+        stamped.extend_from_slice(&raw);
+    } else {
+        stamped.extend_from_slice(&raw);
+        let xmp = format!("\n<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><dc:rights>{notice}</dc:rights><plus:DataMining>DMI-PROHIBITED</plus:DataMining></x:xmpmeta>\n");
+        stamped.extend_from_slice(xmp.as_bytes());
+    }
+    std::fs::write(&out_path, &stamped)?;
+    Ok(out_path)
+}
 fn main() -> Result<()> {
     if let Err(e) = run_mark() {
         c2pa_project_core::log::log_error("CLI_MARK", "general.error", &format!("{e:#}"));
@@ -1000,5 +1025,27 @@ mod tests {
     #[test]
     fn test_prewrite_inspect_git_note_returns_none_on_invalid_rev() {
         assert!(prewrite_inspect_git_note("0000000000000000000000000000000000000000").is_none());
+    }
+}
+
+#[cfg(test)]
+mod cmi_stamp_tests {
+    use super::materialize_marked_copy;
+
+    #[test]
+    fn test_materialize_marked_copy_preserves_original_and_embeds_cmi() {
+        let dir = std::env::temp_dir().join("suitemark-cmi-test");
+        let _ = std::fs::create_dir_all(&dir);
+        let orig = dir.join("sample.txt");
+        std::fs::write(&orig, b"Original creator master text").unwrap();
+
+        let marked = materialize_marked_copy(&orig, "did:web:artist.example", true).unwrap();
+        assert_eq!(std::fs::read(&orig).unwrap(), b"Original creator master text");
+        let marked_txt = std::fs::read_to_string(&marked).unwrap();
+        assert!(marked_txt.contains("17 U.S.C. 1202 CMI (SuiteMark)"));
+        assert!(marked_txt.contains("Do Not Train (EU AI Act Art. 53(1)(c))"));
+        assert!(marked_txt.ends_with("Original creator master text"));
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
