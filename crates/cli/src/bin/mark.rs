@@ -522,7 +522,6 @@ fn run_auto_commit() -> Result<()> {
     Ok(())
 }
 
-#[allow(dead_code)]
 fn materialize_marked_copy(asset_path: &std::path::Path, signer_did: &str, do_not_train: bool) -> anyhow::Result<std::path::PathBuf> {
     let raw = std::fs::read(asset_path)?;
     let stem = asset_path.file_stem().and_then(|s| s.to_str()).unwrap_or("asset");
@@ -883,10 +882,17 @@ fn run_mark() -> Result<()> {
 
             if let Some(ref c2pa_out) = cli.out_c2pa {
                 let asset_bytes = match &cli.asset {
-                    Some(ap) => Some(
-                        fs::read(ap)
-                            .with_context(|| format!("failed to read asset '{}'", ap.display()))?,
-                    ),
+                    Some(ap) => {
+                        let target_ap = if cli.embed_copyright_notice {
+                            materialize_marked_copy(ap, &assertion.human_initiator_did, cli.do_not_train)?
+                        } else {
+                            ap.clone()
+                        };
+                        Some(
+                            fs::read(&target_ap)
+                                .with_context(|| format!("failed to read asset '{}'", target_ap.display()))?,
+                        )
+                    }
                     None => None,
                 };
                 let stub = C2paManifest {
