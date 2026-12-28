@@ -6,6 +6,99 @@
   <title>SuiteMark Live Demo &mdash; Free Browser C2PA &amp; --do-not-train Signer</title>
   <meta name="description" content="Sign artwork, audio, video, documents, datasets, or code locally in your browser with C2PA v2.x &amp; --do-not-train. Zero install, zero cloud upload, adapts to light &amp; dark mode." />
   <link rel="stylesheet" href="/style.css" />
+  <style id="sm-studio-theme">
+    :root {
+      --sm-card: #111827;
+      --sm-card-sub: #0f172a;
+      --sm-header: rgba(15, 23, 42, 0.92);
+      --sm-border: rgba(148, 163, 184, 0.18);
+      --sm-text: #f1f5f9;
+      --sm-muted: #94a3b8;
+      --sm-primary: #0ea5e9;
+      --sm-emerald: #10b981;
+      --sm-attest-bg: rgba(14, 165, 233, 0.06);
+      --sm-attest-border: rgba(14, 165, 233, 0.32);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --sm-card: #ffffff;
+        --sm-card-sub: #f8fafc;
+        --sm-header: #f8fafc;
+        --sm-border: #e2e8f0;
+        --sm-text: #0f172a;
+        --sm-muted: #475569;
+        --sm-primary: #0284c7;
+        --sm-emerald: #059669;
+        --sm-attest-bg: #f0f9ff;
+        --sm-attest-border: #bae6fd;
+      }
+    }
+    body { letter-spacing: -0.005em; }
+    #playground {
+      border: 1px solid var(--sm-border) !important;
+      border-radius: 16px !important;
+      background: var(--sm-card) !important;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.24) !important;
+    }
+    #playground > div:first-child {
+      background: var(--sm-header) !important;
+      border-bottom: 1px solid var(--sm-border) !important;
+      padding: 1.15rem 1.65rem !important;
+    }
+    #playground > div:first-child h2 {
+      color: var(--sm-text) !important;
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.02em;
+    }
+    #playground > div:nth-child(2) {
+      padding: 1.65rem !important;
+    }
+    #sm-attest-box {
+      background: var(--sm-attest-bg) !important;
+      border: 1px solid var(--sm-attest-border) !important;
+      border-left: 4px solid var(--sm-primary) !important;
+      border-radius: 10px !important;
+      padding: 1rem 1.15rem !important;
+    }
+    #sm-attest-box strong { color: var(--sm-primary) !important; }
+    #playground input:not([type="checkbox"]),
+    #playground select {
+      border: 1px solid var(--sm-border) !important;
+      border-radius: 8px !important;
+      padding: 0.58rem 0.72rem !important;
+      font-size: 0.88rem !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #playground input:not([type="checkbox"]):focus,
+    #playground select:focus {
+      outline: none !important;
+      border-color: var(--sm-primary) !important;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18) !important;
+    }
+    #playground .pg-file-box {
+      border: 1.5px dashed var(--sm-border) !important;
+      border-radius: 12px !important;
+      background: var(--sm-card-sub) !important;
+      padding: 1.5rem 1.25rem !important;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    #playground .pg-file-box:hover {
+      border-color: var(--sm-primary) !important;
+    }
+    #playground button {
+      border-radius: 8px !important;
+      font-weight: 600 !important;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    #playground button:hover { opacity: 0.92; }
+    #sm-deal-builder-panel {
+      background: var(--sm-card-sub) !important;
+      border: 1px solid var(--sm-border) !important;
+      border-radius: 10px !important;
+    }
+    #sm-deal-builder-panel summary { color: var(--sm-emerald) !important; }
+  </style>
 </head>
 <body>
   <div class="wrap">
