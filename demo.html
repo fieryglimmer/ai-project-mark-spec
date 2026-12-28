@@ -393,87 +393,8 @@ c2pa-verify --c2pa-file master.pdf.c2pa --asset master.pdf --trust-anchors trust
       </div>
     </footer>
   </div>
-<script>
-window.smAnchorPublicReceipt = async function(receiptJson, endpointUrl, authHeaders) {
-  if (!endpointUrl) throw new Error('Explicit Layer 2 endpointUrl required (zero-custody default)');
-  const payload = typeof receiptJson === 'string' ? JSON.parse(receiptJson) : receiptJson;
-  const res = await fetch(endpointUrl.replace(/\/+$/, '') + '/v1/registry/register', {
-    method: 'POST',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders || {}),
-    body: JSON.stringify(payload)
-  });
-  if (!res.ok) throw new Error('Receipt anchor failed: HTTP ' + res.status);
-  return await res.json();
-};
-</script>
-<script>
-(function(){
-  const qReg = new URLSearchParams(window.location.search).get('registry');
-  const inp = document.getElementById('sm-registry-url');
-  if (qReg && inp) inp.value = qReg;
-  const b64uHex = (s) => Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
-  const bufHex = (b) => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2,'0')).join('');
-  window.smSubmitOptInAnchor = async function() {
-    const st = document.getElementById('sm-optin-status');
-    const agreed = document.getElementById('sm-consent-check')?.checked;
-    const ep = (document.getElementById('sm-registry-url')?.value || '').trim().replace(/\/+$/, '');
-    if (!agreed) { st.textContent = 'Opt-in consent unchecked — your proof remains 100% local on your device.'; return; }
-    if (!ep) { st.textContent = 'Enter a SuiteMark-compatible Layer 2 registry URL first.'; return; }
-    if (!window.smState || !window.smState.kp) { st.textContent = 'Sign a file in Step 3 first so your local key and receipt exist.'; return; }
-    try {
-      const { kp, payload } = window.smState;
-      const pkHex = '04' + b64uHex(kp.publicJwk.x) + b64uHex(kp.publicJwk.y);
-      const did = 'did:key:z' + kp.thumbprint;
-      const consentTs = new Date().toISOString();
-      st.textContent = '1/3 Requesting ES256 key-possession challenge...';
-      const chRes = await fetch(ep + '/v1/auth/challenge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ did, public_key_hex: pkHex }) });
-      if (!chRes.ok) throw new Error('Challenge failed: HTTP ' + chRes.status);
-      const ch = await chRes.json();
-      st.textContent = '2/3 Signing challenge locally with WebCrypto P-256...';
-      const sigBuf = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kp.privateKey, new TextEncoder().encode(ch.challenge_message));
-      const vRes = await fetch(ep + '/v1/auth/verify-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ challenge_token: ch.challenge_token, signature_hex: bufHex(sigBuf), storage_consent_granted: true, consent_timestamp_utc: consentTs }) });
-      if (!vRes.ok) throw new Error('Key verification failed: HTTP ' + vRes.status);
-      const auth = await vRes.json();
-      st.textContent = '3/3 Anchoring detached public receipt (non-exclusive)...';
-      const isrc = (document.getElementById('sm-isrc-input')?.value || '').trim();
-      const ipi = (document.getElementById('sm-ipi-input')?.value || '').trim();
-      const sha = payload.artifact_bindings?.[0]?.sha256 || (await bufHex(await crypto.subtle.digest('SHA-256', window.smState.bytes)));
-      const regPayload = {
-        namespace: isrc ? 'audio' : 'code',
-        fingerprint_hex: sha,
-        content_sha256: sha,
-        owner_did: did,
-        title: (payload.artifact_bindings?.[0]?.name || payload.human_initiator_did || 'SuiteMark Receipt'),
-        isrc: isrc || null,
-        ipi_number: ipi || null,
-        exclusivity_mode: 'non_exclusive',
-        storage_consent_granted: true,
-        consent_timestamp_utc: consentTs
-      };
-      const deal = window.smCollectDealData(did);
-      regPayload.creator_deal = deal;
-      const res = await window.smAnchorPublicReceipt(regPayload, ep, { 'Authorization': 'Bearer ' + auth.token });
-      const regId = res.record?.registry_id;
-      if (regId && deal.stakeholders.length > 0) {
-        st.textContent = '4/4 Binding co-signed N-party split sheet (' + deal.stakeholders.length + ' parties)...';
-        const splits = [];
-        for (const s of deal.stakeholders) {
-          const msg = new TextEncoder().encode(regId + ':' + s.holder_did + ':' + s.share_bps);
-          const sBuf = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kp.privateKey, msg);
-          splits.push({ holder_did: s.holder_did, share_bps: s.share_bps, signature_hex: bufHex(sBuf) });
-        }
-        const dRes = await fetch(ep + '/v1/registry/deal', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token },
-          body: JSON.stringify({ registry_id: regId, mode: 'CoSignedSplitSheet', splits })
-        });
-        if (!dRes.ok) throw new Error('Split-sheet bind failed: HTTP ' + dRes.status);
-      }
-      st.textContent = 'Anchored & deal bound: ' + (regId || 'OK') + ' (' + deal.stakeholders.length + ' party split, ' + deal.exclusivity_mode + ')';
-    } catch (e) { st.textContent = 'Registry anchor error: ' + e.message; }
-  };
-})();
-</script>
+
+
 <script>
 (function(){
   const sList = document.getElementById('sm-stakeholders-list');
