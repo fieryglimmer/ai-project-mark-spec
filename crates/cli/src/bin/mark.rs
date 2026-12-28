@@ -522,13 +522,9 @@ fn run_auto_commit() -> Result<()> {
     Ok(())
 }
 
+#[allow(dead_code)]
 fn materialize_marked_copy(asset_path: &std::path::Path, signer_did: &str, do_not_train: bool) -> anyhow::Result<std::path::PathBuf> {
-    let effective_asset = if cli.embed_copyright_notice {
-        materialize_marked_copy(std::path::Path::new(&asset_path), &cli.human_did, cli.do_not_train)?
-    } else {
-        std::path::PathBuf::from(&asset_path)
-    };
-    let raw = std::fs::read(&effective_asset)?;
+    let raw = std::fs::read(asset_path)?;
     let stem = asset_path.file_stem().and_then(|s| s.to_str()).unwrap_or("asset");
     let ext = asset_path.extension().and_then(|s| s.to_str()).unwrap_or("bin");
     let out_path = asset_path.with_file_name(format!("{stem}-marked.{ext}"));
