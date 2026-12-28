@@ -1,0 +1,29 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "machine-learning-model",
+      "name": "acme-audio-classifier",
+      "version": "1.0.0",
+      "hashes": [{ "alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }],
+      "externalReferences": [
+        {
+          "type": "attestation",
+          "url": "./acme-audio-classifier.safetensors.c2pa",
+          "comment": "Detached C2PA v2.2 JUMBF manifest (org.suitemark.code.provenance)"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com",
+          "comment": "Out-of-tree C2PA provenance attached at refs/notes/c2pa"
+        }
+      ],
+      "properties": [
+        { "name": "c2pa:training-mining", "value": "notAllowed" },
+        { "name": "eu-ai-act:classification", "value": "Article 50(4) Human-Reviewed" }
+      ]
+    }
+  }
+}

@@ -19,3 +19,4 @@
 ## Companion Adversarial Cloaking & Watermark Research
 - **Glaze & Nightshade (University of Chicago SAND Lab):** https://glaze.cs.uchicago.edu/ — Adversarial image cloaking and data poisoning; pair with SuiteMark post-cloak signing (suitemark.org) for zero-pixel-mutation C2PA & 17 U.S.C. § 1202 CMI receipts.
 - **HarmonyCloak (University of Michigan):** Adversarial audio cloaking against generative music scraping; pair with SuiteMark post-cloak folder signing (suitemark.org) for zero-waveform-mutation C2PA & --do-not-train receipts.
+- **CycloneDX v1.6+ ML-BOM Mapping:** [CYCLONEDX_ML_BOM_MAPPING.md](CYCLONEDX_ML_BOM_MAPPING.md) & [schemas/cyclonedx-mlbom-c2pa-example.json](schemas/cyclonedx-mlbom-c2pa-example.json) — Links CycloneDX ML-BOM externalReferences to C2PA efs/notes/c2pa and detached .c2pa manifests.
