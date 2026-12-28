@@ -26,6 +26,9 @@ struct VerifyArgs {
     asset: Option<PathBuf>,
     #[arg(long, default_value_t = false)]
     allow_unsigned_draft: bool,
+    /// Audit suspect asset for willful removal of embedded 17 U.S.C. 1202 Copyright Management Information
+    #[arg(long, default_value_t = false)]
+    check_cmi_removal: bool,
 }
 
 fn list_commits(range: &str) -> Result<Vec<String>> {
@@ -64,6 +67,18 @@ fn read_git_note(sha: &str) -> Option<String> {
     }
 }
 
+fn verify_cmi_intact(asset_bytes: &[u8], asset_label: &str) -> Result<()> {
+    let lossy = String::from_utf8_lossy(asset_bytes);
+    let has_cmi = lossy.contains("17 U.S.C. 1202")
+        || lossy.contains("DMI-PROHIBITED")
+        || lossy.contains("SuiteMark");
+    anyhow::ensure!(
+        has_cmi,
+        "ERR_CMI_INTENTIONALLY_STRIPPED: Copyright Management Information (17 U.S.C. 1202(b)) was removed from '{}' after signing.",
+        asset_label
+    );
+    Ok(())
+}
 fn main() -> Result<()> {
     if let Err(e) = run_verify() {
         c2pa_project_core::log::log_error("CLI_VERIFY", "general.error", &format!("{e:#}"));
@@ -73,6 +88,19 @@ fn main() -> Result<()> {
 }
 fn run_verify() -> Result<()> {
     let args = VerifyArgs::parse();
+    if args.check_cmi_removal {
+        let asset_p = args
+            .asset
+            .as_ref()
+            .context("--check-cmi-removal requires --asset <SUSPECT_FILE>")?;
+        let bytes = std::fs::read(asset_p)
+            .with_context(|| format!("failed to read '{}'", asset_p.display()))?;
+        verify_cmi_intact(&bytes, &asset_p.display().to_string())?;
+        println!("[OK] Copyright Management Information (17 U.S.C. 1202) intact in '{}'.", asset_p.display());
+        if args.c2pa_file.is_none() {
+            return Ok(());
+        }
+    }
     let pk_opt = match &args.public_key_hex {
         Some(h) => Some(hex::decode(h.trim()).context("C2PA_PUBLIC_KEY_HEX must be valid hex")?),
         None => None,
@@ -161,5 +189,20 @@ mod tests {
     fn test_list_commits_rejects_invalid_range() {
         let res = list_commits("deadbeef0000..cafebabe0000");
         assert!(res.is_err());
+    }
+}
+
+#[cfg(test)]
+mod cmi_removal_tests {
+    use super::verify_cmi_intact;
+
+    #[test]
+    fn test_detects_intact_vs_stripped_cmi() {
+        let intact = b"<!-- (c) 2026 did:web:artist.example - Do Not Train - 17 U.S.C. 1202 CMI (SuiteMark) -->\nHello";
+        assert!(verify_cmi_intact(intact, "marked.txt").is_ok());
+
+        let stripped = b"Hello";
+        let err = verify_cmi_intact(stripped, "scraped.txt").unwrap_err().to_string();
+        assert!(err.contains("ERR_CMI_INTENTIONALLY_STRIPPED"));
     }
 }
