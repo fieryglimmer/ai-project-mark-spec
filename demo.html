@@ -144,9 +144,29 @@
         <option value="notAllowed (EU AI Act Art. 53(1)(c))">Do Not Train (--do-not-train)</option>
         <option value="allowed:CC-BY-4.0 (EU AI Act Art. 53(1)(d))">Allow w/ Credit (CC-BY-4.0)</option>
         <option value="allowed:MIT (EU AI Act Art. 53(1)(d))">Open Source (MIT)</option>
-        <option value="allowed:LicenseRef-Creator-SplitSheet (EU AI Act Art. 53(1)(d))">Commercial Split-Sheet</option>
       </select>
     </label>
+  </div>
+    <div id="sm-cmi-studio-card" style="margin:0 0 1.15rem 0;padding:1rem 1.2rem;border-radius:10px;border:1.5px solid #10b981;background:rgba(16,185,129,0.09);">
+    <label style="display:flex;align-items:flex-start;gap:0.6rem;cursor:pointer;margin:0 0 0.7rem 0;font-size:0.9rem;line-height:1.45;">
+      <input type="checkbox" id="sm-embed-cmi-check" style="margin-top:0.22rem;transform:scale(1.15);cursor:pointer;" />
+      <span>
+        <strong style="color:#10b981;">Optional: Add Visible Copyright Notice &amp; Embedded CMI (17 U.S.C. &sect; 1202)</strong><br />
+        Export a derived distribution copy stamped with a visible <code>&copy; Creator &bull; Do Not Train &bull; SuiteMark</code> badge
+        (Canvas pixel bar on PNG/JPEG or visible header on text/HTML/SVG) while leaving your raw master file untouched.
+      </span>
+    </label>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+      <button type="button" onclick="window.smExportStampedCopy()"
+        style="padding:0.48rem 0.95rem;border:1px solid #10b981;border-radius:8px;background:rgba(16,185,129,0.18);color:#10b981;font-size:0.83rem;font-weight:700;cursor:pointer;">
+        Download Stamped Copy (-stamped)
+      </button>
+      <button type="button" onclick="window.smAuditCmiRemoval()"
+        style="padding:0.48rem 0.95rem;border:1px solid #0ea5e9;border-radius:8px;background:rgba(14,165,233,0.18);color:#0ea5e9;font-size:0.83rem;font-weight:700;cursor:pointer;">
+        Check File for CMI Removal (17 U.S.C. &sect; 1202(b))
+      </button>
+      <span id="sm-cmi-status" style="font-size:0.82rem;font-weight:600;color:#10b981;"></span>
+    </div>
   </div>
   <div id="pg-ai-details" style="display:none;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;margin:0 0 1rem 0;padding:0.75rem;border-radius:8px;border:1px solid #334155;background:rgba(30,41,59,0.45);">
     <label style="font-size:0.85rem;color:#94a3b8;">AI Tool Used
