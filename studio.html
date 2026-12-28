@@ -566,6 +566,24 @@ window.smExportStampedCopy = async function() {
 </script>
 </div>
 
+<section id="sm-optin-anchor-card" style="max-width:880px;margin:1.5rem auto;padding:1.2rem;border:1px solid #334155;border-radius:16px;background:rgba(15,23,42,0.88);color:#f8fafc;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
+    <h2 style="margin:0;font-size:1.1rem;color:#6ee7b7;">Optional: Anchor Public Receipt to a Clearinghouse (Opt-In)</h2>
+    <span style="font-size:0.75rem;padding:0.2rem 0.6rem;border-radius:999px;background:rgba(16,185,129,0.15);color:#6ee7b7;">Unchecked by Default &bull; Zero Private Key Upload</span>
+  </div>
+  <p style="margin:0 0 0.75rem 0;font-size:0.83rem;color:#cbd5e1;line-height:1.45;">Your signed <code>.json</code> / <code>.c2pa</code> proof already works 100% offline. If you also want bilateral split-sheet settlement or a WORM compliance registry entry, grant consent below to copy your public receipt bundle (public key hex + SHA-256 + manifest) and open the clearinghouse portal.</p>
+  <label style="display:flex;align-items:flex-start;gap:0.55rem;padding:0.65rem 0.8rem;border-radius:10px;border:1px solid #334155;background:rgba(2,6,23,0.7);font-size:0.8rem;color:#e2e8f0;cursor:pointer;margin-bottom:0.8rem;">
+    <input id="sm-ch-consent" type="checkbox" style="margin-top:0.2rem;transform:scale(1.15);" />
+    <span><strong>Explicit Opt-In Consent:</strong> Copy my public provenance receipt (never my private signing key) so I can anchor it on my chosen clearinghouse portal.</span>
+  </label>
+  <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
+    <button type="button" onclick="window.smAnchorToClearinghouse()" style="padding:0.52rem 1rem;border:none;border-radius:8px;background:#10b981;color:#052e16;font-size:0.83rem;font-weight:700;cursor:pointer;">Copy Public Receipt &amp; Open Clearinghouse &rarr;</button>
+    <span id="sm-ch-status" style="font-size:0.8rem;color:#94a3b8;">Sign a file above first, then check consent to prepare your public handoff bundle.</span>
+  </div>
+  <pre id="sm-ch-receipt" style="display:none;margin-top:0.75rem;padding:0.75rem;border-radius:8px;border:1px solid #1e293b;background:#020617;color:#6ee7b7;font-size:0.76rem;overflow:auto;white-space:pre-wrap;"></pre>
+</section>
+</div>
+
 <div id="demo-panel-rubrics" style="display:none;">
   <section style="max-width:880px;margin:1.75rem auto;padding:0;border:2px solid #38bdf8;border-radius:16px;background:linear-gradient(180deg,#0f172a 0%,#020617 100%);color:#f8fafc;overflow:hidden;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;padding:0.9rem 1.25rem;background:#1e293b;border-bottom:1px solid #334155;">
@@ -616,7 +634,34 @@ c2pa-verify --c2pa-file master.pdf.c2pa --asset master.pdf --trust-anchors trust
     </footer>
   </div>
 <script>
-window.demoSwitchTab = function(tab) {
+window.smAnchorToClearinghouse = async function() {
+  var st = document.getElementById("sm-ch-status");
+  var pre = document.getElementById("sm-ch-receipt");
+  var consent = !!((document.getElementById("sm-ch-consent") || {}).checked);
+  if (!window.smState || !window.smState.payload || !window.smState.keyPair) {
+    if (st) st.textContent = "Sign a file or folder in Step 3 above first.";
+    return;
+  }
+  if (!consent) {
+    if (st) st.textContent = "Check the Explicit Opt-In Consent box first.";
+    return;
+  }
+  var pubRaw = new Uint8Array(await crypto.subtle.exportKey("raw", window.smState.keyPair.publicKey));
+  var pubHex = Array.from(pubRaw).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+  var bundle = {
+    standard: "org.suitemark.code.provenance/v0.3.4",
+    storage_consent_granted: true,
+    consent_timestamp_utc: new Date().toISOString(),
+    public_key_hex: pubHex,
+    content_sha256: window.smState.payload.commit_sha,
+    manifest: window.smState.payload
+  };
+  var jsonStr = JSON.stringify(bundle, null, 2);
+  if (navigator.clipboard) { try { await navigator.clipboard.writeText(jsonStr); } catch (_) {} }
+  if (pre) { pre.style.display = "block"; pre.textContent = jsonStr; }
+  if (st) st.textContent = "Public receipt bundle copied (private key excluded). Paste into Gate 4 on suitemark.io.";
+  window.open("https://suitemark.io", "_blank", "noopener");
+};window.demoSwitchTab = function(tab) {
   ['sign', 'rubrics', 'cli'].forEach(function(id) {
     var p = document.getElementById('demo-panel-' + id);
     var b = document.getElementById('demo-tab-btn-' + id);
