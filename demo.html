@@ -455,6 +455,76 @@ async function smVerify(tamper) { if (!window.smState) { await smSign(); if (!wi
     if (s && s.primary_name && window.smApplyBoundIdentity) window.smApplyBoundIdentity(s);
   } catch(e) {}
 })();
+
+document.addEventListener('drop', function(ev) {
+  if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+    window.smDroppedFiles = Array.from(ev.dataTransfer.files);
+  }
+}, true);
+window.smGetBatchFiles = function() {
+  const fIn = document.getElementById('pg-file');
+  if (fIn && fIn.files && fIn.files.length) return Array.from(fIn.files);
+  return window.smDroppedFiles || [];
+};
+window.smAuditCmiRemoval = async function() {
+  const files = window.smGetBatchFiles();
+  if (!files.length) { alert('Drop a folder/files or select files in Step 2 first to audit for CMI removal.'); return; }
+  const missing = [];
+  for (const file of files) {
+    const lossy = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(await file.arrayBuffer()));
+    const intact = lossy.includes('17 U.S.C. 1202') || lossy.includes('DMI-PROHIBITED') || lossy.includes('SuiteMark');
+    if (!intact) missing.push(file.name);
+  }
+  if (!missing.length) {
+    alert('[OK] Copyright Management Information (17 U.S.C. 1202) is INTACT across all ' + files.length + ' file(s).');
+  } else {
+    alert('[ERR_CMI_INTENTIONALLY_STRIPPED] ' + missing.length + ' of ' + files.length + ' file(s) are MISSING CMI (17 U.S.C. 1202(b)): ' + missing.join(', '));
+  }
+};
+window.smExportStampedCopy = async function() {
+  const st = document.getElementById('sm-cmi-status');
+  const files = window.smGetBatchFiles();
+  if (!files.length) { if (st) st.textContent = 'Drop a folder/files or select files in Step 2 first.'; return; }
+  const signer = ((document.getElementById('pg-did') || {}).value || 'Creator').trim();
+  const notice = '\u00A9 2026 ' + signer + ' \u2022 All Rights Reserved \u2022 Do Not Train \u2022 17 U.S.C. \u00A7 1202 (SuiteMark)';
+  let done = 0;
+  for (const file of files) {
+    done += 1;
+    if (st) st.textContent = 'Stamping ' + done + ' of ' + files.length + ': ' + file.name + '...';
+    const dot = file.name.lastIndexOf('.');
+    const base = dot > 0 ? file.name.slice(0, dot) : file.name;
+    const ext = dot > 0 ? file.name.slice(dot) : '';
+    let blob, outName;
+    if (file.type.startsWith('image/') && file.type !== 'image/svg+xml') {
+      const bmp = await createImageBitmap(file);
+      const cv = document.createElement('canvas');
+      cv.width = bmp.width; cv.height = bmp.height;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(bmp, 0, 0);
+      const barH = Math.max(28, Math.round(cv.height * 0.045));
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+      ctx.fillRect(0, cv.height - barH, cv.width, barH);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold ' + Math.max(13, Math.round(barH * 0.48)) + 'px sans-serif';
+      ctx.fillText(notice, 12, cv.height - Math.round(barH * 0.32));
+      blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+      outName = base + '-stamped.png';
+    } else {
+      const raw = new Uint8Array(await file.arrayBuffer());
+      const banner = new TextEncoder().encode('<!-- ' + notice + ' -->\n');
+      const out = new Uint8Array(banner.length + raw.length);
+      out.set(banner, 0); out.set(raw, banner.length);
+      blob = new Blob([out], { type: file.type || 'application/octet-stream' });
+      outName = base + '-stamped' + ext;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = outName;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (files.length > 1) await new Promise(r => setTimeout(r, 140));
+  }
+  if (st) st.textContent = 'Exported ' + done + ' stamped distribution cop' + (done === 1 ? 'y' : 'ies') + ' (-stamped).';
+};
 </script>
 </div>
 
