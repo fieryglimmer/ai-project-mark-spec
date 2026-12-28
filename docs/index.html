@@ -71,6 +71,15 @@
       padding: 1.5rem 1.25rem !important;
     }
     #playground button { border-radius: 8px !important; font-weight: 600 !important; }
+      .card, .list-box, #eu-ai-act-checker {
+      border: 1px solid var(--sm-border) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.16);
+    }
+    pre {
+      border: 1px solid var(--sm-border) !important;
+      border-radius: 10px !important;
+    }
   </style>
 </head>
 <body>
@@ -524,7 +533,6 @@ window.smExportStampedCopy = async function() {
         <option value="--do-not-train">--do-not-train (Art. 53(1)(c))</option>
         <option value="--license MIT">MIT (Art. 53(1)(d))</option>
         <option value="--license CC-BY-4.0">CC-BY-4.0 (Art. 53(1)(d))</option>
-        <option value="--license LicenseRef-Creator-SplitSheet">Creator SplitSheet</option>
       </select>
     </label>
   </div>

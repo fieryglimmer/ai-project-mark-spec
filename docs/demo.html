@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" href="data:," />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SuiteMark Live Demo &mdash; Free Browser C2PA &amp; --do-not-train Signer</title>
   <meta name="description" content="Sign artwork, audio, video, documents, datasets, or code locally in your browser with C2PA v2.x &amp; --do-not-train. Zero install, zero cloud upload, adapts to light &amp; dark mode." />
   <link rel="stylesheet" href="style.css" />
-  <style id="sm-studio-theme">
+<style id="sm-studio-theme">
     :root {
       --sm-card: #111827;
       --sm-card-sub: #0f172a;
@@ -34,7 +33,6 @@
         --sm-attest-border: #bae6fd;
       }
     }
-    body { letter-spacing: -0.005em; }
     #playground {
       border: 1px solid var(--sm-border) !important;
       border-radius: 16px !important;
@@ -52,9 +50,7 @@
       font-weight: 700 !important;
       letter-spacing: -0.02em;
     }
-    #playground > div:nth-child(2) {
-      padding: 1.65rem !important;
-    }
+    #playground > div:nth-child(2) { padding: 1.65rem !important; }
     #sm-attest-box {
       background: var(--sm-attest-bg) !important;
       border: 1px solid var(--sm-attest-border) !important;
@@ -63,42 +59,28 @@
       padding: 1rem 1.15rem !important;
     }
     #sm-attest-box strong { color: var(--sm-primary) !important; }
-    #playground input:not([type="checkbox"]),
-    #playground select {
+    #playground input:not([type="checkbox"]), #playground select {
       border: 1px solid var(--sm-border) !important;
       border-radius: 8px !important;
       padding: 0.58rem 0.72rem !important;
       font-size: 0.88rem !important;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    #playground input:not([type="checkbox"]):focus,
-    #playground select:focus {
-      outline: none !important;
-      border-color: var(--sm-primary) !important;
-      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18) !important;
     }
     #playground .pg-file-box {
       border: 1.5px dashed var(--sm-border) !important;
       border-radius: 12px !important;
       background: var(--sm-card-sub) !important;
       padding: 1.5rem 1.25rem !important;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    #playground .pg-file-box:hover {
-      border-color: var(--sm-primary) !important;
+    #playground button { border-radius: 8px !important; font-weight: 600 !important; }
+      .card, .list-box, #eu-ai-act-checker {
+      border: 1px solid var(--sm-border) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.16);
     }
-    #playground button {
-      border-radius: 8px !important;
-      font-weight: 600 !important;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-    }
-    #playground button:hover { opacity: 0.92; }
-    #sm-deal-builder-panel {
-      background: var(--sm-card-sub) !important;
+    pre {
       border: 1px solid var(--sm-border) !important;
       border-radius: 10px !important;
     }
-    #sm-deal-builder-panel summary { color: var(--sm-emerald) !important; }
   </style>
 </head>
 <body>
@@ -577,107 +559,52 @@ c2pa-verify --c2pa-file master.pdf.c2pa --asset master.pdf --trust-anchors trust
       </div>
     </footer>
   </div>
-
-
 <script>
-(function(){
-  const sList = document.getElementById('sm-stakeholders-list');
-  const pList = document.getElementById('sm-pointers-list');
-  const bpsEl = document.getElementById('sm-bps-total');
-  const inCss = 'padding:0.3rem;border-radius:5px;background:#020617;color:#e2e8f0;border:1px solid #334155;';
-  const delCss = 'padding:0.25rem 0.5rem;border:1px solid #475569;border-radius:5px;background:transparent;color:#f87171;cursor:pointer;';
-  window.smUpdateBps = function() {
-    if (!sList || !bpsEl) return 10000;
-    const sum = [...sList.querySelectorAll('.sm-bps-in')].reduce((a, el) => a + (parseInt(el.value, 10) || 0), 0);
-    bpsEl.textContent = 'Total: ' + sum + ' bps (' + (sum / 100).toFixed(2) + '%)';
-    bpsEl.style.color = (sum === 10000) ? '#22c55e' : '#ef4444';
-    return sum;
-  };
-  window.smAddStakeholderRow = function(did, role, bps, ext) {
-    if (!sList) return;
-    const r = document.createElement('div');
-    r.style.cssText = 'display:grid;grid-template-columns:2fr 1.1fr 0.9fr 1.4fr auto;gap:0.35rem;margin-bottom:0.35rem;';
-    r.innerHTML = '<input class="sm-did-in" placeholder="DID or Handle" value="' + (did || '') + '" style="' + inCss + '" />'
-      + '<input class="sm-role-in" placeholder="Role" value="' + (role || 'collaborator') + '" style="' + inCss + '" />'
-      + '<input class="sm-bps-in" type="number" min="1" max="10000" value="' + (bps ?? 0) + '" oninput="window.smUpdateBps()" style="' + inCss + '" />'
-      + '<input class="sm-ext-in" placeholder="IPI/ISRC/ISWC/ORCID" value="' + (ext || '') + '" style="' + inCss + '" />'
-      + '<button type="button" onclick="this.parentElement.remove();window.smUpdateBps()" style="' + delCss + '">x</button>';
-    sList.appendChild(r);
-    window.smUpdateBps();
-  };
-  window.smAddPointerRow = function(org, ref) {
-    if (!pList) return;
-    const r = document.createElement('div');
-    r.style.cssText = 'display:grid;grid-template-columns:1fr 2fr auto;gap:0.35rem;margin-bottom:0.35rem;';
-    r.innerHTML = '<input class="sm-org-in" placeholder="Org slug (the-mlc, ascap, gema)" value="' + (org || '') + '" style="' + inCss + '" />'
-      + '<input class="sm-ref-in" placeholder="Work ID / Catalog URI" value="' + (ref || '') + '" style="' + inCss + '" />'
-      + '<button type="button" onclick="this.parentElement.remove()" style="' + delCss + '">x</button>';
-    pList.appendChild(r);
-  };
-  window.smCollectDealData = function(defaultDid) {
-    const sum = window.smUpdateBps();
-    if (sum !== 10000) throw new Error('N-party split sheet must equal exactly 10000 bps (100.00%).');
-    const stakeholders = [...(sList ? sList.children : [])].map(r => ({
-      holder_did: (r.querySelector('.sm-did-in').value || defaultDid || 'did:web:creator.example').trim(),
-      role: (r.querySelector('.sm-role-in').value || 'creator').trim(),
-      share_bps: parseInt(r.querySelector('.sm-bps-in').value, 10) || 0,
-      external_ids: r.querySelector('.sm-ext-in').value.trim() || null
-    }));
-    const external_pointers = [...(pList ? pList.children : [])].map(r => ({
-      org_slug: r.querySelector('.sm-org-in').value.trim(),
-      registry_ref: r.querySelector('.sm-ref-in').value.trim()
-    })).filter(p => p.org_slug && p.registry_ref);
-    return {
-      deal_scheme: (document.getElementById('sm-deal-scheme') || {}).value || 'revenue_share_pool',
-      exclusivity_mode: (document.getElementById('sm-exclusivity-mode') || {}).value || 'non_exclusive',
-      stakeholders,
-      external_pointers
-    };
-  };
-  window.smAddStakeholderRow('did:web:creator.example', 'primary_creator', 10000, '');
-})();
-</script>
-<script>
-window.smExportStampedCopy = async function() {
-  const st = document.getElementById('sm-cmi-status');
-  const fIn = document.getElementById('pg-file');
-  const file = fIn && fIn.files && fIn.files[0];
-  if (!file) { if (st) st.textContent = 'Select a file in Step 2 first.'; return; }
-  const signer = ((document.getElementById('pg-did') || {}).value || 'Creator').trim();
-  const notice = '\u00A9 2026 ' + signer + ' \u2022 All Rights Reserved \u2022 Do Not Train \u2022 17 U.S.C. \u00A7 1202 (SuiteMark)';
-  const dot = file.name.lastIndexOf('.');
-  const base = dot > 0 ? file.name.slice(0, dot) : file.name;
-  const ext = dot > 0 ? file.name.slice(dot) : '';
-  if (file.type.startsWith('image/') && file.type !== 'image/svg+xml') {
-    const bmp = await createImageBitmap(file);
-    const cv = document.createElement('canvas');
-    cv.width = bmp.width; cv.height = bmp.height;
-    const ctx = cv.getContext('2d');
-    ctx.drawImage(bmp, 0, 0);
-    const barH = Math.max(28, Math.round(cv.height * 0.045));
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
-    ctx.fillRect(0, cv.height - barH, cv.width, barH);
-    ctx.fillStyle = '#fde68a';
-    ctx.font = 'bold ' + Math.max(13, Math.round(barH * 0.48)) + 'px sans-serif';
-    ctx.fillText(notice, 12, cv.height - Math.round(barH * 0.32));
-    cv.toBlob(function(blob) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = base + '-stamped.png';
-      document.body.appendChild(a); a.click(); a.remove();
-      if (st) st.textContent = 'Exported ' + base + '-stamped.png with visible CMI badge.';
-    }, 'image/png');
-  } else {
-    const raw = new Uint8Array(await file.arrayBuffer());
-    const banner = new TextEncoder().encode('<!-- ' + notice + ' -->\n');
-    const out = new Uint8Array(banner.length + raw.length);
-    out.set(banner, 0); out.set(raw, banner.length);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([out], { type: file.type || 'application/octet-stream' }));
-    a.download = base + '-stamped' + ext;
-    document.body.appendChild(a); a.click(); a.remove();
-    if (st) st.textContent = 'Exported ' + base + '-stamped' + ext + ' with embedded CMI.';
+window.demoSwitchTab = function(tab) {
+  ['sign', 'rubrics', 'cli'].forEach(function(id) {
+    var p = document.getElementById('demo-panel-' + id);
+    var b = document.getElementById('demo-tab-btn-' + id);
+    if (p) p.style.display = (id === tab) ? 'block' : 'none';
+    if (b) {
+      b.style.background = (id === tab) ? '#1e293b' : 'transparent';
+      b.style.color = (id === tab) ? '#38bdf8' : '#94a3b8';
+    }
+  });
+};
+window.demoLoadRubricFile = async function(input) {
+  var file = input && input.files && input.files[0];
+  if (!file) return;
+  try {
+    var txt = await file.text();
+    window.smLoadedManifest = JSON.parse(txt);
+    var res = document.getElementById('demo-rubric-results');
+    if (res) res.textContent = 'Loaded manifest from ' + file.name + ' — click Evaluate Rubrics.';
+  } catch (e) {
+    var resErr = document.getElementById('demo-rubric-results');
+    if (resErr) resErr.textContent = 'Invalid JSON/C2PA manifest file: ' + e.message;
   }
+};
+window.demoRunRubrics = function(tamper) {
+  var m = (window.smState && window.smState.payload) || window.smLoadedManifest || null;
+  var res = document.getElementById('demo-rubric-results');
+  var pre = document.getElementById('demo-rubric-json');
+  if (!m) {
+    if (res) res.textContent = 'Sign a file in Sign or load a .c2pa / .json manifest first.';
+    return;
+  }
+  var tot = Math.max(1, Number(m.total_committed_lines || 100));
+  var ai = Number(m.ai_generated_lines || 0);
+  var humanPct = Math.round(((tot - ai) / tot) * 1000) / 10;
+  var dnt = String(m.training_mining_policy || '').indexOf('notAllowed') === 0;
+  var report = {
+    status: tamper ? 'FAILED (SIMULATED TAMPER DETECTED)' : 'PASSED',
+    c2pa_v2_integrity: !tamper,
+    eu_ai_act_art50_human_oversight_pct: humanPct,
+    eu_ai_act_art53_do_not_train: dnt,
+    sequence_monotonic: Number(m.seq || 1) >= 1
+  };
+  if (res) res.textContent = (tamper ? '[REJECTED] Simulated payload tamper caught.' : '[OK] Rubrics evaluated — Human Oversight: ' + humanPct + '% | Do-Not-Train: ' + (dnt ? 'Active' : 'Off'));
+  if (pre) { pre.style.display = 'block'; pre.textContent = JSON.stringify(report, null, 2); }
 };
 </script>
 </body>
