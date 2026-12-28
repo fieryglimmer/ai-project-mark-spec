@@ -404,3 +404,59 @@ fn e2e_cli_signed_external_ingredient_preservation() {
     assert!(child_lossy.contains("claimSignature.validated"), "missing claimSignature.validated");
     let _ = std::fs::remove_dir_all(&tmp);
 }
+#[test]
+fn e2e_cli_embed_copyright_notice_and_detect_cmi_removal() {
+    let dir = std::env::temp_dir().join(format!("sm_e2e_cmi_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let orig = dir.join("master.txt");
+    std::fs::write(&orig, b"Original human-authored screenplay scene 1").unwrap();
+
+    let key_hex = "1111111111111111111111111111111111111111111111111111111111111111";
+    let mark_bin = env!("CARGO_BIN_EXE_c2pa-mark");
+    let verify_bin = env!("CARGO_BIN_EXE_c2pa-verify");
+
+    // 1) Sign with --embed-copyright-notice & --do-not-train (creates master-marked.txt + .c2pa)
+    let out = std::process::Command::new(mark_bin)
+        .env("C2PA_SIGNING_KEY_HEX", key_hex)
+        .args([
+            "--attest-authorship",
+            "--do-not-train",
+            "--embed-copyright-notice",
+            "--human-did",
+            "did:web:writer.example",
+            "--asset",
+            orig.to_str().unwrap(),
+            "--out-c2pa",
+            dir.join("master-marked.txt.c2pa").to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "c2pa-mark failed: {}", String::from_utf8_lossy(&out.stderr));
+
+    // Verify original raw master was NOT mutated
+    assert_eq!(std::fs::read(&orig).unwrap(), b"Original human-authored screenplay scene 1");
+    let marked = dir.join("master-marked.txt");
+    assert!(marked.exists(), "master-marked.txt was not created");
+
+    // 2) Verify intact CMI passes --check-cmi-removal
+    let ok_v = std::process::Command::new(verify_bin)
+        .args(["--check-cmi-removal", "--asset", marked.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(ok_v.status.success(), "expected intact CMI to pass: {}", String::from_utf8_lossy(&ok_v.stderr));
+
+    // 3) Simulate AI scraper stripping the copyright header and verify detection fails with ERR_CMI_INTENTIONALLY_STRIPPED
+    let scraped = dir.join("scraped.txt");
+    std::fs::write(&scraped, b"Original human-authored screenplay scene 1").unwrap();
+    let bad_v = std::process::Command::new(verify_bin)
+        .args(["--check-cmi-removal", "--asset", scraped.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(!bad_v.status.success(), "expected stripped CMI to fail");
+    let stderr = String::from_utf8_lossy(&bad_v.stderr);
+    assert!(stderr.contains("ERR_CMI_INTENTIONALLY_STRIPPED"), "unexpected stderr: {stderr}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
