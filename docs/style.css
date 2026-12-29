@@ -43,3 +43,7 @@ footer a{color:var(--muted);text-decoration:none}
 #playground #sm-prewrite-guard{background:var(--lineage-bg)!important;color:var(--lineage-text)!important;border-color:var(--accent)!important}
 #playground .pg-file-box{background:var(--surface2)!important;border-color:var(--accent)!important}
 #playground .pg-pill{background:var(--badge-bg)!important;color:var(--badge-text)!important}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within,[tabindex]:focus-visible{outline:2px solid #38bdf8!important;outline-offset:2px!important}
+#playground .pg-file-box{cursor:pointer;transition:border-color .15s ease,background .15s ease}
+#playground .pg-file-box:hover{border-color:#10b981!important}
+@media (max-width:640px){#playground span[title*="Zero-custody"]{margin-left:0!important;width:100%;flex-wrap:wrap;justify-content:flex-start}}

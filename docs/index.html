@@ -199,8 +199,20 @@ https://github.com/fieryglimmer/ai-project-mark-spec
     <button type="button" onclick="smDownload()" style="padding:0.65rem 1.1rem;border:1px solid #6ee7b7;border-radius:8px;background:rgba(16,185,129,0.08);color:#6ee7b7;font-size:0.88rem;font-weight:600;cursor:pointer;">Download Proof (.json)</button>
     <span style="margin-left:auto;display:inline-flex;align-items:center;gap:0.45rem;font-size:0.78rem;color:#fde68a;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.4);padding:0.35rem 0.65rem;border-radius:6px;" title="Zero-custody key stored locally in your browser. Save a backup copy — SuiteMark cannot recover lost keys.">Key: <strong id="sm-key-id-label">local</strong> <button type="button" onclick="window.smCopyKeyId()" style="padding:0.15rem 0.45rem;border:1px solid #6ee7b7;border-radius:4px;background:transparent;color:#6ee7b7;font-size:0.74rem;cursor:pointer;">Copy ID</button> <button type="button" onclick="window.smDownloadKey()" style="padding:0.15rem 0.45rem;border:1px solid #fbbf24;border-radius:4px;background:transparent;color:#fcd34d;font-size:0.74rem;cursor:pointer;">Save Key</button><label style="padding:0.15rem 0.45rem;border:1px solid #94a3b8;border-radius:4px;color:#cbd5e1;font-size:0.74rem;cursor:pointer;">Load Key<input type="file" accept=".json" onchange="window.smImportKey(this)" style="display:none;"></label></span>
   </div>
-  <div id="sm-action-banner" style="display:none;margin-bottom:0.65rem;padding:0.6rem 0.85rem;border-radius:8px;border:1px solid #10b981;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:0.85rem;font-weight:600;"></div>
-  <div id="sm-proof-card" style="display:none;margin-bottom:0.75rem;padding:0.85rem 1rem;border-radius:8px;border:1px solid #334155;background:#020617;font-size:0.84rem;color:#e2e8f0;line-height:1.55;"></div>
+  <div id="sm-action-banner" role="status" aria-live="polite" style="display:none;margin-bottom:0.65rem;padding:0.6rem 0.85rem;border-radius:8px;border:1px solid #10b981;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:0.85rem;font-weight:600;"></div>
+  <div id="sm-key-modal" role="dialog" aria-modal="true" aria-labelledby="sm-key-modal-title" style="display:none;margin-bottom:0.75rem;padding:0.9rem 1rem;border-radius:10px;border:1px solid #fbbf24;background:#0f172a;color:#f8fafc;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+      <strong id="sm-key-modal-title" style="color:#fde68a;font-size:0.88rem;">Keystore Passphrase</strong>
+      <span style="font-size:0.72rem;color:#94a3b8;">PBKDF2-SHA256 (600,000 rounds) &bull; AES-256-GCM</span>
+    </div>
+    <p id="sm-key-modal-desc" style="margin:0 0 0.55rem 0;font-size:0.8rem;color:#cbd5e1;"></p>
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+      <input id="sm-key-modal-pass" type="password" autocomplete="new-password" placeholder="Passphrase (optional on Save; required on encrypted Load)" style="flex:1;min-width:210px;padding:0.48rem 0.65rem;border-radius:6px;border:1px solid #475569;background:#020617;color:#f8fafc;font-size:0.84rem;">
+      <button id="sm-key-modal-ok" type="button" style="padding:0.48rem 0.9rem;border:none;border-radius:6px;background:#10b981;color:#052e16;font-size:0.82rem;font-weight:700;cursor:pointer;">Continue</button>
+      <button id="sm-key-modal-cancel" type="button" style="padding:0.48rem 0.75rem;border:1px solid #475569;border-radius:6px;background:transparent;color:#cbd5e1;font-size:0.8rem;cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+  <div id="sm-proof-card" role="region" aria-live="polite" style="display:none;margin-bottom:0.75rem;padding:0.85rem 1rem;border-radius:8px;border:1px solid #334155;background:#020617;font-size:0.84rem;color:#e2e8f0;line-height:1.55;"></div>
   <details style="margin-bottom:0.75rem;border:1px solid #334155;border-radius:8px;padding:0.5rem 0.85rem;background:rgba(15,23,42,0.6);">
     <summary style="cursor:pointer;font-size:0.82rem;color:#94a3b8;font-weight:600;">Audit &amp; Developer Tools (Verify, Tamper Test, Raw JSON)</summary>
     <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.65rem 0;">
@@ -423,11 +435,30 @@ window.smGetOrCreateCreatorKey = async function() {
   try { window.__disabledStorage.setItem("suitemark_creator_key_v1", JSON.stringify(rec)); } catch(e) {}
   return { privateKey: kp.privateKey, publicKey: kp.publicKey, publicJwk: pubJwk, privateJwk: privJwk, thumbprint: thumb };
 };
+window.smNotify = function(msg, tone) {
+  var b = document.getElementById("sm-action-banner"); if (!b) return;
+  var c = tone === "err" ? ["#f87171", "rgba(248,113,113,0.14)", "#fca5a5"] : (tone === "warn" ? ["#fbbf24", "rgba(251,191,36,0.14)", "#fde68a"] : ["#10b981", "rgba(16,185,129,0.16)", "#6ee7b7"]);
+  b.style.borderColor = c[0]; b.style.background = c[1]; b.style.color = c[2];
+  b.textContent = msg; b.style.display = "block";
+};
+window.smAskPassphrase = function(title, desc) {
+  return new Promise(function(resolve) {
+    var m = document.getElementById("sm-key-modal"), inp = document.getElementById("sm-key-modal-pass"), ok = document.getElementById("sm-key-modal-ok"), cancel = document.getElementById("sm-key-modal-cancel");
+    if (!m || !inp || !ok || !cancel) { resolve(""); return; }
+    document.getElementById("sm-key-modal-title").textContent = title;
+    document.getElementById("sm-key-modal-desc").textContent = desc;
+    inp.value = ""; m.style.display = "block"; inp.focus();
+    function done(val) { m.style.display = "none"; ok.onclick = null; cancel.onclick = null; inp.onkeydown = null; resolve(val); }
+    ok.onclick = function() { done(inp.value); };
+    cancel.onclick = function() { done(null); };
+    inp.onkeydown = function(e) { if (e.key === "Enter") { e.preventDefault(); done(inp.value); } else if (e.key === "Escape") { e.preventDefault(); done(null); } };
+  });
+};
 window.smCopyKeyId = function() {
-  var t = ((document.getElementById("sm-key-id-label")||{}).textContent||"").trim();
-  if (!t || t === "local" || t.indexOf("locked") === 0) { alert("Sign or load a key first to get your smk_... Key ID."); return; }
+  var t = ((document.getElementById("sm-key-id-label")||{}).textContent||"").trim().replace(" (imported)", "");
+  if (!t || t === "local" || t.indexOf("locked") === 0) { window.smNotify("Sign a file or load a Creator Key first to generate your smk_... Key ID.", "warn"); return; }
   if (navigator.clipboard) navigator.clipboard.writeText(t);
-  alert("Copied Key ID to clipboard: " + t + "\n\nPublish this ID on your website, ORCID, or social bio so anyone can verify your key.");
+  window.smNotify("Copied Creator Key ID to clipboard: " + t, "ok");
 };
 window.smB64 = function(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); };
 window.smUnb64 = function(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
@@ -438,42 +469,46 @@ window.smDeriveAesKey = async function(pass, salt, iters) {
 window.smDownloadKey = async function() {
   var k = await window.smGetOrCreateCreatorKey();
   var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = k.thumbprint;
-  var pass = prompt("Optional Passphrase: Enter a passphrase to encrypt this key with PBKDF2-SHA256 (600,000 rounds) + AES-256-GCM (or leave blank for unencrypted JSON):", "");
-  if (pass === null) return;
+  var pass = await window.smAskPassphrase("Save Zero-Custody Creator Key (" + k.thumbprint + ")", "Enter a passphrase to encrypt this backup with PBKDF2-SHA256 + AES-256-GCM, or leave blank and click Continue for plain JSON.");
+  if (pass === null) { window.smNotify("Key backup canceled.", "warn"); return; }
   var payloadObj = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
-  var outObj = payloadObj;
+  var outObj = payloadObj, encNote = "unencrypted JSON";
   if (pass.trim().length > 0) {
+    window.smNotify("Deriving 256-bit AES-GCM key (600,000 PBKDF2 rounds)...", "warn");
     var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
     var aes = await window.smDeriveAesKey(pass, salt, 600000);
     var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, aes, new TextEncoder().encode(JSON.stringify(payloadObj)));
     outObj = { version: "suitemark-keystore/v1", alg: "ES256", kdf: "PBKDF2-SHA256", iterations: 600000, cipher: "AES-256-GCM", key_thumbprint: k.thumbprint, salt_b64: window.smB64(salt), iv_b64: window.smB64(iv), ciphertext_b64: window.smB64(ct) };
+    encNote = "PBKDF2-SHA256 + AES-256-GCM encrypted";
   }
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(outObj, null, 2)], { type: "application/json" }));
   var slug = ((document.getElementById("pg-did")||{}).value||"creator").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"") || "creator";
   a.download = "PRIVATE-SIGNING-KEY-" + slug + "-" + k.thumbprint + ".suitemark-key.json";
   document.body.appendChild(a); a.click(); a.remove();
+  window.smNotify("Saved Creator Key (" + k.thumbprint + ", " + encNote + "). Store it safely offline.", "ok");
 };
 window.smImportKey = async function(input) {
   var f = (input.files || [])[0]; if (!f) return;
   try {
     var data = JSON.parse(await f.text());
     if (data.version === "suitemark-keystore/v1" && data.ciphertext_b64) {
-      var pass = prompt("Encrypted Keystore (" + (data.key_thumbprint || "smk") + "). Enter passphrase to decrypt:", "");
-      if (!pass) throw new Error("Passphrase required to decrypt suitemark-keystore/v1");
+      var pass = await window.smAskPassphrase("Unlock Encrypted Keystore (" + (data.key_thumbprint || "smk") + ")", "Enter your passphrase to decrypt this PBKDF2-SHA256 + AES-256-GCM key file into local memory.");
+      if (!pass) { window.smNotify("Keystore unlock canceled.", "warn"); return; }
+      window.smNotify("Decrypting keystore in local RAM...", "warn");
       var aes = await window.smDeriveAesKey(pass, window.smUnb64(data.salt_b64), data.iterations || 600000);
       var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: window.smUnb64(data.iv_b64) }, aes, window.smUnb64(data.ciphertext_b64));
       data = JSON.parse(new TextDecoder().decode(pt));
     }
     var privJwk = data.private_key_jwk || data.privateJwk, pubJwk = data.public_key_jwk || data.publicJwk;
-    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.json), not a Creator Key." : "Missing JWK keypair fields");
+    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.json), not a Creator Key. Select your PRIVATE-SIGNING-KEY-...json file." : "Missing JWK keypair fields.");
     await crypto.subtle.importKey("jwk", privJwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
     var dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify({ crv: pubJwk.crv, kty: pubJwk.kty, x: pubJwk.x, y: pubJwk.y })));
     var thumb = "smk_" + Array.from(new Uint8Array(dig)).slice(0, 12).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
     window.__disabledStorage.setItem("suitemark_creator_key_v1", JSON.stringify({ version: "suitemark-creator-key/v1", alg: "ES256", thumbprint: thumb, publicJwk: pubJwk, privateJwk: privJwk }));
     var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = thumb + " (imported)";
-    alert("Verified & loaded Creator Key: " + thumb);
-  } catch (e) { alert("Invalid or locked creator key file: " + e.message); }
+    window.smNotify("Verified & loaded Creator Key into local RAM: " + thumb, "ok");
+  } catch (e) { window.smNotify("Could not load Creator Key: " + e.message, "err"); }
 };
 window.smToggleRawJson = function() {
   var p = document.getElementById("pg-out"), b = document.getElementById("sm-raw-btn");
