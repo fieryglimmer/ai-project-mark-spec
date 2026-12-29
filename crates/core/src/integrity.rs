@@ -88,6 +88,37 @@ pub fn count_effective_code_lines(source: &str) -> u32 {
     count
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ContributorDiffInput { pub holder_did: String, pub role: String, pub surviving_diff_snippet: String, #[serde(default)] pub declared_units: u32, pub critical_path_weight_bps: u32 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SplitRecommendation { pub holder_did: String, pub role: String, pub effective_surviving_lines: u32, pub complexity_points: u32, pub recommended_share_bps: u32 }
+
+pub fn recommend_split_shares_bps(contributors: &[ContributorDiffInput]) -> Result<Vec<SplitRecommendation>, &'static str> {
+    if contributors.is_empty() { return Err("ERR_EMPTY_CONTRIBUTORS"); }
+    let mut scored: Vec<(usize, u32, u32, u128)> = Vec::with_capacity(contributors.len());
+    let mut total: u128 = 0;
+    for (i, c) in contributors.iter().enumerate() {
+        if c.holder_did.trim().is_empty() { return Err("ERR_INVALID_HOLDER_DID"); }
+        let eff = count_effective_code_lines(&c.surviving_diff_snippet);
+        let mut comp: u32 = 0;
+        for raw in c.surviving_diff_snippet.lines() { let t = raw.trim(); if !t.starts_with("//") && !t.starts_with('#') && !t.starts_with("--") { for kw in ["if ", "match ", "for ", "while ", "fn ", "async "] { if t.contains(kw) { comp += 1; } } } }
+        let base_units = if eff > 0 || comp > 0 { eff.saturating_mul(2).saturating_add(comp) } else { c.declared_units.saturating_mul(2) };
+        let w = u128::from(base_units).saturating_mul(u128::from(if c.critical_path_weight_bps == 0 { 10_000 } else { c.critical_path_weight_bps }));
+        total = total.saturating_add(w);
+        scored.push((i, eff, comp, w));
+    }
+    if total == 0 { return Err("ERR_ZERO_SURVIVING_CONTRIBUTION"); }
+    let mut shares = vec![0u32; contributors.len()];
+    let mut rems: Vec<(u128, String, usize)> = Vec::with_capacity(contributors.len());
+    let mut alloc: u32 = 0;
+    for &(i, _, _, w) in &scored { let n = w.saturating_mul(10_000); let fl = (n / total) as u32; shares[i] = fl; alloc += fl; rems.push((n % total, contributors[i].holder_did.clone(), i)); }
+    rems.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+    let mut left = 10_000u32.saturating_sub(alloc);
+    for (_, _, i) in rems { if left == 0 { break; } shares[i] += 1; left -= 1; }
+    Ok(scored.into_iter().map(|(i, eff, comp, _)| SplitRecommendation { holder_did: contributors[i].holder_did.clone(), role: contributors[i].role.clone(), effective_surviving_lines: eff, complexity_points: comp, recommended_share_bps: shares[i] }).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -161,5 +192,23 @@ mod tests {
         let bloated = settle_upfront(&terms, 900_000_000, false).unwrap(); // 6x token bloat -> still $400 capped!
         assert_eq!(normal.ai_share_micros, bloated.ai_share_micros);
         assert_eq!(normal.human_residual_micros, bloated.human_residual_micros);
+    }
+
+    #[test]
+    fn test_survival_weighted_and_external_declared_splits_sum_to_10000_bps() {
+        let code_inputs = vec![
+            ContributorDiffInput { holder_did: "did:web:alice.example".into(), role: "architect".into(), surviving_diff_snippet: "pub fn settle(x: u64) -> u64 { if x > 0 { x * 2 } else { 0 } }".into(), declared_units: 0, critical_path_weight_bps: 15_000 },
+            ContributorDiffInput { holder_did: "did:web:bob.example".into(), role: "contributor".into(), surviving_diff_snippet: "// padding".into(), declared_units: 2, critical_path_weight_bps: 10_000 },
+        ];
+        let recs = recommend_split_shares_bps(&code_inputs).unwrap();
+        assert_eq!(recs.iter().map(|r| r.recommended_share_bps).sum::<u32>(), 10_000);
+        assert!(recs[0].recommended_share_bps > recs[1].recommended_share_bps);
+        let daw_inputs = vec![
+            ContributorDiffInput { holder_did: "did:web:writer.example".into(), role: "songwriter".into(), surviving_diff_snippet: String::new(), declared_units: 3, critical_path_weight_bps: 10_000 },
+            ContributorDiffInput { holder_did: "did:web:producer.example".into(), role: "producer".into(), surviving_diff_snippet: String::new(), declared_units: 1, critical_path_weight_bps: 10_000 },
+        ];
+        let daw_recs = recommend_split_shares_bps(&daw_inputs).unwrap();
+        assert_eq!(daw_recs[0].recommended_share_bps, 7500);
+        assert_eq!(daw_recs[1].recommended_share_bps, 2500);
     }
 }

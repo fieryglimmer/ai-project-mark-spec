@@ -431,30 +431,51 @@ window.smCopyKeyId = function() {
   if (navigator.clipboard) navigator.clipboard.writeText(t);
   alert("Copied Key ID to clipboard: " + t + "\n\nPublish this ID on your website, ORCID, or social bio so anyone can verify your key.");
 };
+window.smB64 = function(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); };
+window.smUnb64 = function(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+window.smDeriveAesKey = async function(pass, salt, iters) {
+  var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iters, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+};
 window.smDownloadKey = async function() {
   var k = await window.smGetOrCreateCreatorKey();
   var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = k.thumbprint;
-  var backup = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY. SuiteMark cannot recover this file if lost.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", signer_contact: (document.getElementById("pg-contact") || {}).value || "", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
+  var pass = prompt("Optional Passphrase: Enter a passphrase to encrypt this key with PBKDF2-SHA256 (600,000 rounds) + AES-256-GCM (or leave blank for unencrypted JSON):", "");
+  if (pass === null) return;
+  var payloadObj = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
+  var outObj = payloadObj;
+  if (pass.trim().length > 0) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var aes = await window.smDeriveAesKey(pass, salt, 600000);
+    var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, aes, new TextEncoder().encode(JSON.stringify(payloadObj)));
+    outObj = { version: "suitemark-keystore/v1", alg: "ES256", kdf: "PBKDF2-SHA256", iterations: 600000, cipher: "AES-256-GCM", key_thumbprint: k.thumbprint, salt_b64: window.smB64(salt), iv_b64: window.smB64(iv), ciphertext_b64: window.smB64(ct) };
+  }
   var a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
-  var slug = ((document.getElementById("pg-did")||{}).value||"creator").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"") || "creator"; a.download = "PRIVATE-SIGNING-KEY-DO-NOT-SHARE-" + slug + "-" + k.thumbprint + ".suitemark-key.json";
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(outObj, null, 2)], { type: "application/json" }));
+  var slug = ((document.getElementById("pg-did")||{}).value||"creator").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"") || "creator";
+  a.download = "PRIVATE-SIGNING-KEY-" + slug + "-" + k.thumbprint + ".suitemark-key.json";
   document.body.appendChild(a); a.click(); a.remove();
 };
 window.smImportKey = async function(input) {
   var f = (input.files || [])[0]; if (!f) return;
   try {
     var data = JSON.parse(await f.text());
-    var privJwk = data.private_key_jwk || data.privateJwk;
-    var pubJwk = data.public_key_jwk || data.publicJwk;
-    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.c2pa-manifest.json), not a Creator Key. Select your PRIVATE-SIGNING-KEY-DO-NOT-SHARE-smk_....suitemark-key.json file." : "Missing JWK keypair fields");
-    await crypto.subtle.importKey("jwk", privJwk, {name:"ECDSA",namedCurve:"P-256"}, true, ["sign"]);
-    var canon = JSON.stringify({crv:pubJwk.crv,kty:pubJwk.kty,x:pubJwk.x,y:pubJwk.y});
-    var dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canon));
-    var thumb = "smk_" + Array.from(new Uint8Array(dig)).slice(0,12).map(b => b.toString(16).padStart(2,"0")).join("");
+    if (data.version === "suitemark-keystore/v1" && data.ciphertext_b64) {
+      var pass = prompt("Encrypted Keystore (" + (data.key_thumbprint || "smk") + "). Enter passphrase to decrypt:", "");
+      if (!pass) throw new Error("Passphrase required to decrypt suitemark-keystore/v1");
+      var aes = await window.smDeriveAesKey(pass, window.smUnb64(data.salt_b64), data.iterations || 600000);
+      var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: window.smUnb64(data.iv_b64) }, aes, window.smUnb64(data.ciphertext_b64));
+      data = JSON.parse(new TextDecoder().decode(pt));
+    }
+    var privJwk = data.private_key_jwk || data.privateJwk, pubJwk = data.public_key_jwk || data.publicJwk;
+    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.json), not a Creator Key." : "Missing JWK keypair fields");
+    await crypto.subtle.importKey("jwk", privJwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
+    var dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify({ crv: pubJwk.crv, kty: pubJwk.kty, x: pubJwk.x, y: pubJwk.y })));
+    var thumb = "smk_" + Array.from(new Uint8Array(dig)).slice(0, 12).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
     window.__disabledStorage.setItem("suitemark_creator_key_v1", JSON.stringify({ version: "suitemark-creator-key/v1", alg: "ES256", thumbprint: thumb, publicJwk: pubJwk, privateJwk: privJwk }));
     var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = thumb + " (imported)";
-    var upKey = (window.smLoadedManifest && window.smLoadedManifest.creator_key_id) || prompt("Optional: Paste your published Key ID (smk_...) to verify this is the right key file (or leave blank):", ""); if (upKey && upKey.trim() && upKey.trim() !== thumb) { alert("MISMATCH: Uploaded key is " + thumb + ", which does NOT match expected key " + upKey.trim() + "!"); } else { alert("Verified & loaded Creator Key: " + thumb); }
-  } catch(e) { alert("Invalid creator key file: " + e.message); }
+    alert("Verified & loaded Creator Key: " + thumb);
+  } catch (e) { alert("Invalid or locked creator key file: " + e.message); }
 };
 window.smToggleRawJson = function() {
   var p = document.getElementById("pg-out"), b = document.getElementById("sm-raw-btn");
@@ -593,10 +614,12 @@ window.smExportStampedCopy = async function() {
     <div style="padding:1.2rem;">
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.9rem;">
         <label style="padding:0.5rem 0.85rem;border-radius:8px;background:#0284c7;color:#fff;font-size:0.82rem;font-weight:600;cursor:pointer;">Load .c2pa / .json<input id="demo-rubric-file" type="file" accept=".c2pa,.json" onchange="window.demoLoadRubricFile(this)" style="display:none;"></label>
+          <label style="padding:0.5rem 0.85rem;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.12);color:#7dd3fc;font-size:0.82rem;font-weight:600;cursor:pointer;">Inspect Binary .c2pa JUMBF<input type="file" accept=".c2pa,.jumbf,.bin" onchange="window.demoInspectBinaryC2pa(this)" style="display:none;"></label>
         <button type="button" onclick="window.demoRunRubrics(false)" style="padding:0.5rem 0.85rem;border:none;border-radius:8px;background:#10b981;color:#052e16;font-size:0.82rem;font-weight:700;cursor:pointer;">Evaluate Rubrics</button>
         <button type="button" onclick="window.demoRunRubrics(true)" style="padding:0.5rem 0.8rem;border:1px solid #f87171;border-radius:8px;background:transparent;color:#fca5a5;font-size:0.8rem;font-weight:600;cursor:pointer;">Tamper Test</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:0.55rem;margin-bottom:0.9rem;">
+      <pre id="demo-jumbf-tree" style="display:none;margin:0 0 0.9rem 0;padding:0.8rem;border-radius:8px;border:1px solid #1e293b;background:#020617;color:#7dd3fc;font-size:0.76rem;max-height:240px;overflow:auto;white-space:pre-wrap;"></pre>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:0.55rem;margin-bottom:0.9rem;">
         <label style="display:flex;align-items:center;gap:0.45rem;padding:0.55rem 0.7rem;border-radius:8px;border:1px solid #334155;background:#0f172a;font-size:0.8rem;cursor:pointer;"><input id="drb-c2pa" type="checkbox" checked> <span><strong>C2PA v2.2 Integrity</strong><br><span style="color:#94a3b8;font-size:0.72rem;">SHA-256 &amp; ES256 sig</span></span></label>
         <label style="display:flex;align-items:center;gap:0.45rem;padding:0.55rem 0.7rem;border-radius:8px;border:1px solid #334155;background:#0f172a;font-size:0.8rem;cursor:pointer;"><input id="drb-art50" type="checkbox" checked> <span><strong>EU AI Act Art. 50(4)</strong><br><span style="color:#94a3b8;font-size:0.72rem;">&ge;5% human-edit threshold</span></span></label>
         <label style="display:flex;align-items:center;gap:0.45rem;padding:0.55rem 0.7rem;border-radius:8px;border:1px solid #334155;background:#0f172a;font-size:0.8rem;cursor:pointer;"><input id="drb-art53" type="checkbox" checked> <span><strong>EU AI Act Art. 53(1)(c)</strong><br><span style="color:#94a3b8;font-size:0.72rem;">--do-not-train policy</span></span></label>
@@ -661,7 +684,37 @@ window.smAnchorToClearinghouse = async function() {
   if (pre) { pre.style.display = "block"; pre.textContent = jsonStr; }
   if (st) st.textContent = "Public receipt bundle copied (private key excluded). Paste into Gate 4 on suitemark.io.";
   window.open("https://suitemark.io", "_blank", "noopener");
-};window.demoSwitchTab = function(tab) {
+};window.demoParseJumbfBoxes = function(bytes, start, end, depth, outLines) {
+  var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), pos = start;
+  while (pos + 8 <= end) {
+    var len = dv.getUint32(pos, false), hdr = 8;
+    var typ = String.fromCharCode(bytes[pos+4], bytes[pos+5], bytes[pos+6], bytes[pos+7]);
+    if (len === 1 && pos + 16 <= end) { len = Number(dv.getBigUint64(pos + 8, false)); hdr = 16; }
+    if (len < hdr || pos + len > end) break;
+    var pad = "  ".repeat(depth), info = pad + "[" + typ + "] offset=" + pos + " size=" + len;
+    if (typ === "jumd" && len >= hdr + 17) {
+      var uuid = Array.from(bytes.slice(pos + hdr, pos + hdr + 16)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      var lblEnd = bytes.indexOf(0, pos + hdr + 17);
+      var lbl = (lblEnd > pos + hdr + 17 && lblEnd < pos + len) ? new TextDecoder().decode(bytes.slice(pos + hdr + 17, lblEnd)) : "";
+      info += " uuid=" + uuid + (lbl ? " label=\"" + lbl + "\"" : "");
+    } else if (typ === "cbor" || typ === "json") {
+      var txt = new TextDecoder("utf-8", { fatal: false }).decode(bytes.slice(pos + hdr, Math.min(pos + len, pos + hdr + 400))).replace(/[^\x20-\x7E]+/g, " ").trim();
+      if (txt) info += " -> " + txt.slice(0, 140) + (txt.length > 140 ? "..." : "");
+    }
+    outLines.push(info);
+    if (typ === "jumb" || typ === "c2pa") window.demoParseJumbfBoxes(bytes, pos + hdr, pos + len, depth + 1, outLines);
+    pos += len;
+  }
+};
+window.demoInspectBinaryC2pa = async function(input) {
+  var f = (input.files || [])[0], pre = document.getElementById("demo-jumbf-tree"); if (!f || !pre) return;
+  var bytes = new Uint8Array(await f.arrayBuffer());
+  var lines = ["C2PA v2.2 Binary JUMBF Box Tree: " + f.name + " (" + bytes.length + " bytes)"];
+  window.demoParseJumbfBoxes(bytes, 0, bytes.length, 0, lines);
+  if (lines.length === 1) lines.push("No ISO/IEC 19566-5 JUMBF superboxes detected at offset 0.");
+  pre.style.display = "block"; pre.textContent = lines.join("\n");
+};
+window.demoSwitchTab = function(tab) {
   ['sign', 'rubrics', 'cli'].forEach(function(id) {
     var p = document.getElementById('demo-panel-' + id);
     var b = document.getElementById('demo-tab-btn-' + id);

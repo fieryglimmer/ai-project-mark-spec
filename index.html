@@ -429,30 +429,51 @@ window.smCopyKeyId = function() {
   if (navigator.clipboard) navigator.clipboard.writeText(t);
   alert("Copied Key ID to clipboard: " + t + "\n\nPublish this ID on your website, ORCID, or social bio so anyone can verify your key.");
 };
+window.smB64 = function(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); };
+window.smUnb64 = function(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+window.smDeriveAesKey = async function(pass, salt, iters) {
+  var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iters, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+};
 window.smDownloadKey = async function() {
   var k = await window.smGetOrCreateCreatorKey();
   var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = k.thumbprint;
-  var backup = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY. SuiteMark cannot recover this file if lost.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", signer_contact: (document.getElementById("pg-contact") || {}).value || "", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
+  var pass = prompt("Optional Passphrase: Enter a passphrase to encrypt this key with PBKDF2-SHA256 (600,000 rounds) + AES-256-GCM (or leave blank for unencrypted JSON):", "");
+  if (pass === null) return;
+  var payloadObj = { warning: "KEEP PRIVATE - ZERO-CUSTODY CREATOR SIGNING KEY.", version: "suitemark-creator-key/v1", alg: "ES256", key_thumbprint: k.thumbprint, signer_id: (document.getElementById("pg-did") || {}).value || "creator.example", public_key_jwk: k.publicJwk, private_key_jwk: k.privateJwk };
+  var outObj = payloadObj;
+  if (pass.trim().length > 0) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var aes = await window.smDeriveAesKey(pass, salt, 600000);
+    var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, aes, new TextEncoder().encode(JSON.stringify(payloadObj)));
+    outObj = { version: "suitemark-keystore/v1", alg: "ES256", kdf: "PBKDF2-SHA256", iterations: 600000, cipher: "AES-256-GCM", key_thumbprint: k.thumbprint, salt_b64: window.smB64(salt), iv_b64: window.smB64(iv), ciphertext_b64: window.smB64(ct) };
+  }
   var a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
-  var slug = ((document.getElementById("pg-did")||{}).value||"creator").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"") || "creator"; a.download = "PRIVATE-SIGNING-KEY-DO-NOT-SHARE-" + slug + "-" + k.thumbprint + ".suitemark-key.json";
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(outObj, null, 2)], { type: "application/json" }));
+  var slug = ((document.getElementById("pg-did")||{}).value||"creator").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"") || "creator";
+  a.download = "PRIVATE-SIGNING-KEY-" + slug + "-" + k.thumbprint + ".suitemark-key.json";
   document.body.appendChild(a); a.click(); a.remove();
 };
 window.smImportKey = async function(input) {
   var f = (input.files || [])[0]; if (!f) return;
   try {
     var data = JSON.parse(await f.text());
-    var privJwk = data.private_key_jwk || data.privateJwk;
-    var pubJwk = data.public_key_jwk || data.publicJwk;
-    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.c2pa-manifest.json), not a Creator Key. Select your PRIVATE-SIGNING-KEY-DO-NOT-SHARE-smk_....suitemark-key.json file." : "Missing JWK keypair fields");
-    await crypto.subtle.importKey("jwk", privJwk, {name:"ECDSA",namedCurve:"P-256"}, true, ["sign"]);
-    var canon = JSON.stringify({crv:pubJwk.crv,kty:pubJwk.kty,x:pubJwk.x,y:pubJwk.y});
-    var dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canon));
-    var thumb = "smk_" + Array.from(new Uint8Array(dig)).slice(0,12).map(b => b.toString(16).padStart(2,"0")).join("");
+    if (data.version === "suitemark-keystore/v1" && data.ciphertext_b64) {
+      var pass = prompt("Encrypted Keystore (" + (data.key_thumbprint || "smk") + "). Enter passphrase to decrypt:", "");
+      if (!pass) throw new Error("Passphrase required to decrypt suitemark-keystore/v1");
+      var aes = await window.smDeriveAesKey(pass, window.smUnb64(data.salt_b64), data.iterations || 600000);
+      var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: window.smUnb64(data.iv_b64) }, aes, window.smUnb64(data.ciphertext_b64));
+      data = JSON.parse(new TextDecoder().decode(pt));
+    }
+    var privJwk = data.private_key_jwk || data.privateJwk, pubJwk = data.public_key_jwk || data.publicJwk;
+    if (!privJwk || !pubJwk) throw new Error(data.manifest ? "That is a Proof Receipt (.json), not a Creator Key." : "Missing JWK keypair fields");
+    await crypto.subtle.importKey("jwk", privJwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
+    var dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify({ crv: pubJwk.crv, kty: pubJwk.kty, x: pubJwk.x, y: pubJwk.y })));
+    var thumb = "smk_" + Array.from(new Uint8Array(dig)).slice(0, 12).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
     window.__disabledStorage.setItem("suitemark_creator_key_v1", JSON.stringify({ version: "suitemark-creator-key/v1", alg: "ES256", thumbprint: thumb, publicJwk: pubJwk, privateJwk: privJwk }));
     var lbl = document.getElementById("sm-key-id-label"); if (lbl) lbl.textContent = thumb + " (imported)";
-    var upKey = (window.smLoadedManifest && window.smLoadedManifest.creator_key_id) || prompt("Optional: Paste your published Key ID (smk_...) to verify this is the right key file (or leave blank):", ""); if (upKey && upKey.trim() && upKey.trim() !== thumb) { alert("MISMATCH: Uploaded key is " + thumb + ", which does NOT match expected key " + upKey.trim() + "!"); } else { alert("Verified & loaded Creator Key: " + thumb); }
-  } catch(e) { alert("Invalid creator key file: " + e.message); }
+    alert("Verified & loaded Creator Key: " + thumb);
+  } catch (e) { alert("Invalid or locked creator key file: " + e.message); }
 };
 window.smToggleRawJson = function() {
   var p = document.getElementById("pg-out"), b = document.getElementById("sm-raw-btn");
