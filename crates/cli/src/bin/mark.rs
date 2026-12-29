@@ -930,7 +930,7 @@ fn run_mark() -> Result<()> {
                     jumbf.len()
                 );
             }
-            if in_git.is_ok() { sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex) } else { Ok(()) }
+            if in_git.is_ok() && !key_hex.trim().is_empty() { sign_and_attach_mark(&commit_sha, assertion, cli.key_id, &key_hex) } else { Ok(()) }
         }
     }
 }

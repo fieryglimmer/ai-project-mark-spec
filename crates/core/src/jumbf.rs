@@ -115,20 +115,37 @@ fn der_int(bytes: &[u8]) -> Vec<u8> {
     der_tlv(0x02, &b)
 }
 pub fn build_self_signed_p256_x509_der(sk: &SigningKey) -> Vec<u8> {
+    build_dev_p256_cert_chain(sk)[0].clone()
+}
+fn build_dev_p256_cert_chain(sk: &SigningKey) -> Vec<Vec<u8>> {
+    let root_sk = SigningKey::from_slice(&[0x53,0x4d,0x52,0x4f,0x4f,0x54,0x30,0x31,0x53,0x4d,0x52,0x4f,0x4f,0x54,0x30,0x31,0x53,0x4d,0x52,0x4f,0x4f,0x54,0x30,0x31,0x53,0x4d,0x52,0x4f,0x4f,0x54,0x30,0x31]).unwrap();
     let ver = der_tlv(0xa0, &der_tlv(0x02, &[0x02]));
-    let ser = der_tlv(0x02, &[0x01, 0x53, 0x4d]);
     let alg = der_tlv(0x30, &[0x06,0x08,0x2a,0x86,0x48,0xce,0x3d,0x04,0x03,0x02]);
-    let cn = [&[0x06, 0x03, 0x55, 0x04, 0x03][..], &der_tlv(0x0c, b"SuiteMark")].concat();
-    let name = der_tlv(0x30, &der_tlv(0x31, &der_tlv(0x30, &cn)));
-    let val = der_tlv(0x30, &[der_tlv(0x17, b"260101000000Z"), der_tlv(0x17, b"360101000000Z")].concat());
     let sa = der_tlv(0x30, &[&[0x06,0x07,0x2a,0x86,0x48,0xce,0x3d,0x02,0x01][..], &[0x06,0x08,0x2a,0x86,0x48,0xce,0x3d,0x03,0x01,0x07]].concat());
-    let pts = sk.verifying_key().to_encoded_point(false);
-    let spki = der_tlv(0x30, &[sa, der_tlv(0x03, &[&[0x00][..], pts.as_bytes()].concat())].concat());
-    let tbs = der_tlv(0x30, &[ver, ser, alg.clone(), name.clone(), val, name, spki].concat());
-    let sig: Signature = sk.sign(&tbs);
-    let raw = sig.to_bytes();
-    let dsig = der_tlv(0x30, &[der_int(&raw[..32]), der_int(&raw[32..])].concat());
-    der_tlv(0x30, &[tbs, alg, der_tlv(0x03, &[&[0x00][..], &dsig[..]].concat())].concat())
+    let val = der_tlv(0x30, &[der_tlv(0x17, b"260101000000Z"), der_tlv(0x17, b"360101000000Z")].concat());
+    let ca_dn = der_tlv(0x30, &der_tlv(0x31, &der_tlv(0x30, &[&[0x06,0x03,0x55,0x04,0x03][..], &der_tlv(0x0c, b"SuiteMark Dev Root CA")].concat())));
+    let leaf_dn = der_tlv(0x30, &der_tlv(0x31, &der_tlv(0x30, &[&[0x06,0x03,0x55,0x04,0x03][..], &der_tlv(0x0c, b"SuiteMark")].concat())));
+    let r_pts = root_sk.verifying_key().to_encoded_point(false);
+    let r_spki = der_tlv(0x30, &[sa.clone(), der_tlv(0x03, &[&[0x00][..], r_pts.as_bytes()].concat())].concat());
+    let r_ski = &Sha256::digest(r_pts.as_bytes())[..20];
+    let r_ext_ski = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x0e][..], &der_tlv(0x04, &der_tlv(0x04, r_ski))].concat());
+    let r_ext_bc  = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x13, 0x01,0x01,0xff][..], &der_tlv(0x04, &der_tlv(0x30, &[0x01,0x01,0xff, 0x02,0x01,0x00]))].concat());
+    let r_ext_ku  = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x0f, 0x01,0x01,0xff][..], &der_tlv(0x04, &der_tlv(0x03, &[0x01, 0x06]))].concat());
+    let r_tbs = der_tlv(0x30, &[ver.clone(), der_tlv(0x02, &[0x01, 0x01]), alg.clone(), ca_dn.clone(), val.clone(), ca_dn.clone(), r_spki, der_tlv(0xa3, &der_tlv(0x30, &[r_ext_ski, r_ext_bc, r_ext_ku].concat()))].concat());
+    let r_sig: Signature = root_sk.sign(&r_tbs); let r_raw = r_sig.to_bytes();
+    let root_der = der_tlv(0x30, &[r_tbs, alg.clone(), der_tlv(0x03, &[&[0x00][..], &der_tlv(0x30, &[der_int(&r_raw[..32]), der_int(&r_raw[32..])].concat())].concat())].concat());
+    let l_pts = sk.verifying_key().to_encoded_point(false);
+    let l_spki = der_tlv(0x30, &[sa, der_tlv(0x03, &[&[0x00][..], l_pts.as_bytes()].concat())].concat());
+    let l_ski = &Sha256::digest(l_pts.as_bytes())[..20];
+    let ext_ski = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x0e][..], &der_tlv(0x04, &der_tlv(0x04, l_ski))].concat());
+    let ext_aki = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x23][..], &der_tlv(0x04, &der_tlv(0x30, &der_tlv(0x80, r_ski)))].concat());
+    let ext_bc  = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x13, 0x01,0x01,0xff][..], &der_tlv(0x04, &der_tlv(0x30, &[]))].concat());
+    let ext_ku  = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x0f, 0x01,0x01,0xff][..], &der_tlv(0x04, &der_tlv(0x03, &[0x07, 0x80]))].concat());
+    let ext_eku = der_tlv(0x30, &[&[0x06,0x03,0x55,0x1d,0x25][..], &der_tlv(0x04, &der_tlv(0x30, &[0x06,0x08,0x2b,0x06,0x01,0x05,0x05,0x07,0x03,0x04]))].concat());
+    let l_tbs = der_tlv(0x30, &[ver, der_tlv(0x02, &[0x01, 0x53, 0x4d]), alg.clone(), ca_dn, val, leaf_dn, l_spki, der_tlv(0xa3, &der_tlv(0x30, &[ext_ski, ext_aki, ext_bc, ext_ku, ext_eku].concat()))].concat());
+    let l_sig: Signature = root_sk.sign(&l_tbs); let l_raw = l_sig.to_bytes();
+    let leaf_der = der_tlv(0x30, &[l_tbs, alg, der_tlv(0x03, &[&[0x00][..], &der_tlv(0x30, &[der_int(&l_raw[..32]), der_int(&l_raw[32..])].concat())].concat())].concat());
+    vec![leaf_der, root_der]
 }
 fn parse_cert_chain(raw: &[u8]) -> Vec<Vec<u8>> {
     if let Ok(t) = std::str::from_utf8(raw) {
@@ -293,7 +310,11 @@ pub fn encode_c2pa_v2_jumbf_with_ingredients(
     let act_count = if irefs.len() > 1 { 2 } else { 1 };
     cbor_uint(5, 2, &mut aa); cbor_text("allActionsIncluded", &mut aa); aa.push(0xf5); cbor_text("actions", &mut aa); cbor_uint(4, act_count, &mut aa);
     if irefs.is_empty() {
-        cbor_uint(5, 1, &mut aa); cbor_text("action", &mut aa); cbor_text("c2pa.created", &mut aa);
+        let dst_base = concat!("http://", "cv.iptc.org/newscodes/digitalsourcetype/");
+        let dst_uri = if m.assertion.ai_generated_lines == 0 { format!("{dst_base}digitalCreation") }
+            else if m.assertion.total_committed_lines > 0 && m.assertion.ai_generated_lines >= m.assertion.total_committed_lines { format!("{dst_base}trainedAlgorithmicMedia") }
+            else { format!("{dst_base}compositeWithTrainedAlgorithmicMedia") };
+        cbor_uint(5, 2, &mut aa); cbor_text("action", &mut aa); cbor_text("c2pa.created", &mut aa); cbor_text("digitalSourceType", &mut aa); cbor_text(&dst_uri, &mut aa);
     } else {
         cbor_uint(5, 2, &mut aa); cbor_text("action", &mut aa); cbor_text("c2pa.opened", &mut aa);
         cbor_text("parameters", &mut aa); cbor_uint(5, 1, &mut aa);
@@ -365,7 +386,7 @@ pub fn encode_c2pa_v2_jumbf_with_ingredients(
 
     let cbox = jumbf_superbox(&UUID_C2PA_CLAIM, "c2pa.claim.v2", &[jumbf_box(b"cbor", &cl)]);
     let certs = cert_chain_raw.map(parse_cert_chain)
-        .unwrap_or_else(|| vec![build_self_signed_p256_x509_der(sk)]);
+        .unwrap_or_else(|| build_dev_p256_cert_chain(sk));
     let cose = build_cose_sign1_chain(sk, &cl, &certs);
     let sbox = jumbf_superbox(&UUID_C2PA_SIGNATURE, "c2pa.signature", &[jumbf_box(b"cbor", &cose)]);
     let mut store_boxes: Vec<Vec<u8>> = ingredients.iter().filter_map(|i| i.manifest_box.clone()).collect();
@@ -420,8 +441,10 @@ fn extract_x5c_certs(cose: &[u8]) -> Vec<Vec<u8>> {
     let mut certs = Vec::new();
     let mut i = 0;
     while i + 4 < cose.len() {
-        if cose[i] == 0x30 && cose[i + 1] == 0x82 {
-            let len = (((cose[i + 2] as usize) << 8) | (cose[i + 3] as usize)) + 4;
+        let cand_len = if cose[i] == 0x30 && cose[i + 1] == 0x81 { Some((cose[i + 2] as usize) + 3) }
+            else if cose[i] == 0x30 && cose[i + 1] == 0x82 { Some((((cose[i + 2] as usize) << 8) | (cose[i + 3] as usize)) + 4) }
+            else { None };
+        if let Some(len) = cand_len {
             if i + len <= cose.len() && extract_x509_p256(&cose[i..i + len]).is_some() {
                 certs.push(cose[i..i + len].to_vec());
                 i += len;
