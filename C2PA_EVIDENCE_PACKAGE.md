@@ -5,6 +5,7 @@
 **Submitted Products:**
 1. **Generator Product:** `SuiteMark Generator (c2pa-mark)` (Min Version `0.3.1`, Current `0.3.3`, External Manifests)
 2. **Validator Product:** `SuiteMark Validator (c2pa-verify)` (Min Version `0.3.1`, Current `0.3.3`, External Manifests)
+3. **CPL Format Scope:** C2PA Conforming Products List (CPL) evaluation covers detached `.c2pa` sidecar generation and validation (`externalManifests.generation` / `externalManifests.validation`) for the 20 declared non-embedded document, text, markup, and archive MIME types (`text/plain`, `text/markdown`, `text/csv`, `text/tab-separated-values`, `text/html`, `application/xml`, `text/xml`, `application/xhtml+xml`, `application/pdf`, `application/epub+zip`, OOXML, OpenDocument, `application/oxps`, and `application/x-zip-based`); arbitrary binary/source files outside those 20 MIME types use SuiteMark's general detached SHA-256 sidecar mode.
 
 ## 1. Conformance Architecture Summary
 - **External Manifest Delivery:** Detached C2PA manifests stored in Git Object Notes (`refs/notes/c2pa`) and `.c2pa-manifest.json` sidecar files without mutating host files or embedded containers.
