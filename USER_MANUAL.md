@@ -134,6 +134,7 @@ Set `SUITEMARK_LOG=json` to emit machine-readable JSON diagnostic events on `std
 
 ### External `.c2pa` JUMBF Manifests, Ingredients & X.509 Trust Anchors
 - **Generate Detached `.c2pa` Manifests with Ingredients:** Pass `--out-c2pa <FILE.c2pa> --asset <FILE> --cert-chain <CHAIN.pem>` plus repeatable `--ingredient <PATH>` to `c2pa-mark` to emit C2PA v2.2 JUMBF manifests with `c2pa.ingredient.v3` and `c2pa.actions.v2` (`allActionsIncluded: true`).
+- **C2PA CPL Conformance Scope:** C2PA Conforming Products List (CPL) evaluation covers detached `.c2pa` sidecar generation and validation (`externalManifests.generation` / `externalManifests.validation`) for the 20 declared non-embedded document, text, markup, and archive MIME types (`text/plain`, `text/markdown`, `text/csv`, `text/tab-separated-values`, `text/html`, `application/xml`, `text/xml`, `application/xhtml+xml`, `application/pdf`, `application/epub+zip`, OOXML, OpenDocument, `application/oxps`, and `application/x-zip-based`); arbitrary binary/source files outside those 20 MIME types use SuiteMark's general detached SHA-256 sidecar mode.
 - **Verify External `.c2pa` Manifests Against X.509 PEM Trust Anchors:** Pass `--c2pa-file <FILE.c2pa> --asset <FILE> --trust-anchors <TRUST_STORE.pem>` (or `C2PA_TRUST_ANCHORS`) to `c2pa-verify` to validate the embedded `x5c` certificate chain up to a trusted root/intermediate CA (`signingCredential.untrusted` on mismatch).
 
 ### Encrypted Keystore (`AES-256-GCM`) & Key Rotation (`O.2-L1-R1`–`R3`)
